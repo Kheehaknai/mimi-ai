@@ -33,8 +33,6 @@ class OfficePalette {
   static const pageBackground = cream1;
   static const cardBackground = cream1;
   static const cardBorder = lightBrown1;
-  static const appBarBackground = darkGreen1;
-  static const appBarForeground = cream1;
   static const textPrimary = coffee3;
   static const textSecondary = coffee2;
   static const sectionHeader = darkGreen1;
@@ -103,6 +101,10 @@ class OfficePalette {
 
   static const failedText = statusError;
 
+  static const legs = Color(0xFF4E4A3C);
+  static const shoes = Color(0xFF2B2418);
+  static const shadow = Color(0x55000000);
+  static const screenGlow = Color(0xFFB2EBF2);
   static const spriteEye = Color(0xFF222222);
   static const spriteMouth = Color(0xFF6D3F2A);
 

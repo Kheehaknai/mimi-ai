@@ -9,6 +9,7 @@ import '../core/studio_roster.dart';
 import '../services/agent_activity_hub.dart' show TaskState;
 import '../widgets/agent_group/group_chat_coordinator.dart' show AgentStatus;
 import 'office_characters.dart';
+import 'office_crowd.dart';
 import 'office_layout.dart';
 import 'office_palette.dart';
 import 'office_paths.dart';
@@ -29,6 +30,10 @@ class OfficeGame extends FlameGame {
   final String? fontFamily;
   final List<String>? fontFamilyFallback;
   final OfficeCharacterPainter characters;
+
+  /// Who is where (sitting, strolling, delivering). Tests may inject a seeded
+  /// crowd and advance it by hand.
+  final OfficeCrowd crowd;
 
   /// Animation clock; tests may fix it.
   double clock = 0;
@@ -60,11 +65,15 @@ class OfficeGame extends FlameGame {
     this.debugSeats = false,
     this.debugPaths = false,
     this.characters = const CodeCharacterPainter(),
-  });
+    OfficeCrowd? crowd,
+  }) : crowd = crowd ?? OfficeCrowd() {
+    this.crowd.sync(snapshot);
+  }
 
   void setData(OfficeSnapshot s, OfficeStrings str) {
     snapshot = s;
     strings = str;
+    crowd.sync(s);
   }
 
   OfficeViewport get viewport =>
@@ -81,7 +90,10 @@ class OfficeGame extends FlameGame {
   @override
   void update(double dt) {
     super.update(dt);
-    if (animate) clock += dt;
+    if (animate) {
+      clock += dt;
+      crowd.update(dt);
+    }
   }
 }
 
@@ -103,6 +115,18 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
       for (final t in g.snapshot.tasks)
         if (t.state == TaskState.running) t.agentName: t.brief,
     };
+    final seated = [
+      for (final s in OfficeLayout.seats)
+        if (g.crowd.actor(s.agent).sitting) s,
+    ]..sort((a, b) => a.anchor.dy.compareTo(b.anchor.dy));
+    final standing = [
+      for (final s in OfficeLayout.seats)
+        if (!g.crowd.actor(s.agent).sitting) s,
+    ]..sort((a, b) => g.crowd
+        .actor(a.agent)
+        .pos
+        .dy
+        .compareTo(g.crowd.actor(b.agent).pos.dy));
 
     // ── Picture space ──
     canvas
@@ -114,7 +138,16 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
       canvas.drawImage(bg, Offset.zero, Paint()..filterQuality = FilterQuality.medium);
     }
     for (final seat in OfficeLayout.seats) {
-      _paintSeat(canvas, seat, running);
+      _paintScreen(canvas, seat);
+    }
+    for (final seat in seated) {
+      _paintSitting(canvas, seat);
+    }
+    for (final seat in standing) {
+      _paintStanding(canvas, seat);
+    }
+    for (final seat in OfficeLayout.seats) {
+      _paintRunningRing(canvas, seat, running);
     }
     if (g.debugSeats) _paintDebug(canvas);
     if (g.debugPaths) _paintDebugPaths(canvas);
@@ -129,15 +162,65 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     }
   }
 
-  void _paintSeat(Canvas canvas, SeatSpec seat, Map<String, String> running) {
+  StudioAgentSpec _spec(SeatSpec seat) =>
+      StudioRoster.all.firstWhere((a) => a.key == seat.agent);
+
+  /// Per-seat constant that desynchronises the idle motions.
+  double _offset(SeatSpec seat) => OfficeLayout.seats.indexOf(seat) * 1.37;
+
+  /// Gray, slightly faded look of a cancelled agent.
+  static const List<double> _grayMatrix = [
+    0.33, 0.59, 0.11, 0, 0, //
+    0.33, 0.59, 0.11, 0, 0,
+    0.33, 0.59, 0.11, 0, 0,
+    0, 0, 0, 0.72, 0,
+  ];
+
+  void _beginLook(Canvas canvas, AgentStatus? status, Rect bounds) {
+    if (status == AgentStatus.cancelled) {
+      canvas.saveLayer(
+        bounds,
+        Paint()..colorFilter = const ColorFilter.matrix(_grayMatrix),
+      );
+    } else {
+      canvas.save();
+    }
+  }
+
+  /// The monitor glows only while the agent really works (thinking).
+  void _paintScreen(Canvas canvas, SeatSpec seat) {
     final g = game;
-    final spec = StudioRoster.all.firstWhere((a) => a.key == seat.agent);
+    final r = seat.screen;
+    if (r == null) return;
+    final spec = _spec(seat);
+    final actor = g.crowd.actor(seat.agent);
+    if (!actor.sitting || g.snapshot.statusByKey[spec.key] != AgentStatus.thinking) {
+      return;
+    }
+    final flicker = g.animate
+        ? 0.30 + 0.22 * (0.5 + 0.5 * math.sin(g.clock * 9 + _offset(seat) * 3))
+        : 0.42;
+    canvas.drawRect(
+      Rect.fromLTRB(
+        r.left * OfficeLayout.imageW,
+        r.top * OfficeLayout.imageH,
+        r.right * OfficeLayout.imageW,
+        r.bottom * OfficeLayout.imageH,
+      ),
+      Paint()..color = OfficePalette.screenGlow.withValues(alpha: flicker),
+    );
+  }
+
+  void _paintSitting(Canvas canvas, SeatSpec seat) {
+    final g = game;
+    final spec = _spec(seat);
     final status = g.snapshot.statusByKey[spec.key];
     final color = OfficePalette.agent(status);
     final w = seat.width * OfficeLayout.imageW;
     final ax = seat.anchor.dx * OfficeLayout.imageW;
     final ay = seat.anchor.dy * OfficeLayout.imageH;
     final clipY = seat.clipY * OfficeLayout.imageH;
+    final t = g.clock + _offset(seat);
 
     // Soft status glow on the floor under the character.
     canvas.drawOval(
@@ -145,44 +228,103 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
       Paint()..color = color.withValues(alpha: status == null ? 0.18 : 0.38),
     );
 
-    // Gentle bounce while thinking, a small shake on error.
-    var dx = 0.0, dy = 0.0;
+    var dx = 0.0, dy = 0.0, rot = 0.0, sy = 1.0;
     if (g.animate) {
+      // Breathing, and now and then a small turn of the head.
+      sy = 1 + 0.012 * math.sin(t * 1.8);
+      final period = 7 + (_offset(seat) % 3);
+      final phase = t % period;
+      if (phase < 0.7) rot = math.sin(phase / 0.7 * math.pi) * 0.04;
       if (status == AgentStatus.thinking) {
-        dy = -math.sin(g.clock * 4).abs() * w * 0.05;
+        dy = -math.sin(g.clock * 4 + _offset(seat)).abs() * w * 0.04;
       } else if (status == AgentStatus.error) {
         dx = math.sin(g.clock * 30) * w * 0.012;
       }
     }
+    if (status == AgentStatus.timeout) {
+      rot = 0.2; // slumped over the desk
+      dy += w * 0.04;
+    }
 
+    _beginLook(canvas, status, Rect.fromLTWH(ax - w, ay - w * 1.5, w * 2, w * 2));
+    canvas.clipRect(Rect.fromLTRB(-1e5, -1e5, 1e5, clipY));
     canvas
-      ..save()
-      ..clipRect(Rect.fromLTRB(-1e5, -1e5, 1e5, clipY));
+      ..translate(ax + dx, clipY + dy)
+      ..rotate(rot)
+      ..scale(1, sy)
+      ..translate(-ax, -clipY);
     g.characters.paint(
       canvas,
       spec.key,
       status,
-      Rect.fromLTWH(ax - w / 2 + dx, ay - w + dy, w, w),
+      Rect.fromLTWH(ax - w / 2, ay - w, w, w),
+      CharacterPose.sitting,
     );
     canvas.restore();
+  }
 
-    if (running.containsKey(spec.name)) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTRB(
-            seat.tap.left * OfficeLayout.imageW,
-            seat.tap.top * OfficeLayout.imageH,
-            seat.tap.right * OfficeLayout.imageW,
-            seat.tap.bottom * OfficeLayout.imageH,
-          ),
-          const Radius.circular(14),
+  void _paintStanding(Canvas canvas, SeatSpec seat) {
+    final g = game;
+    final spec = _spec(seat);
+    final actor = g.crowd.actor(seat.agent);
+    final status = g.snapshot.statusByKey[spec.key];
+    final w = seat.width * OfficeLayout.imageW;
+    final legs = w * g.characters.legsFraction;
+    final walking = actor.walking;
+    final phase = actor.walkPhase;
+
+    final bob = walking ? math.sin(phase).abs() : 0.0;
+    final tilt = walking ? math.sin(phase) * 0.07 : 0.0;
+    final sy = walking
+        ? 1 + 0.04 * math.sin(phase * 2)
+        : 1 + 0.012 * math.sin((g.clock + _offset(seat)) * 1.8);
+
+    // Shadow under the feet (shrinks a little while the body is up).
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: actor.pos,
+        width: w * (0.7 - 0.08 * bob),
+        height: w * 0.16,
+      ),
+      Paint()..color = OfficePalette.shadow,
+    );
+
+    _beginLook(
+      canvas,
+      status,
+      Rect.fromCenter(center: actor.pos.translate(0, -w * 0.6), width: w * 2, height: w * 2.4),
+    );
+    canvas
+      ..translate(actor.pos.dx, actor.pos.dy - bob * w * 0.06)
+      ..rotate(tilt)
+      ..scale(actor.facingLeft ? -1 : 1, sy);
+    g.characters.paint(
+      canvas,
+      spec.key,
+      status,
+      Rect.fromLTWH(-w / 2, -w - legs, w, w),
+      CharacterPose.standing,
+    );
+    canvas.restore();
+  }
+
+  void _paintRunningRing(Canvas canvas, SeatSpec seat, Map<String, String> running) {
+    if (!running.containsKey(_spec(seat).name)) return;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(
+          seat.tap.left * OfficeLayout.imageW,
+          seat.tap.top * OfficeLayout.imageH,
+          seat.tap.right * OfficeLayout.imageW,
+          seat.tap.bottom * OfficeLayout.imageH,
         ),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4
-          ..color = OfficePalette.task(TaskState.running),
-      );
-    }
+        const Radius.circular(14),
+      ),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..color = OfficePalette.task(TaskState.running),
+    );
   }
 
   void _paintSeatOverlay(
@@ -192,14 +334,21 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     Map<String, String> running,
   ) {
     final g = game;
-    final spec = StudioRoster.all.firstWhere((a) => a.key == seat.agent);
+    final spec = _spec(seat);
+    final actor = g.crowd.actor(seat.agent);
     final status = g.snapshot.statusByKey[spec.key];
     final color = OfficePalette.agent(status);
     final w = seat.width * OfficeLayout.imageW;
-    final top = vp.toScreen(Offset(
-      seat.anchor.dx * OfficeLayout.imageW,
-      seat.anchor.dy * OfficeLayout.imageH - w,
-    ));
+    final legs = w * g.characters.legsFraction;
+
+    // Head top and feet depend on whether the agent sits or stands.
+    final headTopImg = actor.sitting
+        ? Offset(seat.anchor.dx * OfficeLayout.imageW, seat.anchor.dy * OfficeLayout.imageH - w)
+        : actor.pos.translate(0, -w - legs);
+    final feetImg = actor.sitting
+        ? Offset(seat.anchor.dx * OfficeLayout.imageW, seat.clipY * OfficeLayout.imageH)
+        : actor.pos;
+    final top = vp.toScreen(headTopImg);
 
     // Bubble above the head (not for idle).
     if (status != AgentStatus.idle) {
@@ -216,21 +365,24 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
       );
     }
 
+    final carrying = actor.mode == ActorMode.delivering ||
+        actor.mode == ActorMode.handingOver ||
+        actor.mode == ActorMode.returning;
     final isRunning = running.containsKey(spec.name);
-    if (vp.zoom >= OfficeGame.nameZoom || isRunning) {
-      final base = vp.toScreen(Offset(
-        seat.anchor.dx * OfficeLayout.imageW,
-        seat.clipY * OfficeLayout.imageH,
-      ));
+    if (vp.zoom >= OfficeGame.nameZoom || isRunning || carrying) {
+      final base = vp.toScreen(feetImg);
       _pill(canvas, spec.name, Offset(base.dx, base.dy + 6),
           fill: OfficePalette.nameTagFill,
           border: color,
           textColor: OfficePalette.nameTagText,
           size: 10.5);
-      if (isRunning && vp.zoom >= OfficeGame.nameZoom) {
-        var brief = running[spec.name]!.replaceAll('\n', ' ');
-        if (brief.length > 26) brief = '${brief.substring(0, 26)}…';
-        _pill(canvas, brief, Offset(base.dx, base.dy + 26),
+      final brief = actor.mode == ActorMode.handingOver
+          ? actor.brief
+          : (isRunning && vp.zoom >= OfficeGame.nameZoom ? running[spec.name] : null);
+      if (brief != null) {
+        var text = brief.replaceAll('\n', ' ');
+        if (text.length > 26) text = '${text.substring(0, 26)}…';
+        _pill(canvas, text, Offset(base.dx, base.dy + 26),
             fill: OfficePalette.nameTagFill,
             border: OfficePalette.task(TaskState.running),
             textColor: OfficePalette.briefTagText,

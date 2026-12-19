@@ -29,11 +29,8 @@ class TaskMonitorScreen extends StatelessWidget {
     final s = OfficeStrings.of(context);
     return Scaffold(
       backgroundColor: OfficePalette.pageBackground,
-      appBar: AppBar(
-        title: Text(s.taskMonitorTitle),
-        backgroundColor: OfficePalette.appBarBackground,
-        foregroundColor: OfficePalette.appBarForeground,
-      ),
+      // AppBar colors come from the app theme (lane C) so all tabs match.
+      appBar: AppBar(title: Text(s.taskMonitorTitle)),
       body: ListenableBuilder(
         listenable: h,
         builder: (context, _) {

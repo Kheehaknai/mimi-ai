@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_agent_app/core/studio_roster.dart';
+import 'dart:math' as math;
+
+import 'package:personal_agent_app/office/office_crowd.dart';
 import 'package:personal_agent_app/office/office_layout.dart';
 import 'package:personal_agent_app/office/office_screen.dart';
 import 'package:personal_agent_app/office/office_snapshot.dart';
@@ -186,6 +189,45 @@ void main() {
     });
   });
 
+  group('performance', () {
+    // Rough CPU-side frame cost (update + layout + paint recording) with the
+    // real picture, ten characters and animations on. It does not include GPU
+    // rasterization, so it is a sanity check, not a phone benchmark.
+    testWidgets('300 animated frames stay far below a 60 fps budget', (tester) async {
+      phone(tester);
+      final bg = await tester.runAsync(loadOfficeBg);
+      final calm = OfficeSnapshot(
+        tasks: const [],
+        statusByKey: {
+          for (final a in StudioRoster.all) a.key: AgentStatus.idle,
+          'pm': AgentStatus.thinking,
+          'qa': AgentStatus.error,
+          'dev': AgentStatus.cancelled,
+        },
+      );
+      await tester.pumpWidget(testApp(
+        Scaffold(
+          body: OfficeView(
+            snapshot: calm,
+            background: bg,
+            crowd: OfficeCrowd(random: math.Random(2), minCalm: 1, maxCalm: 2),
+          ),
+        ),
+      ));
+      await tester.pump();
+      final sw = Stopwatch()..start();
+      const frames = 300;
+      for (var i = 0; i < frames; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      sw.stop();
+      final ms = sw.elapsedMicroseconds / 1000 / frames;
+      // ignore: avoid_print
+      print('office frame cost: ${ms.toStringAsFixed(2)} ms/frame (CPU, no GPU raster)');
+      expect(ms, lessThan(16));
+    });
+  });
+
   group('golden', () {
     Future<void> pumpOffice(
       WidgetTester tester,
@@ -196,6 +238,7 @@ void main() {
       double zoom = 1,
       Offset? center,
       Size size = const Size(400, 480),
+      OfficeCrowd? crowd,
     }) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
@@ -209,6 +252,7 @@ void main() {
             background: bg,
             debugSeats: debug,
             debugPaths: paths,
+            crowd: crowd,
             initialZoom: zoom,
             initialCenter: center,
             fontFamily: 'TestLatin',
@@ -268,6 +312,52 @@ void main() {
       await expectLater(
         find.byType(OfficeView),
         matchesGoldenFile('goldens/office_zoomed_th.png'),
+      );
+    }, skip: !goldenFontsAvailable);
+
+    testWidgets('office, two agents strolling and one delivering, zoomed', (tester) async {
+      // Seeded crowd advanced by hand so the frame is always the same:
+      // 30 s of calm (people start strolling), then a real task for QA.
+      final calm = OfficeSnapshot(
+        tasks: const [],
+        statusByKey: {for (final a in StudioRoster.all) a.key: AgentStatus.idle},
+      );
+      final snap = OfficeSnapshot(
+        tasks: [
+          TaskRecord(
+            id: 't1',
+            groupId: 'g',
+            agentId: 'u-qa',
+            agentName: StudioRoster.qa.name,
+            brief: 'ตรวจโปสเตอร์และแผนทริป',
+            state: TaskState.running,
+            createdAt: DateTime(2026, 12, 19, 10),
+            startedAt: DateTime(2026, 12, 19, 10),
+          ),
+        ],
+        statusByKey: {...calm.statusByKey, 'qa': AgentStatus.thinking},
+      );
+      final crowd = OfficeCrowd(random: math.Random(5))..sync(calm);
+      for (var i = 0; i < 20 * 34; i++) {
+        crowd.update(0.05);
+      }
+      crowd.sync(snap);
+      for (var i = 0; i < 20 * 40 && crowd.actor('serve').mode != ActorMode.handingOver; i++) {
+        crowd.update(0.05);
+      }
+      // ignore: avoid_print
+      print([for (final a in crowd.actors) '${a.key}:${a.mode.name}'].join(' '));
+      expect(crowd.actor('serve').mode, ActorMode.handingOver);
+      await pumpOffice(
+        tester,
+        snap,
+        locale: const Locale('th'),
+        crowd: crowd,
+        size: const Size(720, 760),
+      );
+      await expectLater(
+        find.byType(OfficeView),
+        matchesGoldenFile('goldens/office_walkers_th.png'),
       );
     }, skip: !goldenFontsAvailable);
 

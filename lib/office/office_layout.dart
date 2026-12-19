@@ -21,6 +21,7 @@ class OfficeLayout {
     // Front office: the reception desk in the middle of the building.
     SeatSpec(
       agent: 'serve',
+      screen: Rect.fromLTRB(683 / imageW, 497 / imageH, 727 / imageW, 535 / imageH),
       anchor: Offset(655 / imageW, 552 / imageH),
       width: 0.072,
       clipY: 548 / imageH,
@@ -29,6 +30,7 @@ class OfficeLayout {
     // Management: single desk, bottom middle room.
     SeatSpec(
       agent: 'pm',
+      screen: Rect.fromLTRB(613 / imageW, 772 / imageH, 657 / imageW, 805 / imageH),
       anchor: Offset(633 / imageW, 868 / imageH),
       width: 0.062,
       clipY: 862 / imageH,
@@ -37,6 +39,7 @@ class OfficeLayout {
     // Advisors, bottom-left room (long desk, two chairs).
     SeatSpec(
       agent: 'food',
+      screen: Rect.fromLTRB(158 / imageW, 805 / imageH, 192 / imageW, 832 / imageH),
       anchor: Offset(170 / imageW, 902 / imageH),
       width: 0.05,
       clipY: 896 / imageH,
@@ -44,6 +47,7 @@ class OfficeLayout {
     ),
     SeatSpec(
       agent: 'travel',
+      screen: Rect.fromLTRB(225 / imageW, 805 / imageH, 257 / imageW, 832 / imageH),
       anchor: Offset(255 / imageW, 902 / imageH),
       width: 0.05,
       clipY: 896 / imageH,
@@ -52,6 +56,7 @@ class OfficeLayout {
     // Advisors, bottom-right room (table with two stools).
     SeatSpec(
       agent: 'fortune',
+      screen: Rect.fromLTRB(1002 / imageW, 812 / imageH, 1035 / imageW, 836 / imageH),
       anchor: Offset(996 / imageW, 896 / imageH),
       width: 0.05,
       clipY: 890 / imageH,
@@ -59,6 +64,7 @@ class OfficeLayout {
     ),
     SeatSpec(
       agent: 'tcas',
+      screen: Rect.fromLTRB(1002 / imageW, 812 / imageH, 1035 / imageW, 836 / imageH),
       anchor: Offset(1072 / imageW, 896 / imageH),
       width: 0.05,
       clipY: 890 / imageH,
@@ -67,6 +73,7 @@ class OfficeLayout {
     // Production: two desks in the top-left room, video on the lounge sofa.
     SeatSpec(
       agent: 'dev',
+      screen: Rect.fromLTRB(283 / imageW, 182 / imageH, 330 / imageW, 212 / imageH),
       anchor: Offset(307 / imageW, 268 / imageH),
       width: 0.062,
       clipY: 262 / imageH,
@@ -74,6 +81,7 @@ class OfficeLayout {
     ),
     SeatSpec(
       agent: 'graphic',
+      screen: Rect.fromLTRB(410 / imageW, 182 / imageH, 455 / imageW, 212 / imageH),
       anchor: Offset(433 / imageW, 268 / imageH),
       width: 0.062,
       clipY: 262 / imageH,
@@ -89,6 +97,7 @@ class OfficeLayout {
     // Quality: top-right room.
     SeatSpec(
       agent: 'qa',
+      screen: Rect.fromLTRB(893 / imageW, 178 / imageH, 935 / imageW, 208 / imageH),
       anchor: Offset(908 / imageW, 268 / imageH),
       width: 0.062,
       clipY: 262 / imageH,
@@ -135,12 +144,17 @@ class SeatSpec {
   /// Tap area, picture fractions.
   final Rect tap;
 
+  /// The monitor on this seat's desk (picture fractions), if one is visible.
+  /// It glows while the agent is really working.
+  final Rect? screen;
+
   const SeatSpec({
     required this.agent,
     required this.anchor,
     required this.width,
     required this.clipY,
     required this.tap,
+    this.screen,
   });
 }
 

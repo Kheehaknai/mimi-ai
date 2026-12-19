@@ -8,6 +8,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../core/service_locator.dart';
 import '../core/studio_roster.dart';
 import '../services/agent_activity_hub.dart';
+import 'office_crowd.dart';
 import 'office_game.dart';
 import 'office_layout.dart';
 import 'office_palette.dart';
@@ -47,11 +48,8 @@ class _OfficeScreenState extends State<OfficeScreen> {
     final s = OfficeStrings.of(context);
     return Scaffold(
       backgroundColor: OfficePalette.pageBackground,
-      appBar: AppBar(
-        title: Text(s.officeTitle),
-        backgroundColor: OfficePalette.appBarBackground,
-        foregroundColor: OfficePalette.appBarForeground,
-      ),
+      // AppBar colors come from the app theme (lane C) so all tabs match.
+      appBar: AppBar(title: Text(s.officeTitle)),
       body: ListenableBuilder(
         listenable: h,
         builder: (context, _) {
@@ -98,6 +96,9 @@ class OfficeView extends StatefulWidget {
   /// Tests only: draw obstacles, walkways and nodes.
   final bool debugPaths;
 
+  /// Tests only: a seeded crowd advanced by hand.
+  final OfficeCrowd? crowd;
+
   /// Starting zoom (1 = whole picture) and picture point at the view center.
   final double initialZoom;
   final Offset? initialCenter;
@@ -111,6 +112,7 @@ class OfficeView extends StatefulWidget {
     this.background,
     this.debugSeats = false,
     this.debugPaths = false,
+    this.crowd,
     this.initialZoom = 1,
     this.initialCenter,
   });
@@ -143,6 +145,7 @@ class _OfficeViewState extends State<OfficeView> {
         background: widget.background,
         debugSeats: widget.debugSeats,
         debugPaths: widget.debugPaths,
+        crowd: widget.crowd,
       );
     } else {
       g.setData(widget.snapshot, s);

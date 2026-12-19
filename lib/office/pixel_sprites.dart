@@ -98,6 +98,7 @@ void drawCharacter(
   required AgentStatus? status,
   required Offset origin,
   required double px,
+  bool legs = false,
 }) {
   final look = OfficePalette.characterLooks[key] ?? OfficePalette.fallbackLook;
   final g = _grid(look, status);
@@ -121,7 +122,31 @@ void drawCharacter(
       );
     }
   }
+  if (legs) {
+    // Two legs and shoes under the torso for the walking pose.
+    final legH = px * 3.6;
+    final top = origin.dy + spriteSize * px;
+    paint.color = OfficePalette.legs.withValues(alpha: alpha);
+    canvas.drawRect(
+      Rect.fromLTWH(origin.dx + 3 * px, top, 2.4 * px, legH),
+      paint,
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(origin.dx + 6.6 * px, top, 2.4 * px, legH),
+      paint,
+    );
+    paint.color = OfficePalette.shoes.withValues(alpha: alpha);
+    canvas.drawRect(
+      Rect.fromLTWH(origin.dx + 2.6 * px, top + legH - px * 0.9, 3 * px, px * 0.9),
+      paint,
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(origin.dx + 6.4 * px, top + legH - px * 0.9, 3 * px, px * 0.9),
+      paint,
+    );
+  }
 }
+
 
 // ── Status bubbles (7×7) ──
 
