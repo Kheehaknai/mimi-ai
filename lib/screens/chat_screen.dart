@@ -18,6 +18,8 @@ import '../widgets/terminal_overlay.dart';
 import 'chat_drawer_content.dart';
 import 'chat_scroll_mixin.dart';
 import '../l10n/app_localizations.dart';
+import '../services/ai_service_base.dart';
+import '../widgets/rate_limit_banner.dart';
 
 class ChatScreen extends StatefulWidget {
   final String? sessionId;
@@ -355,6 +357,14 @@ class _ChatScreenState extends State<ChatScreen>
                     ),
                   ),
               ],
+            ),
+          ),
+          RateLimitBannerHost<RateLimitWait>(
+            listenable: AiHttpClient.rateLimitWait,
+            read: (w) => (
+              attempt: w.attempt,
+              maxAttempts: w.maxAttempts,
+              delay: w.delay,
             ),
           ),
           _ChatInputBar(

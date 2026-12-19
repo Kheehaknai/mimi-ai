@@ -1711,4 +1711,117 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mcpEditTitle => 'Edit MCP server';
+
+  @override
+  String get tabOffice => 'Office';
+
+  @override
+  String get tabTeamTasks => 'Team tasks';
+
+  @override
+  String get tabChat => 'Chat';
+
+  @override
+  String get onboardingWelcome => 'Welcome to MIMI AI';
+
+  @override
+  String get onboardingSubtitle =>
+      'Your personal multi-agent assistant. Chat, search, take notes and set reminders.';
+
+  @override
+  String get onboardingStart => 'Get started';
+
+  @override
+  String get onboardingLater => 'Set up later';
+
+  @override
+  String get onboardingBackendTitle => 'Set up AI';
+
+  @override
+  String get onboardingBackendHint => 'Choose a provider and enter an API key';
+
+  @override
+  String get onboardingFinish => 'Finish';
+
+  @override
+  String get vendorPickTitle => 'Choose an AI provider';
+
+  @override
+  String get vendorDeleteTitle => 'Delete provider';
+
+  @override
+  String vendorDeleteConfirm(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get vendorAddTitle => 'Add API provider';
+
+  @override
+  String get vendorEditTitle => 'Edit API provider';
+
+  @override
+  String get vendorConfigureAgnes => 'Configure Agnes';
+
+  @override
+  String get vendorAgnesDesc =>
+      'Agnes is built in and generates images and video';
+
+  @override
+  String get vendorName => 'Provider name';
+
+  @override
+  String get vendorNameHint => 'e.g. Gemini, OpenAI';
+
+  @override
+  String get vendorBaseUrlOptional => 'Base URL (optional)';
+
+  @override
+  String get vendorBuiltIn => 'Built in';
+
+  @override
+  String get vendorModelNotSet => 'No model set';
+
+  @override
+  String get vendorProtocol => 'API format';
+
+  @override
+  String get vendorFormatOpenAI => 'OpenAI format';
+
+  @override
+  String get vendorFormatAnthropic => 'Anthropic format';
+
+  @override
+  String get vendorAddButton => 'Add provider';
+
+  @override
+  String get commonAdd => 'Add';
+
+  @override
+  String systemGroupLeft(String name) {
+    return '$name left the group';
+  }
+
+  @override
+  String get systemNoNetwork =>
+      'No internet connection. Check it and try again';
+
+  @override
+  String get systemConfigureBackendFirst => 'Set up AI in Settings first';
+
+  @override
+  String systemAgentNoBackend(String name) {
+    return '$name has no AI backend available';
+  }
+
+  @override
+  String stepToolDetail(String name) {
+    return 'Tool: $name';
+  }
+
+  @override
+  String get stepSucceeded => 'Succeeded';
+
+  @override
+  String get stepTaskDone => 'Task done';
 }
