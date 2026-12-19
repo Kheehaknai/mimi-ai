@@ -15,7 +15,6 @@ import 'group_mention_sheet.dart';
 import '../chat_scroll_to_bottom_button.dart';
 import '../../screens/chat_scroll_mixin.dart';
 import '../../l10n/app_localizations.dart';
-import '../../office/office_strings.dart';
 
 /// 群聊主页
 ///
@@ -341,23 +340,6 @@ class _GroupChatScreenState extends State<GroupChatScreen>
                 IconButton(
                   icon: Icon(Icons.edit, color: nc.textPrimary),
                   onPressed: _editGroup,
-                ),
-                // Lane D screens: Task Monitor / pixel office (read the hub).
-                PopupMenuButton<String>(
-                  icon: Icon(Icons.apartment, color: nc.textPrimary),
-                  onSelected: (v) => v == 'office'
-                      ? AppRouter.toOffice(context)
-                      : AppRouter.toTaskMonitor(context),
-                  itemBuilder: (ctx) {
-                    final s = OfficeStrings.of(ctx);
-                    return [
-                      PopupMenuItem(
-                        value: 'monitor',
-                        child: Text(s.taskMonitorTitle),
-                      ),
-                      PopupMenuItem(value: 'office', child: Text(s.officeTitle)),
-                    ];
-                  },
                 ),
               ],
             ),
