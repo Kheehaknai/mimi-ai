@@ -2899,6 +2899,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Trigger keywords'**
   String get skillTriggers;
+
+  /// No description provided for @notesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notesTitle;
+
+  /// No description provided for @notesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet'**
+  String get notesEmptyTitle;
+
+  /// No description provided for @notesEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + at the bottom right to create one, or ask the assistant in chat to take notes'**
+  String get notesEmptySubtitle;
+
+  /// No description provided for @notesDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note'**
+  String get notesDeleteTitle;
+
+  /// No description provided for @notesDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{title}\"?'**
+  String notesDeleteConfirm(String title);
+
+  /// No description provided for @notesExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: {error}'**
+  String notesExportFailed(String error);
+
+  /// No description provided for @notesCreatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} {time} created'**
+  String notesCreatedAt(String date, String time);
+
+  /// No description provided for @notesEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get notesEditTitle;
+
+  /// No description provided for @notesNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New note'**
+  String get notesNewTitle;
+
+  /// No description provided for @notesTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get notesTitleHint;
+
+  /// No description provided for @notesBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start writing…\n\nMarkdown is supported'**
+  String get notesBodyHint;
+
+  /// No description provided for @notesMarkdownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Markdown supported'**
+  String get notesMarkdownHint;
+
+  /// No description provided for @notesUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled'**
+  String get notesUntitled;
+
+  /// No description provided for @notesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get notesSaved;
+
+  /// No description provided for @notesSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Save failed: {error}'**
+  String notesSaveFailed(String error);
+
+  /// No description provided for @notesDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get notesDiscardTitle;
+
+  /// No description provided for @notesDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes will be lost'**
+  String get notesDiscardBody;
+
+  /// No description provided for @notesDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get notesDiscard;
+
+  /// No description provided for @timeDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} d ago'**
+  String timeDaysAgo(int count);
+
+  /// No description provided for @mcpPresetMcd.
+  ///
+  /// In en, this message translates to:
+  /// **'McDonald\'s (China)'**
+  String get mcpPresetMcd;
+
+  /// No description provided for @mcpPresetMcdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply for an MCP token at https://open.mcd.cn/mcp'**
+  String get mcpPresetMcdHint;
+
+  /// No description provided for @mcpPresetLuckin.
+  ///
+  /// In en, this message translates to:
+  /// **'Luckin Coffee'**
+  String get mcpPresetLuckin;
+
+  /// No description provided for @mcpPresetLuckinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply for an MCP token on the Luckin AI open platform'**
+  String get mcpPresetLuckinHint;
+
+  /// No description provided for @mcpAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add MCP server'**
+  String get mcpAddTitle;
+
+  /// No description provided for @mcpManualAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add manually'**
+  String get mcpManualAdd;
+
+  /// No description provided for @mcpCustomInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom server details'**
+  String get mcpCustomInfo;
+
+  /// No description provided for @mcpTesting.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing connection…'**
+  String get mcpTesting;
+
+  /// No description provided for @mcpConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection successful'**
+  String get mcpConnected;
+
+  /// No description provided for @mcpConnectedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to {name}'**
+  String mcpConnectedTo(String name);
+
+  /// No description provided for @mcpToolsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found {count} tools:'**
+  String mcpToolsFound(int count);
+
+  /// No description provided for @mcpConnectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection failed'**
+  String get mcpConnectFailed;
+
+  /// No description provided for @mcpDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete server'**
+  String get mcpDeleteTitle;
+
+  /// No description provided for @mcpDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"?'**
+  String mcpDeleteConfirm(String name);
+
+  /// No description provided for @mcpEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No MCP servers'**
+  String get mcpEmptyTitle;
+
+  /// No description provided for @mcpEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + at the bottom right to add a server'**
+  String get mcpEmptyHint;
+
+  /// No description provided for @mcpStatusConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get mcpStatusConnected;
+
+  /// No description provided for @mcpStatusDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get mcpStatusDisconnected;
+
+  /// No description provided for @mcpStatusDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get mcpStatusDisabled;
+
+  /// No description provided for @mcpTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get mcpTest;
+
+  /// No description provided for @mcpFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get mcpFieldName;
+
+  /// No description provided for @mcpFieldNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. GitHub MCP'**
+  String get mcpFieldNameHint;
+
+  /// No description provided for @mcpFieldUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Server URL'**
+  String get mcpFieldUrl;
+
+  /// No description provided for @mcpFieldEndpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Request path (default /)'**
+  String get mcpFieldEndpoint;
+
+  /// No description provided for @mcpFieldEndpointHint.
+  ///
+  /// In en, this message translates to:
+  /// **'/ or /mcp'**
+  String get mcpFieldEndpointHint;
+
+  /// No description provided for @mcpFieldApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'API Key (optional)'**
+  String get mcpFieldApiKey;
+
+  /// No description provided for @mcpAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get mcpAdd;
+
+  /// No description provided for @mcpEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit MCP server'**
+  String get mcpEditTitle;
 }
 
 class _AppLocalizationsDelegate

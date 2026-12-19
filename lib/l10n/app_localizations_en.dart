@@ -1551,4 +1551,164 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get skillTriggers => 'Trigger keywords';
+
+  @override
+  String get notesTitle => 'Notes';
+
+  @override
+  String get notesEmptyTitle => 'No notes yet';
+
+  @override
+  String get notesEmptySubtitle =>
+      'Tap + at the bottom right to create one, or ask the assistant in chat to take notes';
+
+  @override
+  String get notesDeleteTitle => 'Delete note';
+
+  @override
+  String notesDeleteConfirm(String title) {
+    return 'Delete \"$title\"?';
+  }
+
+  @override
+  String notesExportFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String notesCreatedAt(String date, String time) {
+    return '$date $time created';
+  }
+
+  @override
+  String get notesEditTitle => 'Edit note';
+
+  @override
+  String get notesNewTitle => 'New note';
+
+  @override
+  String get notesTitleHint => 'Title';
+
+  @override
+  String get notesBodyHint => 'Start writing…\n\nMarkdown is supported';
+
+  @override
+  String get notesMarkdownHint => 'Markdown supported';
+
+  @override
+  String get notesUntitled => 'Untitled';
+
+  @override
+  String get notesSaved => 'Saved';
+
+  @override
+  String notesSaveFailed(String error) {
+    return 'Save failed: $error';
+  }
+
+  @override
+  String get notesDiscardTitle => 'Discard changes?';
+
+  @override
+  String get notesDiscardBody => 'Unsaved changes will be lost';
+
+  @override
+  String get notesDiscard => 'Discard';
+
+  @override
+  String timeDaysAgo(int count) {
+    return '$count d ago';
+  }
+
+  @override
+  String get mcpPresetMcd => 'McDonald\'s (China)';
+
+  @override
+  String get mcpPresetMcdHint =>
+      'Apply for an MCP token at https://open.mcd.cn/mcp';
+
+  @override
+  String get mcpPresetLuckin => 'Luckin Coffee';
+
+  @override
+  String get mcpPresetLuckinHint =>
+      'Apply for an MCP token on the Luckin AI open platform';
+
+  @override
+  String get mcpAddTitle => 'Add MCP server';
+
+  @override
+  String get mcpManualAdd => 'Add manually';
+
+  @override
+  String get mcpCustomInfo => 'Custom server details';
+
+  @override
+  String get mcpTesting => 'Testing connection…';
+
+  @override
+  String get mcpConnected => 'Connection successful';
+
+  @override
+  String mcpConnectedTo(String name) {
+    return 'Connected to $name';
+  }
+
+  @override
+  String mcpToolsFound(int count) {
+    return 'Found $count tools:';
+  }
+
+  @override
+  String get mcpConnectFailed => 'Connection failed';
+
+  @override
+  String get mcpDeleteTitle => 'Delete server';
+
+  @override
+  String mcpDeleteConfirm(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get mcpEmptyTitle => 'No MCP servers';
+
+  @override
+  String get mcpEmptyHint => 'Tap + at the bottom right to add a server';
+
+  @override
+  String get mcpStatusConnected => 'Connected';
+
+  @override
+  String get mcpStatusDisconnected => 'Not connected';
+
+  @override
+  String get mcpStatusDisabled => 'Disabled';
+
+  @override
+  String get mcpTest => 'Test';
+
+  @override
+  String get mcpFieldName => 'Name';
+
+  @override
+  String get mcpFieldNameHint => 'e.g. GitHub MCP';
+
+  @override
+  String get mcpFieldUrl => 'Server URL';
+
+  @override
+  String get mcpFieldEndpoint => 'Request path (default /)';
+
+  @override
+  String get mcpFieldEndpointHint => '/ or /mcp';
+
+  @override
+  String get mcpFieldApiKey => 'API Key (optional)';
+
+  @override
+  String get mcpAdd => 'Add';
+
+  @override
+  String get mcpEditTitle => 'Edit MCP server';
 }

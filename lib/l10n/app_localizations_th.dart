@@ -1543,4 +1543,163 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get skillTriggers => 'คีย์เวิร์ดที่เรียกใช้';
+
+  @override
+  String get notesTitle => 'โน้ต';
+
+  @override
+  String get notesEmptyTitle => 'ยังไม่มีโน้ต';
+
+  @override
+  String get notesEmptySubtitle =>
+      'แตะ + มุมขวาล่างเพื่อสร้าง หรือสั่งให้ผู้ช่วยจดในแชท';
+
+  @override
+  String get notesDeleteTitle => 'ลบโน้ต';
+
+  @override
+  String notesDeleteConfirm(String title) {
+    return 'ต้องการลบ \"$title\" หรือไม่?';
+  }
+
+  @override
+  String notesExportFailed(String error) {
+    return 'ส่งออกไม่สำเร็จ: $error';
+  }
+
+  @override
+  String notesCreatedAt(String date, String time) {
+    return 'สร้างเมื่อ $date $time';
+  }
+
+  @override
+  String get notesEditTitle => 'แก้ไขโน้ต';
+
+  @override
+  String get notesNewTitle => 'สร้างโน้ตใหม่';
+
+  @override
+  String get notesTitleHint => 'ชื่อเรื่อง';
+
+  @override
+  String get notesBodyHint => 'เริ่มเขียนโน้ต…\n\nรองรับรูปแบบ Markdown';
+
+  @override
+  String get notesMarkdownHint => 'รองรับ Markdown';
+
+  @override
+  String get notesUntitled => 'ไม่มีชื่อเรื่อง';
+
+  @override
+  String get notesSaved => 'บันทึกแล้ว';
+
+  @override
+  String notesSaveFailed(String error) {
+    return 'บันทึกไม่สำเร็จ: $error';
+  }
+
+  @override
+  String get notesDiscardTitle => 'ทิ้งการเปลี่ยนแปลงหรือไม่?';
+
+  @override
+  String get notesDiscardBody => 'การเปลี่ยนแปลงที่ยังไม่บันทึกจะหายไป';
+
+  @override
+  String get notesDiscard => 'ทิ้ง';
+
+  @override
+  String timeDaysAgo(int count) {
+    return '$count วันที่แล้ว';
+  }
+
+  @override
+  String get mcpPresetMcd => 'McDonald\'s (จีน)';
+
+  @override
+  String get mcpPresetMcdHint => 'ขอ MCP Token ที่ https://open.mcd.cn/mcp';
+
+  @override
+  String get mcpPresetLuckin => 'Luckin Coffee';
+
+  @override
+  String get mcpPresetLuckinHint =>
+      'ขอ MCP Token จากแพลตฟอร์มเปิด AI ของ Luckin';
+
+  @override
+  String get mcpAddTitle => 'เพิ่มเซิร์ฟเวอร์ MCP';
+
+  @override
+  String get mcpManualAdd => 'เพิ่มด้วยตนเอง';
+
+  @override
+  String get mcpCustomInfo => 'ข้อมูลเซิร์ฟเวอร์แบบกำหนดเอง';
+
+  @override
+  String get mcpTesting => 'กำลังทดสอบการเชื่อมต่อ…';
+
+  @override
+  String get mcpConnected => 'เชื่อมต่อสำเร็จ';
+
+  @override
+  String mcpConnectedTo(String name) {
+    return 'เชื่อมต่อกับ $name แล้ว';
+  }
+
+  @override
+  String mcpToolsFound(int count) {
+    return 'พบ $count เครื่องมือ:';
+  }
+
+  @override
+  String get mcpConnectFailed => 'เชื่อมต่อไม่สำเร็จ';
+
+  @override
+  String get mcpDeleteTitle => 'ลบเซิร์ฟเวอร์';
+
+  @override
+  String mcpDeleteConfirm(String name) {
+    return 'ต้องการลบ \"$name\" หรือไม่?';
+  }
+
+  @override
+  String get mcpEmptyTitle => 'ยังไม่มีเซิร์ฟเวอร์ MCP';
+
+  @override
+  String get mcpEmptyHint => 'แตะ + มุมขวาล่างเพื่อเพิ่มเซิร์ฟเวอร์';
+
+  @override
+  String get mcpStatusConnected => 'เชื่อมต่อแล้ว';
+
+  @override
+  String get mcpStatusDisconnected => 'ยังไม่เชื่อมต่อ';
+
+  @override
+  String get mcpStatusDisabled => 'ปิดใช้งาน';
+
+  @override
+  String get mcpTest => 'ทดสอบ';
+
+  @override
+  String get mcpFieldName => 'ชื่อ';
+
+  @override
+  String get mcpFieldNameHint => 'เช่น GitHub MCP';
+
+  @override
+  String get mcpFieldUrl => 'URL เซิร์ฟเวอร์';
+
+  @override
+  String get mcpFieldEndpoint => 'เส้นทางคำขอ (ค่าเริ่มต้น /)';
+
+  @override
+  String get mcpFieldEndpointHint => '/ หรือ /mcp';
+
+  @override
+  String get mcpFieldApiKey => 'API Key (ไม่บังคับ)';
+
+  @override
+  String get mcpAdd => 'เพิ่ม';
+
+  @override
+  String get mcpEditTitle => 'แก้ไขเซิร์ฟเวอร์ MCP';
 }

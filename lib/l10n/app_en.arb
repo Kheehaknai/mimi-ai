@@ -827,5 +827,111 @@
   "skillEmptyHint": "Just tell the AI in chat: \"create a Skill for me\"",
   "skillEnabled": "Enabled",
   "skillDescription": "Description",
-  "skillTriggers": "Trigger keywords"
+  "skillTriggers": "Trigger keywords",
+  "notesTitle": "Notes",
+  "notesEmptyTitle": "No notes yet",
+  "notesEmptySubtitle": "Tap + at the bottom right to create one, or ask the assistant in chat to take notes",
+  "notesDeleteTitle": "Delete note",
+  "notesDeleteConfirm": "Delete \"{title}\"?",
+  "@notesDeleteConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notesExportFailed": "Export failed: {error}",
+  "@notesExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesCreatedAt": "{date} {time} created",
+  "@notesCreatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notesEditTitle": "Edit note",
+  "notesNewTitle": "New note",
+  "notesTitleHint": "Title",
+  "notesBodyHint": "Start writing…\n\nMarkdown is supported",
+  "notesMarkdownHint": "Markdown supported",
+  "notesUntitled": "Untitled",
+  "notesSaved": "Saved",
+  "notesSaveFailed": "Save failed: {error}",
+  "@notesSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesDiscardTitle": "Discard changes?",
+  "notesDiscardBody": "Unsaved changes will be lost",
+  "notesDiscard": "Discard",
+  "timeDaysAgo": "{count} d ago",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpPresetMcd": "McDonald's (China)",
+  "mcpPresetMcdHint": "Apply for an MCP token at https://open.mcd.cn/mcp",
+  "mcpPresetLuckin": "Luckin Coffee",
+  "mcpPresetLuckinHint": "Apply for an MCP token on the Luckin AI open platform",
+  "mcpAddTitle": "Add MCP server",
+  "mcpManualAdd": "Add manually",
+  "mcpCustomInfo": "Custom server details",
+  "mcpTesting": "Testing connection…",
+  "mcpConnected": "Connection successful",
+  "mcpConnectedTo": "Connected to {name}",
+  "@mcpConnectedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpToolsFound": "Found {count} tools:",
+  "@mcpToolsFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpConnectFailed": "Connection failed",
+  "mcpDeleteTitle": "Delete server",
+  "mcpDeleteConfirm": "Delete \"{name}\"?",
+  "@mcpDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpEmptyTitle": "No MCP servers",
+  "mcpEmptyHint": "Tap + at the bottom right to add a server",
+  "mcpStatusConnected": "Connected",
+  "mcpStatusDisconnected": "Not connected",
+  "mcpStatusDisabled": "Disabled",
+  "mcpTest": "Test",
+  "mcpFieldName": "Name",
+  "mcpFieldNameHint": "e.g. GitHub MCP",
+  "mcpFieldUrl": "Server URL",
+  "mcpFieldEndpoint": "Request path (default /)",
+  "mcpFieldEndpointHint": "/ or /mcp",
+  "mcpFieldApiKey": "API Key (optional)",
+  "mcpAdd": "Add",
+  "mcpEditTitle": "Edit MCP server"
 }
