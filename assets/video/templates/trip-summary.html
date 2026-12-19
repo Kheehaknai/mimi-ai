@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Sarabun"; font-weight: 400; src: url("../fonts/Sarabun-Regular.ttf"); }
+  @font-face { font-family: "Sarabun"; font-weight: 700; src: url("../fonts/Sarabun-Bold.ttf"); }
+  html, body { margin: 0; background: #111; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Sarabun", sans-serif; color: #fff;
+    background: linear-gradient(160deg, #1f3a5f 0%, #3a2d6b 55%, #6b2d5c 100%); }
+  .blob { position: absolute; border-radius: 50%; opacity: .25; }
+  .scene { position: absolute; left: 80px; right: 80px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; opacity: 0; }
+  .kicker { font-size: 40px; letter-spacing: 6px; opacity: .8; margin-bottom: 36px; }
+  .big { font-size: 112px; font-weight: 700; line-height: 1.25; }
+  .mid { font-size: 56px; margin-top: 40px; opacity: .92; line-height: 1.45; }
+  .badge { font-size: 44px; font-weight: 700; background: #ffd166; color: #2b2150; padding: 12px 36px; border-radius: 60px; margin-bottom: 48px; }
+  .budget { font-size: 150px; font-weight: 700; color: #ffd166; }
+  .foot { position: absolute; bottom: 70px; left: 0; right: 0; text-align: center; font-size: 34px; opacity: .6; }
+</style>
+</head>
+<body>
+<div id="stage" data-composition-id="trip-summary" data-start="0" data-duration="16" data-width="1080" data-height="1920">
+  <div class="blob" style="width:700px;height:700px;background:#ffd166;left:-250px;top:-200px"></div>
+  <div class="blob" style="width:900px;height:900px;background:#4cc9f0;right:-400px;bottom:-300px"></div>
+  <div id="scenes"></div>
+  <div class="foot">MIMI AI</div>
+  <!-- ข้อมูลเริ่มต้น (ตัวอย่าง) ถูกแทนที่ด้วย render.ps1 -->
+  <script id="mimi-data" type="application/json">{"title":"เที่ยวเชียงใหม่ 3 วัน 2 คืน","dates":"12-14 ม.ค. 2569","budget":"8,500 บาท","scenes":[{"place":"ดอยสุเทพ","note":"ไหว้พระธาตุและชมวิวเมืองยามเช้า"},{"place":"ถนนคนเดินท่าแพ","note":"เดินเล่นและชิมอาหารพื้นเมือง"},{"place":"Old Town Cafe","note":"Slow morning with local coffee"}]}</script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <script>
+    const D = JSON.parse(document.getElementById("mimi-data").textContent);
+    const TOTAL = 16, INTRO = 3.5, OUTRO = 3.5;
+    const root = document.getElementById("scenes");
+    const mk = (html) => { const d = document.createElement("div"); d.className = "scene"; d.innerHTML = html; root.appendChild(d); return d; };
+    const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const intro = mk('<div class="kicker">TRIP SUMMARY</div><div class="big">' + esc(D.title) + '</div><div class="mid">' + esc(D.dates) + '</div>');
+    const scenes = D.scenes.map((s, i) => mk('<div class="badge">' + (i + 1) + ' / ' + D.scenes.length + '</div><div class="big">' + esc(s.place) + '</div><div class="mid">' + esc(s.note) + '</div>'));
+    const outro = mk('<div class="kicker">BUDGET</div><div class="budget">' + esc(D.budget) + '</div><div class="mid">' + esc(D.title) + '</div>');
+    const tl = gsap.timeline({ paused: true });
+    const show = (el, start, end) => {
+      tl.set(el, { opacity: 0 }, 0);
+      tl.fromTo(el, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, start);
+      tl.to(el, { opacity: 0, y: -40, duration: 0.5, ease: "power1.in" }, end - 0.5);
+    };
+    show(intro, 0, INTRO);
+    const per = (TOTAL - INTRO - OUTRO) / scenes.length;
+    scenes.forEach((el, i) => show(el, INTRO + i * per, INTRO + (i + 1) * per));
+    tl.fromTo(outro, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, TOTAL - OUTRO);
+    tl.set(outro, { opacity: 0 }, 0);
+    tl.to({}, { duration: TOTAL }, 0);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["trip-summary"] = tl;
+  </script>
+</div>
+</body>
+</html>
