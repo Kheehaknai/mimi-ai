@@ -6,10 +6,10 @@
   @font-face { font-family: "Sarabun"; font-weight: 400; src: url("../fonts/Sarabun-Regular.ttf"); }
   @font-face { font-family: "Sarabun"; font-weight: 700; src: url("../fonts/Sarabun-Bold.ttf"); }
   html, body { margin: 0; background: #111; }
-  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Sarabun", sans-serif; color: #fff;
-    background: radial-gradient(circle at 50% 30%, #4b2a7a 0%, #1b1038 70%); }
-  .star { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
-  #card { position: absolute; left: 90px; right: 90px; top: 260px; bottom: 260px; border-radius: 60px; background: rgba(28,14,58,.82); border: 3px solid rgba(255,255,255,.35);
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Sarabun", sans-serif; color: #F6F6F1;
+    background: radial-gradient(circle at 50% 30%, #606C38 0%, #373D20 55%, #424106 100%); }
+  .star { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #D4C88C; }
+  #card { position: absolute; left: 90px; right: 90px; top: 260px; bottom: 260px; border-radius: 60px; background: rgba(55,61,32,.88); border: 3px solid rgba(173,193,120,.6);
     display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px; box-sizing: border-box; }
   .kicker { font-size: 42px; letter-spacing: 8px; opacity: .75; }
   #bday { font-size: 110px; font-weight: 700; margin: 24px 0 50px; }
@@ -31,12 +31,12 @@
     <div id="pred"></div>
   </div>
   <div id="disc"></div>
-  <script id="mimi-data" type="application/json">{"birthday":"วันอังคาร","luckyColor":"ชมพู","luckyColorHex":"#F5A3C7","prediction":"สัปดาห์นี้มีข่าวดีเรื่องงาน ลองเปิดใจรับโอกาสใหม่ๆ แล้วจะได้เจอคนที่ช่วยคุณได้","disclaimer":"เพื่อความบันเทิง"}</script>
+  <script id="mimi-data" type="application/json">{"birthday":"วันอังคาร","luckyColor":"เขียวมัทฉะ","luckyColorHex":"#ADC178","prediction":"สัปดาห์นี้มีข่าวดีเรื่องงาน ลองเปิดใจรับโอกาสใหม่ๆ แล้วจะได้เจอคนที่ช่วยคุณได้","disclaimer":"เพื่อความบันเทิง"}</script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
   <script>
     const D = JSON.parse(document.getElementById("mimi-data").textContent);
     const TOTAL = 12;
-    const hex = /^#[0-9a-fA-F]{6}$/.test(D.luckyColorHex || "") ? D.luckyColorHex : "#F5A3C7";
+    const hex = /^#[0-9a-fA-F]{6}$/.test(D.luckyColorHex || "") ? D.luckyColorHex : "#ADC178";
     document.getElementById("bday").textContent = D.birthday;
     const sw = document.getElementById("swatch"); sw.style.background = hex; sw.style.color = hex;
     document.getElementById("cname").textContent = "สีมงคล: " + D.luckyColor;

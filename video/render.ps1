@@ -69,6 +69,11 @@ $rx = [regex]::new('(<script id="mimi-data" type="application/json">)(.*?)(</scr
 if (-not $rx.IsMatch($html)) { Fail 'template ไม่มี <script id="mimi-data">' }
 $html = $rx.Replace($html, { param($m) $m.Groups[1].Value + $compact + $m.Groups[3].Value }, 1)
 $html = $html.Replace('../fonts/', 'fonts/')
+if ($Template -eq 'trip-summary') {
+    # ความยาวขึ้นกับจำนวนฉาก (สูตรเดียวกับใน template)
+    $dur = [math]::Max(16, 7 + 2.2 * @($json.scenes).Count)
+    $html = $html.Replace('data-duration="16"', ('data-duration="' + $dur.ToString([Globalization.CultureInfo]::InvariantCulture) + '"'))
+}
 [IO.File]::WriteAllText((Join-Path $work 'index.html'), $html, $utf8)
 
 # 4) เรนเดอร์ (worker 1 ตัว ไม่ใช้ cloud)

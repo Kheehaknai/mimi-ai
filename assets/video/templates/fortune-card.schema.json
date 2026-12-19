@@ -6,8 +6,8 @@
   "required": ["birthday", "luckyColor", "prediction"],
   "properties": {
     "birthday": { "type": "string", "description": "วันเกิด เช่น วันอังคาร หรือ 5 พ.ค." },
-    "luckyColor": { "type": "string", "description": "ชื่อสีมงคล เช่น ชมพู" },
-    "luckyColorHex": { "type": "string", "description": "รหัสสี #RRGGBB (ไม่บังคับ ค่าเริ่มต้น #F5A3C7)" },
+    "luckyColor": { "type": "string", "description": "ชื่อสีมงคล เช่น เขียวมัทฉะ" },
+    "luckyColorHex": { "type": "string", "description": "รหัสสี #RRGGBB (ไม่บังคับ ค่าเริ่มต้น #ADC178)" },
     "prediction": { "type": "string", "description": "คำทำนายสั้น ไม่เกิน ~120 ตัวอักษร" },
     "disclaimer": { "type": "string", "description": "ข้อความท้ายการ์ด (ไม่บังคับ ค่าเริ่มต้น เพื่อความบันเทิง)" }
   }
