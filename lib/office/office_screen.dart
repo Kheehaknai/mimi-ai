@@ -71,7 +71,7 @@ class _OfficeScreenState extends State<OfficeScreen> {
   }
 }
 
-/// Loads `office_bg.png`. Returns null if the asset is not registered in
+/// Loads `office_bg.webp`. Returns null if the asset is not registered in
 /// pubspec yet or cannot be decoded, so the office still opens (without the
 /// picture).
 Future<ui.Image?> loadOfficeBackground(AssetBundle bundle) async {

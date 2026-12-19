@@ -7,11 +7,11 @@ import '../core/studio_roster.dart';
 /// where each agent sits, how its lower body is cut by the desk, where a tap
 /// counts, and where the department signs go. All positions are fractions
 /// (0–1) of the picture, written as `pixel / pictureSize` so they can be
-/// re-measured against `assets/office/office_bg.png` (1230 × 1278).
+/// re-measured against `assets/office/office_bg.webp` (1230 × 1278).
 class OfficeLayout {
   OfficeLayout._();
 
-  static const String backgroundAsset = 'assets/office/office_bg.png';
+  static const String backgroundAsset = 'assets/office/office_bg.webp';
   static const double imageW = 1230;
   static const double imageH = 1278;
   static const Size imageSize = Size(imageW, imageH);

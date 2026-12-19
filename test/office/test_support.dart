@@ -47,7 +47,7 @@ Widget testApp(Widget home, {Locale locale = const Locale('en'), bool fonts = fa
 /// registered in pubspec.yaml yet, so the test bundle cannot serve it).
 /// Call inside `tester.runAsync`.
 Future<ui.Image> loadOfficeBg() async {
-  final bytes = File('assets/office/office_bg.png').readAsBytesSync();
+  final bytes = File('assets/office/office_bg.webp').readAsBytesSync();
   final codec = await ui.instantiateImageCodec(bytes);
   return (await codec.getNextFrame()).image;
 }

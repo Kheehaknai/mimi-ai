@@ -4,7 +4,7 @@ import 'dart:ui';
 
 import 'office_layout.dart';
 
-/// Walkways on `assets/office/office_bg.png`, in **picture pixels** (the same
+/// Walkways on `assets/office/office_bg.webp`, in **picture pixels** (the same
 /// 1230 × 1278 space as the picture). A character only ever moves along the
 /// edges of this graph, and every edge is checked against [obstacles] by
 /// `test/office/office_paths_test.dart`, so nobody walks through a desk, chair,

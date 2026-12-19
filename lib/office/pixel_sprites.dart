@@ -150,27 +150,11 @@ void drawCharacter(
 
 // ── Status bubbles (7×7) ──
 
-const _bubbleShape = [
-  '.XXXXX.',
-  'XXXXXXX',
-  'XXXXXXX',
-  'XXXXXXX',
-  'XXXXXXX',
-  '.XXXXX.',
-  '..XX...',
-];
-
-// 5×5 glyphs drawn inside the bubble (offset 1,1).
-const Map<String, List<String>> _glyphs = {
-  'check': ['.....', '....#', '#..#.', '.##..', '.....'],
-  'bang': ['..#..', '..#..', '..#..', '.....', '..#..'],
-  'clock': ['.###.', '#.#.#', '#.###', '#...#', '.###.'],
-  'cross': ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'],
-  'ask': ['.###.', '#...#', '...#.', '.....', '..#..'],
-};
-
-/// Draws the bubble above a character: white fill, ring and symbol in the
-/// status [color]. [phase] (0..3) only matters for the thinking dots.
+/// Draws the bubble above a character as smooth vector shapes (Canvas only,
+/// no fonts or Material icons, so tests and devices render the same):
+/// white round bubble with a tail, ring and symbol in the status [color].
+/// The box is 7 × 7 [px] with [origin] at its top-left. [phase] (0..3) only
+/// matters for the thinking dots.
 void drawBubble(
   Canvas canvas, {
   required AgentStatus? status,
@@ -179,42 +163,69 @@ void drawBubble(
   required Color color,
   int phase = 3,
 }) {
-  final bg = Paint()..color = OfficePalette.bubbleFill;
-  final ink = Paint()..color = color;
-  void cell(Paint p, int x, int y) => canvas.drawRect(
-        Rect.fromLTWH(origin.dx + x * px, origin.dy + y * px, px + 0.01, px + 0.01),
-        p,
-      );
-  bool filled(int x, int y) =>
-      x >= 0 && y >= 0 && x <= 6 && y <= 6 && _bubbleShape[y][x] == 'X';
-  for (var y = 0; y < 7; y++) {
-    for (var x = 0; x < 7; x++) {
-      if (!filled(x, y)) continue;
-      final ring = !filled(x - 1, y) ||
-          !filled(x + 1, y) ||
-          !filled(x, y - 1) ||
-          !filled(x, y + 1);
-      cell(ring ? ink : bg, x, y);
-    }
-  }
+  final c = Offset(origin.dx + 3.5 * px, origin.dy + 3.0 * px);
+  final r = 3.0 * px;
+  final body = Path()
+    ..addOval(Rect.fromCircle(center: c, radius: r))
+    ..moveTo(c.dx - 0.9 * px, c.dy + r - 0.3 * px)
+    ..lineTo(c.dx, origin.dy + 7 * px)
+    ..lineTo(c.dx + 0.9 * px, c.dy + r - 0.3 * px)
+    ..close();
+  canvas.drawPath(body, Paint()..color = OfficePalette.bubbleFill);
+  canvas.drawPath(
+    body,
+    Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.55 * px
+      ..strokeJoin = StrokeJoin.round,
+  );
+  final ink = Paint()
+    ..color = color
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 0.65 * px
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
+  final dot = Paint()..color = color;
+  Offset q(double x, double y) => Offset(c.dx + x * px, c.dy + y * px);
+
   if (status == AgentStatus.thinking) {
     for (var i = 0; i < 3; i++) {
-      if (i < phase) cell(ink, 1 + i * 2, 3);
+      if (i < phase) canvas.drawCircle(q(-1.3 + i * 1.3, 0), 0.5 * px, dot);
     }
     return;
   }
-  final glyph = switch (status) {
-    AgentStatus.replied => 'check',
-    AgentStatus.error => 'bang',
-    AgentStatus.timeout => 'clock',
-    AgentStatus.cancelled => 'cross',
-    _ => status == null ? 'ask' : null,
-  };
-  if (glyph == null) return;
-  final rows = _glyphs[glyph]!;
-  for (var y = 0; y < 5; y++) {
-    for (var x = 0; x < 5; x++) {
-      if (rows[y][x] == '#') cell(ink, x + 1, y + 1);
-    }
+  switch (status) {
+    case AgentStatus.replied: // check mark
+      canvas.drawPath(
+        Path()
+          ..moveTo(q(-1.3, 0.1).dx, q(-1.3, 0.1).dy)
+          ..lineTo(q(-0.4, 1.0).dx, q(-0.4, 1.0).dy)
+          ..lineTo(q(1.4, -1.0).dx, q(1.4, -1.0).dy),
+        ink,
+      );
+    case AgentStatus.error: // exclamation
+      canvas.drawLine(q(0, -1.5), q(0, 0.4), ink);
+      canvas.drawCircle(q(0, 1.3), 0.45 * px, dot);
+    case AgentStatus.timeout: // clock
+      canvas.drawCircle(q(0, 0), 1.6 * px, ink..strokeWidth = 0.5 * px);
+      canvas.drawLine(q(0, 0), q(0, -1.0), ink);
+      canvas.drawLine(q(0, 0), q(0.8, 0.4), ink);
+    case AgentStatus.cancelled: // cross
+      canvas.drawLine(q(-1.2, -1.2), q(1.2, 1.2), ink);
+      canvas.drawLine(q(1.2, -1.2), q(-1.2, 1.2), ink);
+    case null: // unknown: question mark
+      canvas.drawPath(
+        Path()
+          ..moveTo(q(-1.1, -0.9).dx, q(-1.1, -0.9).dy)
+          ..cubicTo(q(-1.1, -2.2).dx, q(-1.1, -2.2).dy, q(1.1, -2.2).dx,
+              q(1.1, -2.2).dy, q(1.1, -0.9).dx, q(1.1, -0.9).dy)
+          ..cubicTo(q(1.1, 0.1).dx, q(1.1, 0.1).dy, q(0, 0.3).dx, q(0, 0.3).dy,
+              q(0, 0.8).dx, q(0, 0.8).dy),
+        ink,
+      );
+      canvas.drawCircle(q(0, 1.6), 0.4 * px, dot);
+    default:
+      break;
   }
 }

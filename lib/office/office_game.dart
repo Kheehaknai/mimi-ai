@@ -39,7 +39,7 @@ class OfficeGame extends FlameGame {
   double clock = 0;
   final bool animate;
 
-  /// Decoded `office_bg.png`; null draws a plain background only.
+  /// Decoded `office_bg.webp`; null draws a plain background only.
   Image? background;
 
   /// Zoom / pan state, set by the widget that owns the gestures.
