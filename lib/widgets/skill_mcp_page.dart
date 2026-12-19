@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import '../core/agent_colors.dart';
 import '../widgets/common_widgets.dart';
 import 'mcp_manage_page.dart';
@@ -38,7 +39,7 @@ class _SkillMcpPageState extends State<SkillMcpPage>
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new, color: nc.textPrimary, size: 22),
           onPressed: () => Navigator.pop(context),
-          tooltip: '返回',
+          tooltip: currentL10n().commonBack,
         ),
         title: 'Skill & MCP',
         bottom: TabBar(

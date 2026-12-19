@@ -1420,4 +1420,135 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ttsChineseBadge => 'Chinese';
+
+  @override
+  String get mediaTitle => 'Media';
+
+  @override
+  String get mediaEmptyTitle => 'No images or videos yet';
+
+  @override
+  String get mediaEmptySubtitle => 'Ask the assistant in chat to generate some';
+
+  @override
+  String get mediaDeleteConfirm => 'Delete this media file?';
+
+  @override
+  String get mediaFileMissing => 'File does not exist';
+
+  @override
+  String get remindersTitle => 'Scheduled tasks';
+
+  @override
+  String get remindersEmptyTitle => 'No scheduled tasks';
+
+  @override
+  String get remindersEmptySubtitle =>
+      'Ask the assistant in chat to set a reminder';
+
+  @override
+  String get reminderDone => 'Completed';
+
+  @override
+  String get reminderExpired => 'Expired';
+
+  @override
+  String get reminderWaiting => 'Waiting';
+
+  @override
+  String get reminderCancel => 'Cancel';
+
+  @override
+  String get reminderCancelTitle => 'Cancel reminder';
+
+  @override
+  String reminderCancelConfirm(String title) {
+    return 'Cancel \"$title\"?';
+  }
+
+  @override
+  String reminderInMinutes(int count) {
+    return 'in $count min';
+  }
+
+  @override
+  String reminderInHours(int count) {
+    return 'in $count h';
+  }
+
+  @override
+  String get imageCacheTitle => 'Image cache';
+
+  @override
+  String get imageCacheClear => 'Clear cache';
+
+  @override
+  String imageCacheClearConfirm(int count) {
+    return 'Clear the image cache?\nThis deletes the cache of $count images.';
+  }
+
+  @override
+  String get imageCacheCleared => 'Cache cleared';
+
+  @override
+  String imageCacheCount(int count) {
+    return '$count images';
+  }
+
+  @override
+  String get imageCacheAbout => 'About the cache';
+
+  @override
+  String get imageCacheAboutBody =>
+      'The image cache speeds up image loading. After clearing it, images need to be downloaded again.';
+
+  @override
+  String get logTitle => 'Run log';
+
+  @override
+  String get logExportTooltip => 'Export as Markdown and share';
+
+  @override
+  String get logNothingToExport => 'No logs to export';
+
+  @override
+  String logShareTitle(String app) {
+    return '$app run log';
+  }
+
+  @override
+  String get logReportReady =>
+      'Markdown report generated; choose how to send it';
+
+  @override
+  String get logCopied => 'Log copied';
+
+  @override
+  String logSize(String size) {
+    return 'Log size: $size';
+  }
+
+  @override
+  String logLines(int count) {
+    return '$count lines';
+  }
+
+  @override
+  String get logEmpty => 'No logs';
+
+  @override
+  String get skillEmptyTitle => 'No skills yet';
+
+  @override
+  String get skillEmptyHint =>
+      'Just tell the AI in chat: \"create a Skill for me\"';
+
+  @override
+  String get skillEnabled => 'Enabled';
+
+  @override
+  String get skillDescription => 'Description';
+
+  @override
+  String get skillTriggers => 'Trigger keywords';
 }

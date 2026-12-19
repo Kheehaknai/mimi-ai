@@ -2677,6 +2677,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chinese'**
   String get ttsChineseBadge;
+
+  /// No description provided for @mediaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Media'**
+  String get mediaTitle;
+
+  /// No description provided for @mediaEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No images or videos yet'**
+  String get mediaEmptyTitle;
+
+  /// No description provided for @mediaEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the assistant in chat to generate some'**
+  String get mediaEmptySubtitle;
+
+  /// No description provided for @mediaDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this media file?'**
+  String get mediaDeleteConfirm;
+
+  /// No description provided for @mediaFileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'File does not exist'**
+  String get mediaFileMissing;
+
+  /// No description provided for @remindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled tasks'**
+  String get remindersTitle;
+
+  /// No description provided for @remindersEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No scheduled tasks'**
+  String get remindersEmptyTitle;
+
+  /// No description provided for @remindersEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the assistant in chat to set a reminder'**
+  String get remindersEmptySubtitle;
+
+  /// No description provided for @reminderDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get reminderDone;
+
+  /// No description provided for @reminderExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get reminderExpired;
+
+  /// No description provided for @reminderWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get reminderWaiting;
+
+  /// No description provided for @reminderCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get reminderCancel;
+
+  /// No description provided for @reminderCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reminder'**
+  String get reminderCancelTitle;
+
+  /// No description provided for @reminderCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel \"{title}\"?'**
+  String reminderCancelConfirm(String title);
+
+  /// No description provided for @reminderInMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'in {count} min'**
+  String reminderInMinutes(int count);
+
+  /// No description provided for @reminderInHours.
+  ///
+  /// In en, this message translates to:
+  /// **'in {count} h'**
+  String reminderInHours(int count);
+
+  /// No description provided for @imageCacheTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Image cache'**
+  String get imageCacheTitle;
+
+  /// No description provided for @imageCacheClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cache'**
+  String get imageCacheClear;
+
+  /// No description provided for @imageCacheClearConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the image cache?\nThis deletes the cache of {count} images.'**
+  String imageCacheClearConfirm(int count);
+
+  /// No description provided for @imageCacheCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache cleared'**
+  String get imageCacheCleared;
+
+  /// No description provided for @imageCacheCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} images'**
+  String imageCacheCount(int count);
+
+  /// No description provided for @imageCacheAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About the cache'**
+  String get imageCacheAbout;
+
+  /// No description provided for @imageCacheAboutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The image cache speeds up image loading. After clearing it, images need to be downloaded again.'**
+  String get imageCacheAboutBody;
+
+  /// No description provided for @logTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Run log'**
+  String get logTitle;
+
+  /// No description provided for @logExportTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as Markdown and share'**
+  String get logExportTooltip;
+
+  /// No description provided for @logNothingToExport.
+  ///
+  /// In en, this message translates to:
+  /// **'No logs to export'**
+  String get logNothingToExport;
+
+  /// No description provided for @logShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} run log'**
+  String logShareTitle(String app);
+
+  /// No description provided for @logReportReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Markdown report generated; choose how to send it'**
+  String get logReportReady;
+
+  /// No description provided for @logCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Log copied'**
+  String get logCopied;
+
+  /// No description provided for @logSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Log size: {size}'**
+  String logSize(String size);
+
+  /// No description provided for @logLines.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} lines'**
+  String logLines(int count);
+
+  /// No description provided for @logEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No logs'**
+  String get logEmpty;
+
+  /// No description provided for @skillEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No skills yet'**
+  String get skillEmptyTitle;
+
+  /// No description provided for @skillEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Just tell the AI in chat: \"create a Skill for me\"'**
+  String get skillEmptyHint;
+
+  /// No description provided for @skillEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get skillEnabled;
+
+  /// No description provided for @skillDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get skillDescription;
+
+  /// No description provided for @skillTriggers.
+  ///
+  /// In en, this message translates to:
+  /// **'Trigger keywords'**
+  String get skillTriggers;
 }
 
 class _AppLocalizationsDelegate

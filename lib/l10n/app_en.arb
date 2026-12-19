@@ -734,5 +734,98 @@
   "ttsOpenSystemSub": "Install / choose more language voice packs in the system",
   "ttsGo": "Go",
   "ttsTip": "Tip: Android does not let apps download TTS voice data directly; voice packs are managed by the system \"Text-to-speech output\" (e.g. Google TTS engine). Pick an installed voice here, or use the button above to install more voices in the system.",
-  "ttsChineseBadge": "Chinese"
+  "ttsChineseBadge": "Chinese",
+  "mediaTitle": "Media",
+  "mediaEmptyTitle": "No images or videos yet",
+  "mediaEmptySubtitle": "Ask the assistant in chat to generate some",
+  "mediaDeleteConfirm": "Delete this media file?",
+  "mediaFileMissing": "File does not exist",
+  "remindersTitle": "Scheduled tasks",
+  "remindersEmptyTitle": "No scheduled tasks",
+  "remindersEmptySubtitle": "Ask the assistant in chat to set a reminder",
+  "reminderDone": "Completed",
+  "reminderExpired": "Expired",
+  "reminderWaiting": "Waiting",
+  "reminderCancel": "Cancel",
+  "reminderCancelTitle": "Cancel reminder",
+  "reminderCancelConfirm": "Cancel \"{title}\"?",
+  "@reminderCancelConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderInMinutes": "in {count} min",
+  "@reminderInMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderInHours": "in {count} h",
+  "@reminderInHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imageCacheTitle": "Image cache",
+  "imageCacheClear": "Clear cache",
+  "imageCacheClearConfirm": "Clear the image cache?\nThis deletes the cache of {count} images.",
+  "@imageCacheClearConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imageCacheCleared": "Cache cleared",
+  "imageCacheCount": "{count} images",
+  "@imageCacheCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imageCacheAbout": "About the cache",
+  "imageCacheAboutBody": "The image cache speeds up image loading. After clearing it, images need to be downloaded again.",
+  "logTitle": "Run log",
+  "logExportTooltip": "Export as Markdown and share",
+  "logNothingToExport": "No logs to export",
+  "logShareTitle": "{app} run log",
+  "@logShareTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "logReportReady": "Markdown report generated; choose how to send it",
+  "logCopied": "Log copied",
+  "logSize": "Log size: {size}",
+  "@logSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "logLines": "{count} lines",
+  "@logLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logEmpty": "No logs",
+  "skillEmptyTitle": "No skills yet",
+  "skillEmptyHint": "Just tell the AI in chat: \"create a Skill for me\"",
+  "skillEnabled": "Enabled",
+  "skillDescription": "Description",
+  "skillTriggers": "Trigger keywords"
 }

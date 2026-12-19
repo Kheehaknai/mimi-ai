@@ -1414,4 +1414,133 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get ttsChineseBadge => 'จีน';
+
+  @override
+  String get mediaTitle => 'สื่อ';
+
+  @override
+  String get mediaEmptyTitle => 'ยังไม่มีรูปภาพและวิดีโอ';
+
+  @override
+  String get mediaEmptySubtitle => 'ลองสั่งให้ผู้ช่วยสร้างในแชท';
+
+  @override
+  String get mediaDeleteConfirm => 'ต้องการลบไฟล์สื่อนี้หรือไม่?';
+
+  @override
+  String get mediaFileMissing => 'ไม่พบไฟล์';
+
+  @override
+  String get remindersTitle => 'งานตามเวลา';
+
+  @override
+  String get remindersEmptyTitle => 'ไม่มีงานตามเวลา';
+
+  @override
+  String get remindersEmptySubtitle => 'ลองสั่งให้ผู้ช่วยตั้งการแจ้งเตือนในแชท';
+
+  @override
+  String get reminderDone => 'เสร็จแล้ว';
+
+  @override
+  String get reminderExpired => 'หมดเวลา';
+
+  @override
+  String get reminderWaiting => 'รออยู่';
+
+  @override
+  String get reminderCancel => 'ยกเลิก';
+
+  @override
+  String get reminderCancelTitle => 'ยกเลิกการแจ้งเตือน';
+
+  @override
+  String reminderCancelConfirm(String title) {
+    return 'ต้องการยกเลิก \"$title\" หรือไม่?';
+  }
+
+  @override
+  String reminderInMinutes(int count) {
+    return 'อีก $count นาที';
+  }
+
+  @override
+  String reminderInHours(int count) {
+    return 'อีก $count ชั่วโมง';
+  }
+
+  @override
+  String get imageCacheTitle => 'แคชรูปภาพ';
+
+  @override
+  String get imageCacheClear => 'ล้างแคช';
+
+  @override
+  String imageCacheClearConfirm(int count) {
+    return 'ต้องการล้างแคชรูปภาพหรือไม่?\nจะลบแคชของรูปภาพ $count รูป';
+  }
+
+  @override
+  String get imageCacheCleared => 'ล้างแคชแล้ว';
+
+  @override
+  String imageCacheCount(int count) {
+    return '$count รูป';
+  }
+
+  @override
+  String get imageCacheAbout => 'เกี่ยวกับแคช';
+
+  @override
+  String get imageCacheAboutBody =>
+      'แคชรูปภาพช่วยให้โหลดรูปเร็วขึ้น หลังล้างแคชต้องดาวน์โหลดรูปใหม่';
+
+  @override
+  String get logTitle => 'ล็อกการทำงาน';
+
+  @override
+  String get logExportTooltip => 'ส่งออกเป็น Markdown และแชร์';
+
+  @override
+  String get logNothingToExport => 'ไม่มีล็อกให้ส่งออก';
+
+  @override
+  String logShareTitle(String app) {
+    return 'ล็อกการทำงานของ $app';
+  }
+
+  @override
+  String get logReportReady => 'สร้างรายงาน Markdown แล้ว โปรดเลือกวิธีส่ง';
+
+  @override
+  String get logCopied => 'คัดลอกล็อกแล้ว';
+
+  @override
+  String logSize(String size) {
+    return 'ขนาดล็อก: $size';
+  }
+
+  @override
+  String logLines(int count) {
+    return '$count บรรทัด';
+  }
+
+  @override
+  String get logEmpty => 'ไม่มีล็อก';
+
+  @override
+  String get skillEmptyTitle => 'ยังไม่มี Skill';
+
+  @override
+  String get skillEmptyHint =>
+      'บอก AI ในแชทว่า \"ช่วยสร้าง Skill ให้หน่อย\" ได้เลย';
+
+  @override
+  String get skillEnabled => 'เปิดใช้งาน';
+
+  @override
+  String get skillDescription => 'คำอธิบาย';
+
+  @override
+  String get skillTriggers => 'คีย์เวิร์ดที่เรียกใช้';
 }
