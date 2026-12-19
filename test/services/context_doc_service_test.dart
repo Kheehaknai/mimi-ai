@@ -86,7 +86,7 @@ void main() {
       test('returns knowledge placeholder for knowledge doc', () async {
         final content = await service.read(ContextDoc.knowledge);
         expect(content, contains('knowledge base'));
-        expect(content, contains('8 files'));
+        expect(content, contains('00_tcas_overview.md'));
       });
     });
 
