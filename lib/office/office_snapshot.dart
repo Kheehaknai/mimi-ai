@@ -20,12 +20,14 @@ class OfficeSnapshot {
     this.isMock = false,
   });
 
-  /// The hub reports statuses by agent uuid and tasks carry the agent name, so
-  /// a uuid is matched to the roster through the tasks (and the coordinator).
+  /// The hub reports statuses by agent uuid. `hub.agentNames` maps every group
+  /// member uuid to its team name; names seen in tasks and the coordinator id
+  /// are kept as a fallback for hubs that did not report names.
   factory OfficeSnapshot.fromHub(AgentActivityHub hub) {
     final tasks = hub.tasks;
     final nameById = <String, String>{
       for (final t in tasks) t.agentId: t.agentName,
+      ...hub.agentNames,
     };
     final coordinatorId = hub.coordinatorId;
     if (coordinatorId != null) {

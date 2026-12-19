@@ -92,6 +92,33 @@ void main() {
   }
 
   group('OfficeSnapshot.fromHub', () {
+    test('uses hub.agentNames so agents without tasks are not unknown', () {
+      final hub = AgentActivityHub()
+        ..reportStatuses(
+          groupId: 'g',
+          coordinatorId: 'u-serve',
+          statuses: {
+            'u-serve': AgentStatus.idle,
+            'u-food': AgentStatus.idle,
+            'u-dev': AgentStatus.timeout,
+            'u-stranger': AgentStatus.thinking,
+          },
+          agentNames: {
+            'u-serve': StudioRoster.serve.name,
+            'u-food': StudioRoster.food.name,
+            'u-dev': StudioRoster.dev.name,
+            'u-stranger': 'not in the roster',
+          },
+        );
+      final snap = OfficeSnapshot.fromHub(hub);
+      expect(snap.tasks, isEmpty);
+      expect(snap.statusByKey, {
+        'serve': AgentStatus.idle,
+        'food': AgentStatus.idle,
+        'dev': AgentStatus.timeout,
+      });
+    });
+
     test('maps uuid statuses to roster keys through tasks and coordinator', () {
       final snap = OfficeSnapshot.fromHub(_realHub());
       expect(snap.isMock, isFalse);
@@ -99,7 +126,8 @@ void main() {
       expect(snap.statusByKey['travel'], AgentStatus.replied);
       expect(snap.statusByKey['graphic'], AgentStatus.error);
       expect(snap.statusByKey['qa'], AgentStatus.thinking);
-      // uuid never seen in a task and not the coordinator -> status unknown
+      // no agentNames reported, uuid never in a task, not the coordinator
+      // -> still unknown (fallback path)
       expect(snap.statusByKey.length, 4);
       expect(snap.tasks.length, 3);
     });
