@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import '../core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
 import 'common_widgets.dart';
@@ -58,7 +59,7 @@ class _ScratchViewerPageState extends State<ScratchViewerPage> {
       _showContent(path, content);
     } catch (e) {
       if (!mounted) return;
-      _showError('读取失败', '$e');
+      _showError(currentL10n().scratchReadFailed, '$e');
     }
   }
 
@@ -109,7 +110,7 @@ class _ScratchViewerPageState extends State<ScratchViewerPage> {
                     child: content.trim().isEmpty
                         ? Center(
                             child: Text(
-                              '（空文件）',
+                              currentL10n().scratchEmptyFile,
                               style: TextStyle(
                                 fontSize: 15,
                                 color: nc.textSecondary,
@@ -148,7 +149,7 @@ class _ScratchViewerPageState extends State<ScratchViewerPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c),
-            child: const Text('确定'),
+            child: Text(currentL10n().commonOk),
           ),
         ],
       ),
@@ -164,9 +165,9 @@ class _ScratchViewerPageState extends State<ScratchViewerPage> {
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new, color: nc.textPrimary, size: 22),
           onPressed: () => Navigator.pop(context),
-          tooltip: '返回',
+          tooltip: currentL10n().commonBack,
         ),
-        title: 'AI 草稿纸',
+        title: currentL10n().scratchTitle,
         actions: [
           IconButton(
             icon: Icon(Icons.refresh, size: 20, color: nc.textSecondary),
@@ -193,8 +194,8 @@ class _ScratchViewerPageState extends State<ScratchViewerPage> {
     if (_files.isEmpty) {
       return StatePlaceholder.empty(
         icon: Icons.menu_book,
-        title: '草稿纸是空的',
-        subtitle: 'AI 执行复杂任务时，中间结果会写到这里',
+        title: currentL10n().scratchEmptyTitle,
+        subtitle: currentL10n().scratchEmptySubtitle,
       );
     }
 

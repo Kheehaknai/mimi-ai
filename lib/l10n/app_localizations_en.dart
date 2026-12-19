@@ -947,4 +947,208 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaOpenWithPlayer => 'Open with player';
+
+  @override
+  String get modelPickerTitle => 'Choose model';
+
+  @override
+  String get modelPickerAuto => 'Auto select';
+
+  @override
+  String get modelPickerManual => 'Enter manually';
+
+  @override
+  String get modelPickerSwitchManual => 'Switch to manual entry';
+
+  @override
+  String get modelPickerNoModels => 'No available models found';
+
+  @override
+  String get modelPickerEnterName => 'Enter model name';
+
+  @override
+  String get modelPickerNameHint => 'e.g. gpt-4o, claude-3-5-sonnet';
+
+  @override
+  String get modelPickerUse => 'Use';
+
+  @override
+  String get sessionInfoNearThreshold =>
+      'Near the compression threshold; auto-compress soon';
+
+  @override
+  String get sessionInfoHigh => 'Usage is high; watch context length';
+
+  @override
+  String get sessionInfoNormal => 'Usage is normal';
+
+  @override
+  String get sessionInfoTitle => 'Session info';
+
+  @override
+  String get sessionInfoContextUsage => 'Context window usage';
+
+  @override
+  String sessionInfoApprox(String used, String total) {
+    return 'About $used / $total';
+  }
+
+  @override
+  String sessionInfoEstimateNote(int percent) {
+    return 'Values are estimates (not real tokenization); context is compressed automatically at about $percent% usage';
+  }
+
+  @override
+  String get scratchTitle => 'AI scratchpad';
+
+  @override
+  String get attachAdd => 'Add attachment';
+
+  @override
+  String get attachImage => 'Image';
+
+  @override
+  String get attachDocument => 'Document';
+
+  @override
+  String attachPickFailed(String error) {
+    return 'Failed to pick file: $error';
+  }
+
+  @override
+  String get taskPlanDone => 'Done';
+
+  @override
+  String get taskPlanPendingVerify => 'Pending verification';
+
+  @override
+  String get ctxDocSoul => 'AI persona';
+
+  @override
+  String get ctxDocUser => 'User profile';
+
+  @override
+  String get ctxDocAgent => 'Task experience';
+
+  @override
+  String get ctxDocMemory => 'Long-term memory';
+
+  @override
+  String get ctxDocKnowledge => 'Knowledge base';
+
+  @override
+  String get ctxDocSoulDesc => 'The AI\'s persona and style';
+
+  @override
+  String get ctxDocUserDesc => 'Your info and preferences';
+
+  @override
+  String get ctxDocAgentDesc => 'Task experience and tips';
+
+  @override
+  String get ctxDocMemoryDesc => 'Long-term memory across scenarios';
+
+  @override
+  String get ctxDocKnowledgeDesc => 'Reference knowledge base';
+
+  @override
+  String get scratchReadFailed => 'Failed to read';
+
+  @override
+  String get scratchEmptyFile => '(empty file)';
+
+  @override
+  String get scratchEmptyTitle => 'The scratchpad is empty';
+
+  @override
+  String get scratchEmptySubtitle =>
+      'Intermediate results from complex AI tasks are written here';
+
+  @override
+  String get terminalTitle => 'Terminal sandbox';
+
+  @override
+  String get terminalClear => 'Clear';
+
+  @override
+  String get terminalClose => 'Close terminal';
+
+  @override
+  String get terminalHint =>
+      'Type commands in the sandbox, or let the AI run them with the terminal_run tool';
+
+  @override
+  String terminalStreamError(String error) {
+    return 'Terminal output stream error: $error';
+  }
+
+  @override
+  String terminalNotReady(String diag) {
+    return 'Terminal environment is not ready (bash did not start). $diag';
+  }
+
+  @override
+  String terminalDiag(String diag) {
+    return '\nDiagnostics: $diag';
+  }
+
+  @override
+  String get browserBack => 'Back';
+
+  @override
+  String get browserUrlHint => 'Enter a URL or search term';
+
+  @override
+  String get browserClose => 'Close browser';
+
+  @override
+  String get browserAndroidOnly => 'The browser is only supported on Android';
+
+  @override
+  String get browserHint =>
+      'Browse directly, or let the AI drive it with browser_* tools';
+
+  @override
+  String get browserSnapshot => 'Snapshot';
+
+  @override
+  String browserElements(int count) {
+    return 'Page elements ($count)';
+  }
+
+  @override
+  String get browserCollapse => 'Collapse';
+
+  @override
+  String get browserNoElements =>
+      'No visible interactive elements on this page';
+
+  @override
+  String get browserNoText => '(no text)';
+
+  @override
+  String get searchTypeChat => 'Chat';
+
+  @override
+  String get searchTypeNote => 'Note';
+
+  @override
+  String searchMessageCount(int count) {
+    return '$count messages';
+  }
+
+  @override
+  String get searchHint => 'Search chats, notes…';
+
+  @override
+  String get searchEmptyTitle => 'Type a keyword to search';
+
+  @override
+  String get searchEmptySubtitle => 'Search chats and notes';
+
+  @override
+  String get searchNoResults => 'No results found';
+
+  @override
+  String get searchSearching => 'Searching…';
 }

@@ -516,5 +516,125 @@
       }
     }
   },
-  "mediaOpenWithPlayer": "Open with player"
+  "mediaOpenWithPlayer": "Open with player",
+  "modelPickerTitle": "Choose model",
+  "modelPickerAuto": "Auto select",
+  "modelPickerManual": "Enter manually",
+  "modelPickerSwitchManual": "Switch to manual entry",
+  "modelPickerNoModels": "No available models found",
+  "modelPickerEnterName": "Enter model name",
+  "modelPickerNameHint": "e.g. gpt-4o, claude-3-5-sonnet",
+  "modelPickerUse": "Use",
+  "sessionInfoNearThreshold": "Near the compression threshold; auto-compress soon",
+  "sessionInfoHigh": "Usage is high; watch context length",
+  "sessionInfoNormal": "Usage is normal",
+  "sessionInfoTitle": "Session info",
+  "sessionInfoContextUsage": "Context window usage",
+  "sessionInfoApprox": "About {used} / {total}",
+  "@sessionInfoApprox": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInfoEstimateNote": "Values are estimates (not real tokenization); context is compressed automatically at about {percent}% usage",
+  "@sessionInfoEstimateNote": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "scratchTitle": "AI scratchpad",
+  "attachAdd": "Add attachment",
+  "attachImage": "Image",
+  "attachDocument": "Document",
+  "attachPickFailed": "Failed to pick file: {error}",
+  "@attachPickFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "taskPlanDone": "Done",
+  "taskPlanPendingVerify": "Pending verification",
+  "ctxDocSoul": "AI persona",
+  "ctxDocUser": "User profile",
+  "ctxDocAgent": "Task experience",
+  "ctxDocMemory": "Long-term memory",
+  "ctxDocKnowledge": "Knowledge base",
+  "ctxDocSoulDesc": "The AI's persona and style",
+  "ctxDocUserDesc": "Your info and preferences",
+  "ctxDocAgentDesc": "Task experience and tips",
+  "ctxDocMemoryDesc": "Long-term memory across scenarios",
+  "ctxDocKnowledgeDesc": "Reference knowledge base",
+  "scratchReadFailed": "Failed to read",
+  "scratchEmptyFile": "(empty file)",
+  "scratchEmptyTitle": "The scratchpad is empty",
+  "scratchEmptySubtitle": "Intermediate results from complex AI tasks are written here",
+  "terminalTitle": "Terminal sandbox",
+  "terminalClear": "Clear",
+  "terminalClose": "Close terminal",
+  "terminalHint": "Type commands in the sandbox, or let the AI run them with the terminal_run tool",
+  "terminalStreamError": "Terminal output stream error: {error}",
+  "@terminalStreamError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "terminalNotReady": "Terminal environment is not ready (bash did not start). {diag}",
+  "@terminalNotReady": {
+    "placeholders": {
+      "diag": {
+        "type": "String"
+      }
+    }
+  },
+  "terminalDiag": "\nDiagnostics: {diag}",
+  "@terminalDiag": {
+    "placeholders": {
+      "diag": {
+        "type": "String"
+      }
+    }
+  },
+  "browserBack": "Back",
+  "browserUrlHint": "Enter a URL or search term",
+  "browserClose": "Close browser",
+  "browserAndroidOnly": "The browser is only supported on Android",
+  "browserHint": "Browse directly, or let the AI drive it with browser_* tools",
+  "browserSnapshot": "Snapshot",
+  "browserElements": "Page elements ({count})",
+  "@browserElements": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "browserCollapse": "Collapse",
+  "browserNoElements": "No visible interactive elements on this page",
+  "browserNoText": "(no text)",
+  "searchTypeChat": "Chat",
+  "searchTypeNote": "Note",
+  "searchMessageCount": "{count} messages",
+  "@searchMessageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHint": "Search chats, notes…",
+  "searchEmptyTitle": "Type a keyword to search",
+  "searchEmptySubtitle": "Search chats and notes",
+  "searchNoResults": "No results found",
+  "searchSearching": "Searching…"
 }

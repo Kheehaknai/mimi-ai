@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import '../core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
 import 'common_widgets.dart';
@@ -46,9 +47,9 @@ class _SearchPageState extends State<SearchPage> {
       if (s.title.toLowerCase().contains(q)) {
         results.add(
           _SearchResult(
-            type: '对话',
+            type: currentL10n().searchTypeChat,
             title: s.title,
-            subtitle: '${s.messageCount} 条消息',
+            subtitle: currentL10n().searchMessageCount(s.messageCount),
             icon: Icons.chat_bubble_outline,
           ),
         );
@@ -61,7 +62,7 @@ class _SearchPageState extends State<SearchPage> {
           n.content.toLowerCase().contains(q)) {
         results.add(
           _SearchResult(
-            type: '笔记',
+            type: currentL10n().searchTypeNote,
             title: n.title,
             subtitle: n.summary,
             icon: Icons.note,
@@ -86,7 +87,7 @@ class _SearchPageState extends State<SearchPage> {
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new, color: nc.textPrimary, size: 22),
           onPressed: () => Navigator.pop(context),
-          tooltip: '返回',
+          tooltip: currentL10n().commonBack,
         ),
         centerTitle: false,
         titleWidget: TextField(
@@ -94,7 +95,7 @@ class _SearchPageState extends State<SearchPage> {
           focusNode: _focus,
           style: TextStyle(fontSize: 16, color: nc.textPrimary),
           decoration: InputDecoration(
-            hintText: '搜索对话、笔记...',
+            hintText: currentL10n().searchHint,
             hintStyle: TextStyle(
               color: nc.textSecondary.withValues(alpha: 0.5),
             ),
@@ -106,14 +107,14 @@ class _SearchPageState extends State<SearchPage> {
       body: _ctrl.text.isEmpty
           ? StatePlaceholder.empty(
               icon: Icons.search,
-              title: '输入关键词搜索',
-              subtitle: '搜索对话、笔记',
+              title: currentL10n().searchEmptyTitle,
+              subtitle: currentL10n().searchEmptySubtitle,
             )
           : _results.isEmpty
           ? StatePlaceholder(
               loading: !_loaded,
               icon: !_loaded ? null : const Icon(Icons.search, size: 48),
-              title: _loaded ? '没有找到相关内容' : '搜索中...',
+              title: _loaded ? currentL10n().searchNoResults : currentL10n().searchSearching,
             )
           : ListView.builder(
               physics: const BouncingScrollPhysics(),

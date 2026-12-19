@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import 'package:flutter/services.dart';
 import '../core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
@@ -134,7 +135,7 @@ class _ModelPickBodyState extends State<_ModelPickBody> {
               children: [
                 Expanded(
                   child: Text(
-                    '选择模型',
+                    currentL10n().modelPickerTitle,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -162,9 +163,9 @@ class _ModelPickBodyState extends State<_ModelPickBody> {
             child: SegmentedControl<String>(
               value: _mode,
               onChanged: (v) => setState(() => _mode = v),
-              options: const [
-                (value: 'auto', label: '自动选择'),
-                (value: 'manual', label: '手动输入'),
+              options: [
+                (value: 'auto', label: currentL10n().modelPickerAuto),
+                (value: 'manual', label: currentL10n().modelPickerManual),
               ],
             ),
           ),
@@ -196,7 +197,7 @@ class _ModelPickBodyState extends State<_ModelPickBody> {
               GestureDetector(
                 onTap: () => setState(() => _mode = 'manual'),
                 child: Text(
-                  '改用手动输入',
+                  currentL10n().modelPickerSwitchManual,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -217,7 +218,7 @@ class _ModelPickBodyState extends State<_ModelPickBody> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                '未获取到可用模型',
+                currentL10n().modelPickerNoModels,
                 style: TextStyle(fontSize: 13, color: nc.textSecondary),
                 textAlign: TextAlign.center,
               ),
@@ -225,7 +226,7 @@ class _ModelPickBodyState extends State<_ModelPickBody> {
               GestureDetector(
                 onTap: () => setState(() => _mode = 'manual'),
                 child: Text(
-                  '改用手动输入',
+                  currentL10n().modelPickerSwitchManual,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -285,7 +286,7 @@ class _ModelPickBodyState extends State<_ModelPickBody> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '输入模型名称',
+            currentL10n().modelPickerEnterName,
             style: TextStyle(fontSize: 13, color: nc.textSecondary),
           ),
           const SizedBox(height: 10),
@@ -301,7 +302,7 @@ class _ModelPickBodyState extends State<_ModelPickBody> {
                     controller: _modelCtrl,
                     style: TextStyle(fontSize: 15, color: nc.textPrimary),
                     decoration: InputDecoration(
-                      hintText: '例如: gpt-4o, claude-3-5-sonnet',
+                      hintText: currentL10n().modelPickerNameHint,
                       hintStyle: TextStyle(
                         color: nc.textSecondary.withValues(alpha: 0.6),
                         fontSize: 15,
@@ -338,7 +339,7 @@ class _ModelPickBodyState extends State<_ModelPickBody> {
                       ),
                     ),
                     child: Text(
-                      '使用',
+                      currentL10n().modelPickerUse,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,

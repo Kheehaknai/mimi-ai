@@ -1807,6 +1807,372 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open with player'**
   String get mediaOpenWithPlayer;
+
+  /// No description provided for @modelPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose model'**
+  String get modelPickerTitle;
+
+  /// No description provided for @modelPickerAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto select'**
+  String get modelPickerAuto;
+
+  /// No description provided for @modelPickerManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter manually'**
+  String get modelPickerManual;
+
+  /// No description provided for @modelPickerSwitchManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to manual entry'**
+  String get modelPickerSwitchManual;
+
+  /// No description provided for @modelPickerNoModels.
+  ///
+  /// In en, this message translates to:
+  /// **'No available models found'**
+  String get modelPickerNoModels;
+
+  /// No description provided for @modelPickerEnterName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter model name'**
+  String get modelPickerEnterName;
+
+  /// No description provided for @modelPickerNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. gpt-4o, claude-3-5-sonnet'**
+  String get modelPickerNameHint;
+
+  /// No description provided for @modelPickerUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get modelPickerUse;
+
+  /// No description provided for @sessionInfoNearThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Near the compression threshold; auto-compress soon'**
+  String get sessionInfoNearThreshold;
+
+  /// No description provided for @sessionInfoHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage is high; watch context length'**
+  String get sessionInfoHigh;
+
+  /// No description provided for @sessionInfoNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage is normal'**
+  String get sessionInfoNormal;
+
+  /// No description provided for @sessionInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session info'**
+  String get sessionInfoTitle;
+
+  /// No description provided for @sessionInfoContextUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Context window usage'**
+  String get sessionInfoContextUsage;
+
+  /// No description provided for @sessionInfoApprox.
+  ///
+  /// In en, this message translates to:
+  /// **'About {used} / {total}'**
+  String sessionInfoApprox(String used, String total);
+
+  /// No description provided for @sessionInfoEstimateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Values are estimates (not real tokenization); context is compressed automatically at about {percent}% usage'**
+  String sessionInfoEstimateNote(int percent);
+
+  /// No description provided for @scratchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI scratchpad'**
+  String get scratchTitle;
+
+  /// No description provided for @attachAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add attachment'**
+  String get attachAdd;
+
+  /// No description provided for @attachImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get attachImage;
+
+  /// No description provided for @attachDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get attachDocument;
+
+  /// No description provided for @attachPickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to pick file: {error}'**
+  String attachPickFailed(String error);
+
+  /// No description provided for @taskPlanDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get taskPlanDone;
+
+  /// No description provided for @taskPlanPendingVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending verification'**
+  String get taskPlanPendingVerify;
+
+  /// No description provided for @ctxDocSoul.
+  ///
+  /// In en, this message translates to:
+  /// **'AI persona'**
+  String get ctxDocSoul;
+
+  /// No description provided for @ctxDocUser.
+  ///
+  /// In en, this message translates to:
+  /// **'User profile'**
+  String get ctxDocUser;
+
+  /// No description provided for @ctxDocAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Task experience'**
+  String get ctxDocAgent;
+
+  /// No description provided for @ctxDocMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-term memory'**
+  String get ctxDocMemory;
+
+  /// No description provided for @ctxDocKnowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge base'**
+  String get ctxDocKnowledge;
+
+  /// No description provided for @ctxDocSoulDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI\'s persona and style'**
+  String get ctxDocSoulDesc;
+
+  /// No description provided for @ctxDocUserDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your info and preferences'**
+  String get ctxDocUserDesc;
+
+  /// No description provided for @ctxDocAgentDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Task experience and tips'**
+  String get ctxDocAgentDesc;
+
+  /// No description provided for @ctxDocMemoryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-term memory across scenarios'**
+  String get ctxDocMemoryDesc;
+
+  /// No description provided for @ctxDocKnowledgeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference knowledge base'**
+  String get ctxDocKnowledgeDesc;
+
+  /// No description provided for @scratchReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to read'**
+  String get scratchReadFailed;
+
+  /// No description provided for @scratchEmptyFile.
+  ///
+  /// In en, this message translates to:
+  /// **'(empty file)'**
+  String get scratchEmptyFile;
+
+  /// No description provided for @scratchEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The scratchpad is empty'**
+  String get scratchEmptyTitle;
+
+  /// No description provided for @scratchEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate results from complex AI tasks are written here'**
+  String get scratchEmptySubtitle;
+
+  /// No description provided for @terminalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminal sandbox'**
+  String get terminalTitle;
+
+  /// No description provided for @terminalClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get terminalClear;
+
+  /// No description provided for @terminalClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close terminal'**
+  String get terminalClose;
+
+  /// No description provided for @terminalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type commands in the sandbox, or let the AI run them with the terminal_run tool'**
+  String get terminalHint;
+
+  /// No description provided for @terminalStreamError.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminal output stream error: {error}'**
+  String terminalStreamError(String error);
+
+  /// No description provided for @terminalNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminal environment is not ready (bash did not start). {diag}'**
+  String terminalNotReady(String diag);
+
+  /// No description provided for @terminalDiag.
+  ///
+  /// In en, this message translates to:
+  /// **'\nDiagnostics: {diag}'**
+  String terminalDiag(String diag);
+
+  /// No description provided for @browserBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get browserBack;
+
+  /// No description provided for @browserUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a URL or search term'**
+  String get browserUrlHint;
+
+  /// No description provided for @browserClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close browser'**
+  String get browserClose;
+
+  /// No description provided for @browserAndroidOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser is only supported on Android'**
+  String get browserAndroidOnly;
+
+  /// No description provided for @browserHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse directly, or let the AI drive it with browser_* tools'**
+  String get browserHint;
+
+  /// No description provided for @browserSnapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot'**
+  String get browserSnapshot;
+
+  /// No description provided for @browserElements.
+  ///
+  /// In en, this message translates to:
+  /// **'Page elements ({count})'**
+  String browserElements(int count);
+
+  /// No description provided for @browserCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse'**
+  String get browserCollapse;
+
+  /// No description provided for @browserNoElements.
+  ///
+  /// In en, this message translates to:
+  /// **'No visible interactive elements on this page'**
+  String get browserNoElements;
+
+  /// No description provided for @browserNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'(no text)'**
+  String get browserNoText;
+
+  /// No description provided for @searchTypeChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get searchTypeChat;
+
+  /// No description provided for @searchTypeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get searchTypeNote;
+
+  /// No description provided for @searchMessageCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} messages'**
+  String searchMessageCount(int count);
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search chats, notes…'**
+  String get searchHint;
+
+  /// No description provided for @searchEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a keyword to search'**
+  String get searchEmptyTitle;
+
+  /// No description provided for @searchEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search chats and notes'**
+  String get searchEmptySubtitle;
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No results found'**
+  String get searchNoResults;
+
+  /// No description provided for @searchSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching…'**
+  String get searchSearching;
 }
 
 class _AppLocalizationsDelegate

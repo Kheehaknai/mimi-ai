@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import '../core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
 import '../widgets/app_toast.dart';
@@ -45,7 +46,7 @@ class AttachmentPicker extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(left: 8, bottom: 8),
             child: Text(
-              '添加附件',
+              currentL10n().attachAdd,
               style: TextStyle(
                 fontSize: 13,
                 color: nc.textSecondary,
@@ -62,14 +63,14 @@ class AttachmentPicker extends StatelessWidget {
               children: [
                 _PickerItem(
                   icon: Icons.image,
-                  label: '图片',
+                  label: currentL10n().attachImage,
                   nc: nc,
                   onTap: () => _pickFile(context, FileType.image, 'image'),
                 ),
                 Divider(height: 1, thickness: 0.5, color: nc.divider),
                 _PickerItem(
                   icon: Icons.description,
-                  label: '文档',
+                  label: currentL10n().attachDocument,
                   nc: nc,
                   isLast: true,
                   onTap: () => _pickFile(context, FileType.any, 'document'),
@@ -99,7 +100,7 @@ class AttachmentPicker extends StatelessWidget {
       }
     } catch (e) {
       if (context.mounted) {
-        AppToast.show(context, '选择文件失败: $e', type: ToastType.error);
+        AppToast.show(context, currentL10n().attachPickFailed('$e'), type: ToastType.error);
       }
     }
   }

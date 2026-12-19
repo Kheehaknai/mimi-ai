@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import 'package:flutter/services.dart';
 import '../core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
@@ -96,9 +97,9 @@ class TaskPlanView extends StatelessWidget {
                       ),
                       child: Text(
                         verified
-                            ? '已完成'
+                            ? currentL10n().taskPlanDone
                             : allDoneOrFailed
-                                ? '待校验'
+                                ? currentL10n().taskPlanPendingVerify
                                 : '$doneCount/$total',
                         style: TextStyle(
                           fontSize: 12,

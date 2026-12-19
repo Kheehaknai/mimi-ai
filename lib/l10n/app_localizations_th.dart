@@ -943,4 +943,207 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get mediaOpenWithPlayer => 'เปิดด้วยเครื่องเล่น';
+
+  @override
+  String get modelPickerTitle => 'เลือกโมเดล';
+
+  @override
+  String get modelPickerAuto => 'เลือกอัตโนมัติ';
+
+  @override
+  String get modelPickerManual => 'พิมพ์เอง';
+
+  @override
+  String get modelPickerSwitchManual => 'เปลี่ยนไปพิมพ์เอง';
+
+  @override
+  String get modelPickerNoModels => 'ไม่พบโมเดลที่ใช้ได้';
+
+  @override
+  String get modelPickerEnterName => 'ใส่ชื่อโมเดล';
+
+  @override
+  String get modelPickerNameHint => 'เช่น gpt-4o, claude-3-5-sonnet';
+
+  @override
+  String get modelPickerUse => 'ใช้';
+
+  @override
+  String get sessionInfoNearThreshold =>
+      'ใกล้ถึงเกณฑ์บีบอัด ระบบจะบีบอัดอัตโนมัติเร็ว ๆ นี้';
+
+  @override
+  String get sessionInfoHigh => 'ใช้ค่อนข้างมาก โปรดระวังความยาวบริบท';
+
+  @override
+  String get sessionInfoNormal => 'การใช้งานปกติ';
+
+  @override
+  String get sessionInfoTitle => 'ข้อมูลเซสชัน';
+
+  @override
+  String get sessionInfoContextUsage => 'การใช้หน้าต่างบริบท';
+
+  @override
+  String sessionInfoApprox(String used, String total) {
+    return 'ประมาณ $used / $total';
+  }
+
+  @override
+  String sessionInfoEstimateNote(int percent) {
+    return 'ค่าเป็นการประมาณ (ไม่ใช่การแยก token จริง) ระบบจะบีบอัดอัตโนมัติเมื่อใช้ประมาณ $percent%';
+  }
+
+  @override
+  String get scratchTitle => 'สมุดร่างของ AI';
+
+  @override
+  String get attachAdd => 'เพิ่มไฟล์แนบ';
+
+  @override
+  String get attachImage => 'รูปภาพ';
+
+  @override
+  String get attachDocument => 'เอกสาร';
+
+  @override
+  String attachPickFailed(String error) {
+    return 'เลือกไฟล์ไม่สำเร็จ: $error';
+  }
+
+  @override
+  String get taskPlanDone => 'เสร็จสิ้น';
+
+  @override
+  String get taskPlanPendingVerify => 'รอตรวจสอบ';
+
+  @override
+  String get ctxDocSoul => 'บุคลิก AI';
+
+  @override
+  String get ctxDocUser => 'ข้อมูลผู้ใช้';
+
+  @override
+  String get ctxDocAgent => 'ประสบการณ์การทำงาน';
+
+  @override
+  String get ctxDocMemory => 'ความจำระยะยาว';
+
+  @override
+  String get ctxDocKnowledge => 'ฐานความรู้';
+
+  @override
+  String get ctxDocSoulDesc => 'บุคลิกและสไตล์ของ AI';
+
+  @override
+  String get ctxDocUserDesc => 'ข้อมูลและความชอบของคุณ';
+
+  @override
+  String get ctxDocAgentDesc => 'ประสบการณ์และเคล็ดลับการทำงาน';
+
+  @override
+  String get ctxDocMemoryDesc => 'ความจำระยะยาวข้ามสถานการณ์';
+
+  @override
+  String get ctxDocKnowledgeDesc => 'ฐานความรู้อ้างอิง';
+
+  @override
+  String get scratchReadFailed => 'อ่านไม่สำเร็จ';
+
+  @override
+  String get scratchEmptyFile => '(ไฟล์ว่าง)';
+
+  @override
+  String get scratchEmptyTitle => 'สมุดร่างยังว่างอยู่';
+
+  @override
+  String get scratchEmptySubtitle =>
+      'ผลลัพธ์ระหว่างทางของงานซับซ้อนที่ AI ทำจะถูกเขียนไว้ที่นี่';
+
+  @override
+  String get terminalTitle => 'เทอร์มินัลแซนด์บ็อกซ์';
+
+  @override
+  String get terminalClear => 'ล้าง';
+
+  @override
+  String get terminalClose => 'ปิดเทอร์มินัล';
+
+  @override
+  String get terminalHint =>
+      'พิมพ์คำสั่งในแซนด์บ็อกซ์ หรือให้ AI สั่งผ่านเครื่องมือ terminal_run';
+
+  @override
+  String terminalStreamError(String error) {
+    return 'สตรีมเอาต์พุตของเทอร์มินัลผิดพลาด: $error';
+  }
+
+  @override
+  String terminalNotReady(String diag) {
+    return 'สภาพแวดล้อมเทอร์มินัลยังไม่พร้อม (bash ไม่ได้เริ่ม) $diag';
+  }
+
+  @override
+  String terminalDiag(String diag) {
+    return '\nการวินิจฉัย: $diag';
+  }
+
+  @override
+  String get browserBack => 'ย้อนกลับ';
+
+  @override
+  String get browserUrlHint => 'ใส่ URL หรือคำค้นหา';
+
+  @override
+  String get browserClose => 'ปิดเบราว์เซอร์';
+
+  @override
+  String get browserAndroidOnly => 'เบราว์เซอร์รองรับเฉพาะ Android';
+
+  @override
+  String get browserHint =>
+      'เปิดดูเองได้ หรือให้ AI ควบคุมผ่านเครื่องมือ browser_*';
+
+  @override
+  String get browserSnapshot => 'สแนปช็อต';
+
+  @override
+  String browserElements(int count) {
+    return 'องค์ประกอบในหน้า ($count)';
+  }
+
+  @override
+  String get browserCollapse => 'ย่อ';
+
+  @override
+  String get browserNoElements => 'ไม่มีองค์ประกอบที่โต้ตอบได้ในหน้านี้';
+
+  @override
+  String get browserNoText => '(ไม่มีข้อความ)';
+
+  @override
+  String get searchTypeChat => 'แชท';
+
+  @override
+  String get searchTypeNote => 'โน้ต';
+
+  @override
+  String searchMessageCount(int count) {
+    return '$count ข้อความ';
+  }
+
+  @override
+  String get searchHint => 'ค้นหาแชท, โน้ต…';
+
+  @override
+  String get searchEmptyTitle => 'พิมพ์คำค้นหา';
+
+  @override
+  String get searchEmptySubtitle => 'ค้นหาในแชทและโน้ต';
+
+  @override
+  String get searchNoResults => 'ไม่พบข้อมูลที่เกี่ยวข้อง';
+
+  @override
+  String get searchSearching => 'กำลังค้นหา…';
 }
