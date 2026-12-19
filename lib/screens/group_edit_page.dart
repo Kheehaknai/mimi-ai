@@ -10,6 +10,7 @@ import '../widgets/app_toast.dart';
 import '../models/agent.dart';
 import '../models/agent_group.dart';
 import '../services/agent_storage.dart';
+import '../l10n/app_localizations.dart';
 
 /// 群聊编辑页面
 class GroupEditPage extends StatefulWidget {
@@ -44,7 +45,7 @@ class _GroupEditPageState extends State<GroupEditPage> {
 
   void _save() {
     if (_name.text.trim().isEmpty) {
-      AppToast.show(context, '请填写群名', type: ToastType.error);
+      AppToast.show(context, AppLocalizations.of(context).groupEditNameRequired, type: ToastType.error);
       return;
     }
     final g = AgentGroup(
@@ -67,11 +68,11 @@ class _GroupEditPageState extends State<GroupEditPage> {
           icon: Icon(Icons.arrow_back, color: nc.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
-        title: widget.existing == null ? '新建群' : '编辑群',
+        title: widget.existing == null ? AppLocalizations.of(context).groupEditTitleNew : AppLocalizations.of(context).groupEditTitleEdit,
         actions: [
           TextButton(
             onPressed: _save,
-            child: Text('保存', style: TextStyle(color: nc.success)),
+            child: Text(AppLocalizations.of(context).commonSave, style: TextStyle(color: nc.success)),
           ),
         ],
       ),
@@ -79,14 +80,14 @@ class _GroupEditPageState extends State<GroupEditPage> {
         padding: const EdgeInsets.symmetric(horizontal: SpaceToken.lg, vertical: SpaceToken.md),
         children: [
           // 群名
-          _EditField(label: '群名', ctrl: _name, nc: nc),
+          _EditField(label: AppLocalizations.of(context).groupEditName, ctrl: _name, nc: nc),
           const SizedBox(height: SpaceToken.lg),
           // 描述
-          _EditField(label: '描述（可选）', ctrl: _desc, nc: nc),
+          _EditField(label: AppLocalizations.of(context).groupEditDesc, ctrl: _desc, nc: nc),
           const SizedBox(height: SpaceToken.x2),
           // 选择 Agent
           Text(
-            '选择 Agent',
+            AppLocalizations.of(context).groupEditPickAgents,
             style: TextStyle(
               fontSize: FontToken.body,
               fontWeight: WeightToken.medium,
@@ -96,7 +97,7 @@ class _GroupEditPageState extends State<GroupEditPage> {
           const SizedBox(height: SpaceToken.md),
           if (_agents.isEmpty)
             Text(
-              'Agent 库是空的，先去新建一个',
+              AppLocalizations.of(context).groupEditNoAgents,
               style: TextStyle(color: nc.textSecondary),
             )
           else

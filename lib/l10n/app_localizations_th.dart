@@ -95,4 +95,713 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get rateLimitDaily =>
       'โควตารายวันของโมเดลนี้หมดแล้ว (429) ลองใหม่พรุ่งนี้ หรือเปลี่ยนโมเดล/ผู้ให้บริการในหน้าตั้งค่า';
+
+  @override
+  String get commonCancel => 'ยกเลิก';
+
+  @override
+  String get commonDelete => 'ลบ';
+
+  @override
+  String get commonRetry => 'ลองใหม่';
+
+  @override
+  String get commonSave => 'บันทึก';
+
+  @override
+  String get commonBack => 'ย้อนกลับ';
+
+  @override
+  String get stateErrorTitle => 'เกิดข้อผิดพลาด';
+
+  @override
+  String get chatMenuMore => 'เพิ่มเติม';
+
+  @override
+  String get chatMenuBrowser => 'เบราว์เซอร์';
+
+  @override
+  String get chatMenuTerminal => 'เทอร์มินัลแซนด์บ็อกซ์';
+
+  @override
+  String get chatMenuNewChat => 'แชทใหม่';
+
+  @override
+  String get chatMenuSessionInfo => 'ข้อมูลเซสชัน';
+
+  @override
+  String get chatLoadingConversation => 'กำลังโหลดการสนทนา…';
+
+  @override
+  String get chatLoadOlder => 'โหลดข้อความก่อนหน้า';
+
+  @override
+  String get chatLoadNewer => 'โหลดข้อความล่าสุด';
+
+  @override
+  String get chatInputCompressing => 'กำลังบีบอัดบริบท…';
+
+  @override
+  String get chatInputReplyToContinue => 'ตอบเพื่อดำเนินการต่อ…';
+
+  @override
+  String get chatInputAddCaption => 'เพิ่มคำอธิบาย (ไม่บังคับ)';
+
+  @override
+  String chatInputMessageTo(String appName) {
+    return 'ส่งข้อความถึง $appName';
+  }
+
+  @override
+  String get chatAiDisclaimer =>
+      'AI อาจผิดพลาดได้ โปรดตรวจสอบข้อมูลสำคัญอีกครั้ง';
+
+  @override
+  String get chatAttachmentImageHint => 'รูปภาพ · แตะ + เพื่อเปลี่ยน';
+
+  @override
+  String get chatAttachmentDocHint => 'เอกสาร · แตะ + เพื่อเปลี่ยน';
+
+  @override
+  String get drawerAgnesCredit => 'การสร้างภาพและวิดีโอใช้ Agnes-AI';
+
+  @override
+  String get drawerNotes => 'โน้ต';
+
+  @override
+  String get drawerMedia => 'สื่อ';
+
+  @override
+  String get drawerAgentGroup => 'กลุ่มเอเจนต์';
+
+  @override
+  String get drawerRecent => 'ล่าสุด';
+
+  @override
+  String get drawerNoConversations => 'ยังไม่มีการสนทนา';
+
+  @override
+  String get drawerNewChat => 'แชทใหม่';
+
+  @override
+  String get drawerDeleteTitle => 'ลบการสนทนา';
+
+  @override
+  String drawerDeleteConfirm(String title) {
+    return 'ต้องการลบ \"$title\" หรือไม่?';
+  }
+
+  @override
+  String get groupLoadEarlier => 'ดูข้อความก่อนหน้า';
+
+  @override
+  String groupLoadEarlierCount(int count) {
+    return 'ดูข้อความก่อนหน้า ($count ข้อความ)';
+  }
+
+  @override
+  String get groupEmptyHint =>
+      'พิมพ์ข้อความได้เลย ระบบจะเรียกเอเจนต์มาตอบให้อัตโนมัติ\nหรือ @ชื่อ เพื่อเรียกเอเจนต์เข้าร่วมสนทนา';
+
+  @override
+  String get groupInputNoMembers => 'เพิ่มเอเจนต์เข้ากลุ่มก่อน';
+
+  @override
+  String get groupInputHint => 'พิมพ์ข้อความ, @ชื่อ เพื่อเรียกเอเจนต์';
+
+  @override
+  String get groupInputFooter =>
+      'พิมพ์ข้อความได้เลย ระบบจะเรียกเอเจนต์ให้อัตโนมัติ';
+
+  @override
+  String groupParticipants(int count) {
+    return 'มีส่วนร่วม $count คน';
+  }
+
+  @override
+  String groupRoundBadge(int round) {
+    return 'รอบที่ $round';
+  }
+
+  @override
+  String get groupMentionTitle => 'เลือกเอเจนต์ที่จะ @';
+
+  @override
+  String get toolWeather => 'พยากรณ์อากาศ';
+
+  @override
+  String get toolSearxng => 'ค้นหา SearXNG';
+
+  @override
+  String get toolTavily => 'ค้นหา Tavily';
+
+  @override
+  String get toolWebFetch => 'ดึงหน้าเว็บ';
+
+  @override
+  String get toolToolSearch => 'ค้นหาเครื่องมือ';
+
+  @override
+  String get toolDeferExecute => 'เรียกใช้เครื่องมือที่เลื่อนไว้';
+
+  @override
+  String get toolGenerateImage => 'สร้างภาพ';
+
+  @override
+  String get toolGenerateVideo => 'สร้างวิดีโอ';
+
+  @override
+  String get toolNone => 'ไม่มีเครื่องมือที่ใช้ได้';
+
+  @override
+  String chatUnreadMessages(int count) {
+    return 'มีข้อความใหม่ $count ข้อความ';
+  }
+
+  @override
+  String get agentChatNeedConfig => 'โปรดตั้งค่า AI backend ในหน้าตั้งค่าก่อน';
+
+  @override
+  String get agentChatTimeout => '[การเชื่อมต่อหมดเวลา โปรดลองใหม่]';
+
+  @override
+  String agentChatStart(String name) {
+    return 'เริ่มคุยกับ $name กันเลย~';
+  }
+
+  @override
+  String get agentEditNameRequired => 'โปรดกรอกชื่อเอเจนต์';
+
+  @override
+  String get agentEditTitleNew => 'สร้างเอเจนต์ใหม่';
+
+  @override
+  String get agentEditTitleEdit => 'แก้ไขเอเจนต์';
+
+  @override
+  String get agentEditName => 'ชื่อ';
+
+  @override
+  String get agentEditNameHint => 'เช่น ผู้จัดการผลิตภัณฑ์';
+
+  @override
+  String get agentEditRole => 'คำอธิบายหน้าที่';
+
+  @override
+  String get agentEditRoleHint => 'สรุปสั้น ๆ ว่าเก่งเรื่องอะไร';
+
+  @override
+  String get agentEditPromptSubtitle =>
+      'กำหนดบทบาท สไตล์ และกฎการทำงานของเอเจนต์';
+
+  @override
+  String get agentEditPromptHint => '<role>\nคุณคือ...\n</role>';
+
+  @override
+  String get agentEditBackend => 'AI backend';
+
+  @override
+  String get agentEditFollowGlobal => 'ตามค่าเริ่มต้นของระบบ';
+
+  @override
+  String get agentEditModel => 'โมเดล';
+
+  @override
+  String get agentEditModelHint => 'เช่น gpt-4o, claude-3-opus';
+
+  @override
+  String get agentEditTools => 'เครื่องมือที่ใช้ได้';
+
+  @override
+  String get agentEditToolsSubtitle => 'เลือกเครื่องมือที่เอเจนต์ใช้ได้';
+
+  @override
+  String get contactEmptyTitle => 'ยังไม่มีเอเจนต์';
+
+  @override
+  String get contactEmptySubtitle => 'แตะ + มุมขวาบนเพื่อสร้างเอเจนต์ตัวแรก';
+
+  @override
+  String get contactGroupsHeader => 'กลุ่มแชท';
+
+  @override
+  String contactDeleteGroupConfirm(String name) {
+    return 'ต้องการลบ \"$name\" หรือไม่?';
+  }
+
+  @override
+  String get contactDeleteAgentTitle => 'ลบเอเจนต์';
+
+  @override
+  String contactDeleteAgentConfirm(String name) {
+    return 'ต้องการลบ \"$name\" หรือไม่?';
+  }
+
+  @override
+  String get contactDeleteGroupTitle => 'ลบกลุ่ม';
+
+  @override
+  String get contactNewAgent => 'สร้างเอเจนต์';
+
+  @override
+  String get commonEdit => 'แก้ไข';
+
+  @override
+  String groupMemberCount(int count) {
+    return 'สมาชิก $count คน';
+  }
+
+  @override
+  String get groupEditNameRequired => 'โปรดกรอกชื่อกลุ่ม';
+
+  @override
+  String get groupEditTitleNew => 'สร้างกลุ่มใหม่';
+
+  @override
+  String get groupEditTitleEdit => 'แก้ไขกลุ่ม';
+
+  @override
+  String get groupEditName => 'ชื่อกลุ่ม';
+
+  @override
+  String get groupEditDesc => 'คำอธิบาย (ไม่บังคับ)';
+
+  @override
+  String get groupEditPickAgents => 'เลือกเอเจนต์';
+
+  @override
+  String get groupEditNoAgents => 'ยังไม่มีเอเจนต์ในคลัง สร้างก่อนเลย';
+
+  @override
+  String get messagesTitle => 'ข้อความ';
+
+  @override
+  String get messagesEmptyTitle => 'ยังไม่มีข้อความ';
+
+  @override
+  String get messagesEmptySubtitle =>
+      'แตะ + มุมขวาบนเพื่อสร้างแชทกลุ่ม หรือไปที่หน้าเอเจนต์เพื่อเริ่มคุย';
+
+  @override
+  String messagesYouPrefix(String text) {
+    return 'คุณ: $text';
+  }
+
+  @override
+  String get messagesDeleteGroup => 'ลบกลุ่ม';
+
+  @override
+  String get messagesDeleteHistory => 'ลบประวัติแชท';
+
+  @override
+  String messagesDeleteGroupConfirm(String name) {
+    return 'ต้องการลบ \"$name\" หรือไม่?';
+  }
+
+  @override
+  String messagesDeleteHistoryConfirm(String name) {
+    return 'ต้องการลบประวัติแชทกับ \"$name\" หรือไม่?';
+  }
+
+  @override
+  String get messagesCreateGroup => 'สร้างแชทกลุ่ม';
+
+  @override
+  String get timeJustNow => 'เมื่อสักครู่';
+
+  @override
+  String timeMinutesAgo(int count) {
+    return '$count นาทีที่แล้ว';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    return '$count ชั่วโมงที่แล้ว';
+  }
+
+  @override
+  String weekdayShort(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'จ.',
+      'tue': 'อ.',
+      'wed': 'พ.',
+      'thu': 'พฤ.',
+      'fri': 'ศ.',
+      'sat': 'ส.',
+      'other': 'อา.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get toolLabel00 => 'ดูตำแหน่ง';
+
+  @override
+  String get toolLabel01 => 'ค้นหา SearXNG';
+
+  @override
+  String get toolLabel02 => 'ค้นหา Tavily';
+
+  @override
+  String get toolLabel03 => 'ค้นหาเชิงลึก';
+
+  @override
+  String get toolLabel04 => 'ดึงหน้าเว็บ';
+
+  @override
+  String get toolLabel05 => 'ตั้งการแจ้งเตือน';
+
+  @override
+  String get toolLabel06 => 'สร้างภาพ';
+
+  @override
+  String get toolLabel07 => 'สร้างวิดีโอ';
+
+  @override
+  String get toolLabel08 => 'บันทึกโน้ต';
+
+  @override
+  String get toolLabel09 => 'ดูโน้ต';
+
+  @override
+  String get toolLabel10 => 'อ่านโน้ต';
+
+  @override
+  String get toolLabel11 => 'แก้ไขโน้ต';
+
+  @override
+  String get toolLabel12 => 'ลบโน้ต';
+
+  @override
+  String get toolLabel13 => 'โน้ตภาพและข้อความ';
+
+  @override
+  String get toolLabel14 => 'ดูปฏิทิน';
+
+  @override
+  String get toolLabel15 => 'เพิ่มกิจกรรมในปฏิทิน';
+
+  @override
+  String get toolLabel16 => 'ลบกิจกรรมในปฏิทิน';
+
+  @override
+  String get toolLabel17 => 'สรุปข่าว AI รายวัน';
+
+  @override
+  String get toolLabel18 => 'แสดงรายการโฟลเดอร์';
+
+  @override
+  String get toolLabel19 => 'อ่านไฟล์';
+
+  @override
+  String get toolLabel20 => 'เขียนไฟล์';
+
+  @override
+  String get toolLabel21 => 'สร้างโฟลเดอร์';
+
+  @override
+  String get toolLabel22 => 'ลบไฟล์';
+
+  @override
+  String get toolLabel23 => 'ไล่ดูโฟลเดอร์';
+
+  @override
+  String get toolLabel24 => 'ดูสกิล';
+
+  @override
+  String get toolLabel25 => 'อ่านสกิล';
+
+  @override
+  String get toolLabel26 => 'อ่านขั้นตอน';
+
+  @override
+  String get toolLabel27 => 'สร้างสกิล';
+
+  @override
+  String get toolLabel28 => 'จับคู่สกิล';
+
+  @override
+  String get toolLabel29 => 'แผนงาน · สร้าง';
+
+  @override
+  String get toolLabel30 => 'แผนงาน · อัปเดต';
+
+  @override
+  String get toolLabel31 => 'แผนงาน · ดำเนินการต่อ';
+
+  @override
+  String get toolLabel32 => 'แผนงาน · ดู';
+
+  @override
+  String get toolLabel33 => 'แผนงาน · ตรวจสอบ';
+
+  @override
+  String get toolLabel34 => 'แผนงาน · ล้าง';
+
+  @override
+  String get toolLabel35 => 'ค้นหาเครื่องมือ';
+
+  @override
+  String get toolLabel36 => 'เรียกใช้เครื่องมือที่เลื่อนไว้';
+
+  @override
+  String get toolLabel37 => 'ดูเวลา';
+
+  @override
+  String get toolLabel38 => 'ถามผู้ใช้';
+
+  @override
+  String get toolLabel39 => 'เปิดหน้าในเบราว์เซอร์';
+
+  @override
+  String get toolLabel40 => 'สแนปช็อตหน้าเว็บ';
+
+  @override
+  String get toolLabel41 => 'คลิกองค์ประกอบ';
+
+  @override
+  String get toolLabel42 => 'พิมพ์ข้อความ';
+
+  @override
+  String get toolLabel43 => 'กรอกฟอร์ม';
+
+  @override
+  String get toolLabel44 => 'รันสคริปต์';
+
+  @override
+  String get toolLabel45 => 'ย้อนกลับในเบราว์เซอร์';
+
+  @override
+  String get toolLabel46 => 'ปิดเบราว์เซอร์';
+
+  @override
+  String get toolLabel47 => 'จับภาพหน้าจอเบราว์เซอร์';
+
+  @override
+  String get toolLabel48 => 'อ่านข้อความในหน้าเว็บ';
+
+  @override
+  String get toolLabel49 => 'ดึงเนื้อหาหลัก';
+
+  @override
+  String get toolLabel50 => 'ข้อมูลหน้าเว็บ';
+
+  @override
+  String get toolLabel51 => 'ค้นหาองค์ประกอบ';
+
+  @override
+  String get toolLabel52 => 'เลื่อนหน้า';
+
+  @override
+  String get toolLabel53 => 'รอโหลดหน้า';
+
+  @override
+  String get toolLabel54 => 'ค้นหา';
+
+  @override
+  String get toolLabel55 => 'ตั้ง User-Agent';
+
+  @override
+  String get toolLabel56 => 'ตั้งวิวพอร์ต';
+
+  @override
+  String get toolLabel57 => 'อ่านคุกกี้';
+
+  @override
+  String get toolLabel58 => 'ตั้งคุกกี้';
+
+  @override
+  String get toolLabel59 => 'วางเมาส์บนองค์ประกอบ';
+
+  @override
+  String get toolLabel60 => 'โครง DOM';
+
+  @override
+  String get toolLabel61 => 'เลื่อนและเก็บข้อมูล';
+
+  @override
+  String get toolLabel62 => 'ดูสภาพอากาศ';
+
+  @override
+  String get toolLabelCtxRead => 'เอกสารบริบท · อ่าน';
+
+  @override
+  String get toolLabelCtxWrite => 'เอกสารบริบท · เขียน';
+
+  @override
+  String get toolLabelDelegate => 'มอบหมายงาน';
+
+  @override
+  String toolLabelDelegateTo(String agent) {
+    return 'มอบหมายงานให้ \"$agent\"';
+  }
+
+  @override
+  String get docLabelKnowledge => 'ฐานความรู้';
+
+  @override
+  String get settingsTitle => 'ตั้งค่า';
+
+  @override
+  String get settingsSectionApp => 'แอปพลิเคชัน';
+
+  @override
+  String get settingsTheme => 'ธีม';
+
+  @override
+  String get themeLight => 'สว่าง';
+
+  @override
+  String get themeDark => 'มืด';
+
+  @override
+  String get themeSystem => 'ตามระบบ';
+
+  @override
+  String get settingsModel => 'โมเดล';
+
+  @override
+  String get settingsManage => 'จัดการ';
+
+  @override
+  String get settingsImageCache => 'แคชรูปภาพ';
+
+  @override
+  String get settingsSectionSpeech => 'บริการเสียง';
+
+  @override
+  String get settingsSpeechService => 'บริการเสียง';
+
+  @override
+  String get speechSystem => 'ระบบ';
+
+  @override
+  String get settingsSectionDebug => 'ดีบัก';
+
+  @override
+  String get settingsEnableLog => 'เปิดบันทึกการทำงาน';
+
+  @override
+  String get settingsEnableLogSubtitle => 'บันทึกล็อกเพื่อใช้ตรวจสอบปัญหา';
+
+  @override
+  String get settingsSectionAbout => 'เกี่ยวกับ';
+
+  @override
+  String get settingsCheckUpdate => 'ตรวจสอบอัปเดต';
+
+  @override
+  String get settingsRunLog => 'ล็อกการทำงาน';
+
+  @override
+  String get settingsOn => 'เปิด';
+
+  @override
+  String get settingsOff => 'ปิด';
+
+  @override
+  String get settingsTokenUsage => 'การใช้ Token';
+
+  @override
+  String get settingsTokenUsageSubtitle => 'คำนวณต้นทุนตามผู้ให้บริการ/โมเดล';
+
+  @override
+  String get settingsAbout => 'เกี่ยวกับแอป';
+
+  @override
+  String get settingsAcknowledgements => 'กิตติกรรมประกาศ';
+
+  @override
+  String get settingsBubbleColor => 'สีบับเบิลแชท';
+
+  @override
+  String get bubbleDefault => 'ค่าเริ่มต้น';
+
+  @override
+  String get bubbleGraphite => 'เทากราไฟต์';
+
+  @override
+  String get bubbleIndigo => 'คราม';
+
+  @override
+  String get bubbleTeal => 'เขียวน้ำทะเล';
+
+  @override
+  String get bubbleGreen => 'เขียว';
+
+  @override
+  String get bubbleOrange => 'ส้ม';
+
+  @override
+  String get bubblePink => 'ชมพู';
+
+  @override
+  String get bubblePurple => 'ม่วง';
+
+  @override
+  String get updateChecking => 'กำลังตรวจสอบอัปเดต…';
+
+  @override
+  String get updateCheckFailed => 'ตรวจสอบอัปเดตไม่สำเร็จ';
+
+  @override
+  String get updateRetryLater => 'โปรดลองใหม่ภายหลัง';
+
+  @override
+  String get updateUpToDate => 'เป็นเวอร์ชันล่าสุดแล้ว';
+
+  @override
+  String updateCurrentVersion(String version) {
+    return 'เวอร์ชันปัจจุบัน v$version';
+  }
+
+  @override
+  String get commonOk => 'ตกลง';
+
+  @override
+  String updateNewVersion(String version) {
+    return 'พบเวอร์ชันใหม่ v$version';
+  }
+
+  @override
+  String updateCurrentVersionLine(String version) {
+    return 'เวอร์ชันปัจจุบัน: $version';
+  }
+
+  @override
+  String get updateLater => 'ไว้ทีหลัง';
+
+  @override
+  String get updateNow => 'อัปเดตเลย';
+
+  @override
+  String get updateNoPackage => 'ไม่มีไฟล์ติดตั้ง';
+
+  @override
+  String get updateCheckNetwork => 'โปรดตรวจสอบเครือข่ายแล้วลองใหม่';
+
+  @override
+  String get updateDownloadDone => 'ดาวน์โหลดเสร็จแล้ว';
+
+  @override
+  String get updateDownloading => 'กำลังดาวน์โหลดอัปเดต…';
+
+  @override
+  String get updatePreparingInstall => 'กำลังเตรียมติดตั้ง…';
+
+  @override
+  String get updateConnecting => 'กำลังเชื่อมต่อ…';
+
+  @override
+  String get updateDownloadFailed => 'ดาวน์โหลดไม่สำเร็จ';
+
+  @override
+  String get updateInstalling => 'กำลังติดตั้ง…';
+
+  @override
+  String get updateInstallFailed => 'ติดตั้งไม่สำเร็จ';
+
+  @override
+  String get updateInstallManually =>
+      'โปรดติดตั้งด้วยตนเองหรือตรวจสอบการอนุญาต';
 }

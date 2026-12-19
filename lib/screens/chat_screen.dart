@@ -17,6 +17,7 @@ import '../widgets/browser_overlay.dart';
 import '../widgets/terminal_overlay.dart';
 import 'chat_drawer_content.dart';
 import 'chat_scroll_mixin.dart';
+import '../l10n/app_localizations.dart';
 
 class ChatScreen extends StatefulWidget {
   final String? sessionId;
@@ -229,7 +230,7 @@ class _ChatScreenState extends State<ChatScreen>
         afterMenu: ChatModelChipButton(controller: _controller),
       trailing: PopupMenuButton<String>(
         icon: Icon(Icons.more_vert, color: nc.textPrimary),
-        tooltip: '更多',
+        tooltip: AppLocalizations.of(context).chatMenuMore,
         popUpAnimationStyle: AnimationStyle(duration: Duration.zero),
         onSelected: (value) async {
           switch (value) {
@@ -262,7 +263,7 @@ class _ChatScreenState extends State<ChatScreen>
                   color: nc.textPrimary,
                 ),
                 const SizedBox(width: 12),
-                const Expanded(child: Text('浏览器')),
+                Expanded(child: Text(AppLocalizations.of(context).chatMenuBrowser)),
                 if (_showBrowser) Icon(Icons.check, size: 18, color: nc.primary),
               ],
             ),
@@ -277,7 +278,7 @@ class _ChatScreenState extends State<ChatScreen>
                   color: nc.textPrimary,
                 ),
                 const SizedBox(width: 12),
-                const Expanded(child: Text('终端沙箱')),
+                Expanded(child: Text(AppLocalizations.of(context).chatMenuTerminal)),
                 if (_showTerminal) Icon(Icons.check, size: 18, color: nc.primary),
               ],
             ),
@@ -288,7 +289,7 @@ class _ChatScreenState extends State<ChatScreen>
               children: [
                 Icon(Icons.edit_note, size: 20, color: nc.textPrimary),
                 const SizedBox(width: 12),
-                const Expanded(child: Text('新建对话')),
+                Expanded(child: Text(AppLocalizations.of(context).chatMenuNewChat)),
               ],
             ),
           ),
@@ -298,7 +299,7 @@ class _ChatScreenState extends State<ChatScreen>
               children: [
                 Icon(Icons.badge, size: 20, color: nc.textPrimary),
                 const SizedBox(width: 12),
-                const Expanded(child: Text('会话信息')),
+                Expanded(child: Text(AppLocalizations.of(context).chatMenuSessionInfo)),
               ],
             ),
           ),
@@ -318,7 +319,7 @@ class _ChatScreenState extends State<ChatScreen>
                   child: (_loading || _switching)
                       ? ChatListSkeleton(
                           key: const ValueKey('skeleton'),
-                          label: _switching ? '加载对话中' : null,
+                          label: _switching ? AppLocalizations.of(context).chatLoadingConversation : null,
                         )
                       : _MessageList(
                           key: const ValueKey('list'),
@@ -635,7 +636,7 @@ class _OlderMessagesHeader extends StatelessWidget {
   Widget build(BuildContext context) => _PagerTile(
         onLoad: onLoad,
         icon: Icons.history,
-        label: '加载更早消息',
+        label: AppLocalizations.of(context).chatLoadOlder,
       );
 }
 
@@ -647,7 +648,7 @@ class _NewerMessagesFooter extends StatelessWidget {
   Widget build(BuildContext context) => _PagerTile(
         onLoad: onLoad,
         icon: Icons.arrow_downward,
-        label: '加载最新消息',
+        label: AppLocalizations.of(context).chatLoadNewer,
       );
 }
 

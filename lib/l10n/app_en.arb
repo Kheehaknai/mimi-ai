@@ -5,62 +5,445 @@
     "description": "Application name shown in the title bar and launcher."
   },
   "appTagline": "Your Personal Multi-Agent Assistant",
-
   "settingsLanguage": "Language",
   "settingsLanguageSubtitle": "Choose the app display language",
   "languageThai": "ไทย",
   "languageEnglish": "English",
   "languageSystem": "Follow system",
-
   "agentStatusIdle": "Idle",
   "agentStatusThinking": "Thinking",
   "agentStatusReplied": "Replied",
   "agentStatusError": "Error",
   "agentStatusTimeout": "Timed out",
   "agentStatusCancelled": "Stopped",
-
   "systemErrorGeneric": "Something went wrong: {error}",
   "@systemErrorGeneric": {
-    "placeholders": { "error": { "type": "String" } }
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   },
   "systemStopped": "Stopped by user",
   "systemTimeout": "No response, timed out",
   "systemGroupJoined": "{name} joined the group",
   "@systemGroupJoined": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "systemAgentError": "{name} ran into an error: {error}",
   "@systemAgentError": {
     "placeholders": {
-      "name": { "type": "String" },
-      "error": { "type": "String" }
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
     }
   },
   "systemAgentTimeout": "{name} did not respond in time",
   "@systemAgentTimeout": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "systemAgentCancelled": "{name} was stopped",
   "@systemAgentCancelled": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
-
   "privacyFreeTierNotice": "During testing/demo, use fictional data only. The Gemini free tier may use your data to improve its services.",
   "@privacyFreeTierNotice": {
     "description": "Privacy notice about the free Gemini tier."
   },
-
   "rateLimitWaiting": "Waiting for quota, retrying in {seconds}s (attempt {attempt}/{max})",
   "@rateLimitWaiting": {
     "placeholders": {
-      "seconds": { "type": "int" },
-      "attempt": { "type": "int" },
-      "max": { "type": "int" }
+      "seconds": {
+        "type": "int"
+      },
+      "attempt": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
     }
   },
   "rateLimitFailed": "Too many requests (429). Retried {max} times without success; please wait a minute and try again.",
   "@rateLimitFailed": {
-    "placeholders": { "max": { "type": "int" } }
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
   },
-  "rateLimitDaily": "Daily quota for this model is used up (429). Try again tomorrow or switch model/vendor in Settings."
+  "rateLimitDaily": "Daily quota for this model is used up (429). Try again tomorrow or switch model/vendor in Settings.",
+  "commonCancel": "Cancel",
+  "commonDelete": "Delete",
+  "commonRetry": "Retry",
+  "commonSave": "Save",
+  "commonBack": "Back",
+  "stateErrorTitle": "Something went wrong",
+  "chatMenuMore": "More",
+  "chatMenuBrowser": "Browser",
+  "chatMenuTerminal": "Terminal sandbox",
+  "chatMenuNewChat": "New chat",
+  "chatMenuSessionInfo": "Session info",
+  "chatLoadingConversation": "Loading conversation…",
+  "chatLoadOlder": "Load earlier messages",
+  "chatLoadNewer": "Load latest messages",
+  "chatInputCompressing": "Compressing context…",
+  "chatInputReplyToContinue": "Reply to continue…",
+  "chatInputAddCaption": "Add a description (optional)",
+  "chatInputMessageTo": "Message {appName}",
+  "@chatInputMessageTo": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAiDisclaimer": "AI can make mistakes. Please double-check important information.",
+  "chatAttachmentImageHint": "Image · tap + to change",
+  "chatAttachmentDocHint": "Document · tap + to change",
+  "drawerAgnesCredit": "Image and video generation powered by Agnes-AI",
+  "drawerNotes": "Notes",
+  "drawerMedia": "Media",
+  "drawerAgentGroup": "Agent Group",
+  "drawerRecent": "Recent",
+  "drawerNoConversations": "No conversations yet",
+  "drawerNewChat": "New chat",
+  "drawerDeleteTitle": "Delete conversation",
+  "drawerDeleteConfirm": "Delete \"{title}\"?",
+  "@drawerDeleteConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "groupLoadEarlier": "View earlier messages",
+  "groupLoadEarlierCount": "View earlier messages ({count})",
+  "@groupLoadEarlierCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupEmptyHint": "Send a message and the system will dispatch agents to reply.\nYou can also @name an agent to join the discussion.",
+  "groupInputNoMembers": "Add agents to the group first",
+  "groupInputHint": "Say something, @name to summon an agent",
+  "groupInputFooter": "Just send a message; agents are dispatched automatically",
+  "groupParticipants": "{count} participating",
+  "@groupParticipants": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupRoundBadge": "Round {round}",
+  "@groupRoundBadge": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "groupMentionTitle": "Choose an agent to @",
+  "toolWeather": "Weather",
+  "toolSearxng": "SearXNG search",
+  "toolTavily": "Tavily search",
+  "toolWebFetch": "Fetch web page",
+  "toolToolSearch": "Discover tools",
+  "toolDeferExecute": "Run deferred tool",
+  "toolGenerateImage": "Generate image",
+  "toolGenerateVideo": "Generate video",
+  "toolNone": "No tools available",
+  "chatUnreadMessages": "{count} new messages",
+  "@chatUnreadMessages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agentChatNeedConfig": "Please configure an AI backend in Settings first",
+  "agentChatTimeout": "[Connection timed out, please retry]",
+  "agentChatStart": "Start chatting with {name}~",
+  "@agentChatStart": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "agentEditNameRequired": "Please enter an agent name",
+  "agentEditTitleNew": "New agent",
+  "agentEditTitleEdit": "Edit agent",
+  "agentEditName": "Name",
+  "agentEditNameHint": "e.g. Product manager",
+  "agentEditRole": "Role description",
+  "agentEditRoleHint": "One line about what it is good at",
+  "agentEditPromptSubtitle": "Define the agent's role, style and behavior rules",
+  "agentEditPromptHint": "<role>\nYou are...\n</role>",
+  "agentEditBackend": "AI backend",
+  "agentEditFollowGlobal": "Follow global default",
+  "agentEditModel": "Model",
+  "agentEditModelHint": "e.g. gpt-4o, claude-3-opus",
+  "agentEditTools": "Available tools",
+  "agentEditToolsSubtitle": "Choose the tools this agent may use",
+  "contactEmptyTitle": "No agents yet",
+  "contactEmptySubtitle": "Tap + at the top right to create your first agent",
+  "contactGroupsHeader": "Groups",
+  "contactDeleteGroupConfirm": "Delete \"{name}\"?",
+  "@contactDeleteGroupConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactDeleteAgentTitle": "Delete agent",
+  "contactDeleteAgentConfirm": "Delete \"{name}\"?",
+  "@contactDeleteAgentConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactDeleteGroupTitle": "Delete group",
+  "contactNewAgent": "New agent",
+  "commonEdit": "Edit",
+  "groupMemberCount": "{count} members",
+  "@groupMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupEditNameRequired": "Please enter a group name",
+  "groupEditTitleNew": "New group",
+  "groupEditTitleEdit": "Edit group",
+  "groupEditName": "Group name",
+  "groupEditDesc": "Description (optional)",
+  "groupEditPickAgents": "Choose agents",
+  "groupEditNoAgents": "The agent library is empty. Create one first",
+  "messagesTitle": "Messages",
+  "messagesEmptyTitle": "No messages yet",
+  "messagesEmptySubtitle": "Tap + at the top right to create a group chat, or open the Agent page to start chatting",
+  "messagesYouPrefix": "You: {text}",
+  "@messagesYouPrefix": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "messagesDeleteGroup": "Delete group",
+  "messagesDeleteHistory": "Delete chat history",
+  "messagesDeleteGroupConfirm": "Delete \"{name}\"?",
+  "@messagesDeleteGroupConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messagesDeleteHistoryConfirm": "Delete your chat history with \"{name}\"?",
+  "@messagesDeleteHistoryConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messagesCreateGroup": "Create group chat",
+  "timeJustNow": "Just now",
+  "timeMinutesAgo": "{count} min ago",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "{count} h ago",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekdayShort": "{day, select, mon{Mon} tue{Tue} wed{Wed} thu{Thu} fri{Fri} sat{Sat} other{Sun}}",
+  "@weekdayShort": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "toolLabel00": "Get location",
+  "toolLabel01": "SearXNG search",
+  "toolLabel02": "Tavily search",
+  "toolLabel03": "Deep search",
+  "toolLabel04": "Fetch web page",
+  "toolLabel05": "Set reminder",
+  "toolLabel06": "Generate image",
+  "toolLabel07": "Generate video",
+  "toolLabel08": "Save note",
+  "toolLabel09": "View notes",
+  "toolLabel10": "Read note",
+  "toolLabel11": "Update note",
+  "toolLabel12": "Delete note",
+  "toolLabel13": "Rich note",
+  "toolLabel14": "View calendar",
+  "toolLabel15": "Add calendar event",
+  "toolLabel16": "Delete calendar event",
+  "toolLabel17": "AI daily digest",
+  "toolLabel18": "List directory",
+  "toolLabel19": "Read file",
+  "toolLabel20": "Write file",
+  "toolLabel21": "Create directory",
+  "toolLabel22": "Delete file",
+  "toolLabel23": "Walk directory",
+  "toolLabel24": "View skills",
+  "toolLabel25": "Read skill",
+  "toolLabel26": "Read steps",
+  "toolLabel27": "Create skill",
+  "toolLabel28": "Match skill",
+  "toolLabel29": "Task plan · create",
+  "toolLabel30": "Task plan · update",
+  "toolLabel31": "Task plan · advance",
+  "toolLabel32": "Task plan · view",
+  "toolLabel33": "Task plan · verify",
+  "toolLabel34": "Task plan · clear",
+  "toolLabel35": "Discover tools",
+  "toolLabel36": "Run deferred tool",
+  "toolLabel37": "Get time",
+  "toolLabel38": "Ask the user",
+  "toolLabel39": "Browser navigate",
+  "toolLabel40": "Page snapshot",
+  "toolLabel41": "Click element",
+  "toolLabel42": "Type text",
+  "toolLabel43": "Fill form",
+  "toolLabel44": "Run script",
+  "toolLabel45": "Browser back",
+  "toolLabel46": "Close browser",
+  "toolLabel47": "Browser screenshot",
+  "toolLabel48": "Read page text",
+  "toolLabel49": "Extract article",
+  "toolLabel50": "Page info",
+  "toolLabel51": "Find elements",
+  "toolLabel52": "Scroll page",
+  "toolLabel53": "Wait for load",
+  "toolLabel54": "Search",
+  "toolLabel55": "Set user agent",
+  "toolLabel56": "Set viewport",
+  "toolLabel57": "Read cookies",
+  "toolLabel58": "Set cookies",
+  "toolLabel59": "Hover element",
+  "toolLabel60": "DOM outline",
+  "toolLabel61": "Scroll and collect",
+  "toolLabel62": "Check weather",
+  "toolLabelCtxRead": "Context doc · read",
+  "toolLabelCtxWrite": "Context doc · write",
+  "toolLabelDelegate": "Delegate task",
+  "toolLabelDelegateTo": "Delegate task to \"{agent}\"",
+  "@toolLabelDelegateTo": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "docLabelKnowledge": "Knowledge base",
+  "settingsTitle": "Settings",
+  "settingsSectionApp": "Application",
+  "settingsTheme": "Theme",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSystem": "Follow system",
+  "settingsModel": "Model",
+  "settingsManage": "Manage",
+  "settingsImageCache": "Image cache",
+  "settingsSectionSpeech": "Speech service",
+  "settingsSpeechService": "Speech service",
+  "speechSystem": "System",
+  "settingsSectionDebug": "Debug",
+  "settingsEnableLog": "Enable logging",
+  "settingsEnableLogSubtitle": "Record run logs for troubleshooting",
+  "settingsSectionAbout": "About",
+  "settingsCheckUpdate": "Check for updates",
+  "settingsRunLog": "Run log",
+  "settingsOn": "On",
+  "settingsOff": "Off",
+  "settingsTokenUsage": "Token usage",
+  "settingsTokenUsageSubtitle": "Cost by vendor/model",
+  "settingsAbout": "About",
+  "settingsAcknowledgements": "Acknowledgements",
+  "settingsBubbleColor": "Chat bubble color",
+  "bubbleDefault": "Default",
+  "bubbleGraphite": "Graphite",
+  "bubbleIndigo": "Indigo",
+  "bubbleTeal": "Teal",
+  "bubbleGreen": "Green",
+  "bubbleOrange": "Orange",
+  "bubblePink": "Pink",
+  "bubblePurple": "Purple",
+  "updateChecking": "Checking for updates…",
+  "updateCheckFailed": "Update check failed",
+  "updateRetryLater": "Please try again later",
+  "updateUpToDate": "You are up to date",
+  "updateCurrentVersion": "Current v{version}",
+  "@updateCurrentVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "commonOk": "OK",
+  "updateNewVersion": "New version v{version} available",
+  "@updateNewVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCurrentVersionLine": "Current version: {version}",
+  "@updateCurrentVersionLine": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateLater": "Later",
+  "updateNow": "Update now",
+  "updateNoPackage": "No installer available",
+  "updateCheckNetwork": "Please check your network and try again",
+  "updateDownloadDone": "Download complete",
+  "updateDownloading": "Downloading update…",
+  "updatePreparingInstall": "Preparing to install…",
+  "updateConnecting": "Connecting…",
+  "updateDownloadFailed": "Download failed",
+  "updateInstalling": "Installing…",
+  "updateInstallFailed": "Install failed",
+  "updateInstallManually": "Please install manually or check permission settings"
 }

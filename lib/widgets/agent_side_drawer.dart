@@ -7,6 +7,7 @@ import '../core/app_router.dart';
 import '../models/chat_session.dart';
 import '../core/service_locator.dart';
 import '../services/export_service.dart';
+import '../l10n/app_localizations.dart';
 
 class AgentSideDrawer extends StatefulWidget {
   final List<ChatSession> sessions;
@@ -98,7 +99,7 @@ class _AgentSideDrawerState extends State<AgentSideDrawer> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
                 child: Text(
-                  '生成图片、视频能力来自 Agnes-AI',
+                  AppLocalizations.of(context).drawerAgnesCredit,
                   style: TextStyle(
                     fontSize: FontToken.micro,
                     color: nc.textSecondary.withValues(alpha: 0.5),
@@ -114,13 +115,13 @@ class _AgentSideDrawerState extends State<AgentSideDrawer> {
                   children: [
                     _CardItem(
                       icon: Icons.note,
-                      label: '笔记',
+                      label: AppLocalizations.of(context).drawerNotes,
                       nc: nc,
                       onTap: () => _closeAnd((ctx) => AppRouter.toNotes(ctx)),
                     ),
                     _CardItem(
                       icon: Icons.photo_library,
-                      label: '图视',
+                      label: AppLocalizations.of(context).drawerMedia,
                       nc: nc,
                       onTap: () => _closeAnd((ctx) => AppRouter.toMedia(ctx)),
                     ),
@@ -132,7 +133,7 @@ class _AgentSideDrawerState extends State<AgentSideDrawer> {
                     ),
                     _CardItem(
                       icon: Icons.group,
-                      label: 'Agent 群',
+                      label: AppLocalizations.of(context).drawerAgentGroup,
                       nc: nc,
                       isLast: true,
                       onTap: () =>
@@ -148,7 +149,7 @@ class _AgentSideDrawerState extends State<AgentSideDrawer> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                 child: Text(
-                  '最近',
+                  AppLocalizations.of(context).drawerRecent,
                   style: TextStyle(
                     fontSize: 13,
                     color: nc.textSecondary,
@@ -166,7 +167,7 @@ class _AgentSideDrawerState extends State<AgentSideDrawer> {
                         Expanded(
                           child: Center(
                             child: Text(
-                              '暂无对话',
+                              AppLocalizations.of(context).drawerNoConversations,
                               style: TextStyle(
                                 fontSize: 13,
                                 color: nc.textSecondary.withValues(alpha: 0.5),
@@ -264,8 +265,8 @@ class _AgentSideDrawerState extends State<AgentSideDrawer> {
                               color: Colors.white,
                             ),
                             const SizedBox(width: 6),
-                            const Text(
-                              '新对话',
+                            Text(
+                              AppLocalizations.of(context).drawerNewChat,
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
@@ -296,19 +297,19 @@ class _AgentSideDrawerState extends State<AgentSideDrawer> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('删除对话'),
-        content: Text('确定要删除「${s.title}」吗？'),
+        title: Text(AppLocalizations.of(ctx).drawerDeleteTitle),
+        content: Text(AppLocalizations.of(ctx).drawerDeleteConfirm(s.title)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('取消'),
+            child: Text(AppLocalizations.of(ctx).commonCancel),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
               widget.onSessionDeleted(s.id);
             },
-            child: const Text('删除'),
+            child: Text(AppLocalizations.of(ctx).commonDelete),
           ),
         ],
       ),

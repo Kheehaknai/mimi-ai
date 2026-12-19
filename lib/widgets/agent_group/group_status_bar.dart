@@ -3,6 +3,7 @@ import '../../core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
 import '../../models/agent.dart';
 import 'group_chat_coordinator.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Agent 状态栏组件
 class GroupStatusBar extends StatelessWidget {
@@ -31,14 +32,14 @@ class GroupStatusBar extends StatelessWidget {
       child: Row(
         children: [
           if (discussionRound > 0) ...[
-            _buildRoundBadge(nc),
+            _buildRoundBadge(context, nc),
             const SizedBox(width: 8),
           ],
           if (participatedAgents.isNotEmpty) ...[
             Icon(Icons.group, size: 14, color: nc.textSecondary),
             const SizedBox(width: 4),
             Text(
-              '${participatedAgents.length} 人参与',
+              AppLocalizations.of(context).groupParticipants(participatedAgents.length),
               style: TextStyle(fontSize: 12, color: nc.textSecondary),
             ),
             const SizedBox(width: 12),
@@ -49,7 +50,7 @@ class GroupStatusBar extends StatelessWidget {
     );
   }
 
-  Widget _buildRoundBadge(AgentColors nc) {
+  Widget _buildRoundBadge(BuildContext context, AgentColors nc) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -57,7 +58,7 @@ class GroupStatusBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(RadiusToken.sm),
       ),
       child: Text(
-        '第 $discussionRound 轮',
+        AppLocalizations.of(context).groupRoundBadge(discussionRound),
         style: TextStyle(
           fontSize: 12,
           color: nc.primary,

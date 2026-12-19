@@ -12,6 +12,7 @@ import '../services/chat_storage.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/skeleton.dart';
 import '../widgets/state_placeholder.dart';
+import '../l10n/app_localizations.dart';
 
 /// 消息列表页面（类似微信聊天列表，极简对话式升级）
 class MessageListPage extends StatefulWidget {
@@ -69,9 +70,8 @@ class _MessageListPageState extends State<MessageListPage> {
         id: g.id,
         name: g.name,
         avatar: '',
-        lastMessage: lastMsg != null
-            ? (lastMsg.isUser ? '你: ${lastMsg.text}' : lastMsg.text)
-            : '暂无消息',
+        lastMessage: lastMsg?.text ?? '',
+        lastIsUser: lastMsg?.isUser ?? false,
         time: g.updatedAt,
         isGroup: true,
       ));
@@ -102,7 +102,7 @@ class _MessageListPageState extends State<MessageListPage> {
           color: nc.textPrimary,
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: '消息',
+        title: AppLocalizations.of(context).messagesTitle,
         actions: [
           IconButton(
             icon: Icon(Icons.add_circle_outline, color: nc.textPrimary),
@@ -115,8 +115,8 @@ class _MessageListPageState extends State<MessageListPage> {
           : _items.isEmpty
               ? StatePlaceholder.empty(
                   icon: Icons.chat_bubble_outline,
-                  title: '暂无消息',
-                  subtitle: '点击右上角 + 创建群聊，或到 Agent 页面开始聊天',
+                  title: AppLocalizations.of(context).messagesEmptyTitle,
+                  subtitle: AppLocalizations.of(context).messagesEmptySubtitle,
                 )
               : RefreshIndicator(
                   onRefresh: _load,
@@ -149,23 +149,23 @@ class _MessageListPageState extends State<MessageListPage> {
                             builder: (ctx) => AlertDialog(
                               backgroundColor: nc.surface,
                               title: Text(
-                                isGroup ? '删除群聊' : '删除聊天记录',
+                                isGroup ? AppLocalizations.of(ctx).messagesDeleteGroup : AppLocalizations.of(ctx).messagesDeleteHistory,
                                 style: TextStyle(color: nc.textPrimary),
                               ),
                               content: Text(
                                 isGroup
-                                    ? '确定删除「${item.name}」？'
-                                    : '确定删除与「${item.name}」的聊天记录？',
+                                    ? AppLocalizations.of(ctx).messagesDeleteGroupConfirm(item.name)
+                                    : AppLocalizations.of(ctx).messagesDeleteHistoryConfirm(item.name),
                                 style: TextStyle(color: nc.textSecondary),
                               ),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(ctx, false),
-                                  child: Text('取消', style: TextStyle(color: nc.textSecondary)),
+                                  child: Text(AppLocalizations.of(ctx).commonCancel, style: TextStyle(color: nc.textSecondary)),
                                 ),
                                 TextButton(
                                   onPressed: () => Navigator.pop(ctx, true),
-                                  child: Text('删除', style: TextStyle(color: nc.error)),
+                                  child: Text(AppLocalizations.of(ctx).commonDelete, style: TextStyle(color: nc.error)),
                                 ),
                               ],
                             ),
@@ -230,7 +230,7 @@ class _MessageListPageState extends State<MessageListPage> {
     showAddMenu(context, nc, [
       AddMenuItem(
         icon: Icons.group,
-        label: '创建群聊',
+        label: AppLocalizations.of(context).messagesCreateGroup,
         nc: nc,
         onTap: () async {
           Navigator.pop(context);
@@ -251,6 +251,7 @@ class _ChatItem {
   final String name;
   final String avatar;
   final String lastMessage;
+  final bool lastIsUser;
   final DateTime time;
   final bool isGroup;
   final String? agentId;
@@ -261,6 +262,7 @@ class _ChatItem {
     required this.name,
     this.avatar = '',
     required this.lastMessage,
+    this.lastIsUser = false,
     required this.time,
     required this.isGroup,
     this.agentId,
@@ -340,7 +342,7 @@ class _MessageTile extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          _formatTime(item.time),
+                          _formatTime(context, item.time),
                           style: TextStyle(
                             fontSize: FontToken.caption,
                             color: nc.textSecondary,
@@ -350,7 +352,11 @@ class _MessageTile extends StatelessWidget {
                     ),
                     const SizedBox(height: SpaceToken.xs),
                     Text(
-                      item.lastMessage,
+                      item.lastMessage.isEmpty
+                          ? AppLocalizations.of(context).messagesEmptyTitle
+                          : (item.lastIsUser
+                              ? AppLocalizations.of(context).messagesYouPrefix(item.lastMessage)
+                              : item.lastMessage),
                       style: TextStyle(
                         fontSize: FontToken.body,
                         color: nc.textSecondary,
@@ -374,16 +380,17 @@ class _MessageTile extends StatelessWidget {
     );
   }
 
-  String _formatTime(DateTime time) {
+  String _formatTime(BuildContext context, DateTime time) {
+    final l = AppLocalizations.of(context);
     final now = DateTime.now();
     final diff = now.difference(time);
     if (diff.inDays > 7) return '${time.month}/${time.day}';
     if (diff.inDays > 0) {
-      const weekdays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
-      return weekdays[time.weekday - 1];
+      const days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+      return l.weekdayShort(days[time.weekday - 1]);
     }
-    if (diff.inHours > 0) return '${diff.inHours}小时前';
-    if (diff.inMinutes > 0) return '${diff.inMinutes}分钟前';
-    return '刚刚';
+    if (diff.inHours > 0) return l.timeHoursAgo(diff.inHours);
+    if (diff.inMinutes > 0) return l.timeMinutesAgo(diff.inMinutes);
+    return l.timeJustNow;
   }
 }

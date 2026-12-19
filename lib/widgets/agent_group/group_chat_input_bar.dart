@@ -4,6 +4,7 @@ import 'dart:ui';
 import '../../core/agent_colors.dart';
 import '../../core/design_tokens.dart';
 import '../../models/agent.dart';
+import '../../l10n/app_localizations.dart';
 
 /// 群聊底部输入栏：胶囊形输入框 + @ 召唤 + 发送 / 停止。
 ///
@@ -124,10 +125,10 @@ class _GroupChatInputBarState extends State<GroupChatInputBar> {
                           ),
                           decoration: InputDecoration(
                             hintText: widget.isCompressing
-                                ? '上下文压缩中...'
+                                ? AppLocalizations.of(context).chatInputCompressing
                                 : widget.members.isEmpty
-                                    ? '先把 Agent 拉进群再说'
-                                    : '说点什么，@名字 来召唤 Agent',
+                                    ? AppLocalizations.of(context).groupInputNoMembers
+                                    : AppLocalizations.of(context).groupInputHint,
                             hintStyle: TextStyle(
                               color: widget.isCompressing
                                   ? nc.primary
@@ -227,7 +228,7 @@ class _GroupChatInputBarState extends State<GroupChatInputBar> {
         Padding(
           padding: EdgeInsets.only(bottom: widget.bottomSafe + SpaceToken.xs),
           child: Text(
-            '直接发消息，系统会自动调度 Agent',
+            AppLocalizations.of(context).groupInputFooter,
             style: TextStyle(fontSize: FontToken.micro, color: nc.textDisabled),
           ),
         ),

@@ -95,4 +95,717 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rateLimitDaily =>
       'Daily quota for this model is used up (429). Try again tomorrow or switch model/vendor in Settings.';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonDelete => 'Delete';
+
+  @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonBack => 'Back';
+
+  @override
+  String get stateErrorTitle => 'Something went wrong';
+
+  @override
+  String get chatMenuMore => 'More';
+
+  @override
+  String get chatMenuBrowser => 'Browser';
+
+  @override
+  String get chatMenuTerminal => 'Terminal sandbox';
+
+  @override
+  String get chatMenuNewChat => 'New chat';
+
+  @override
+  String get chatMenuSessionInfo => 'Session info';
+
+  @override
+  String get chatLoadingConversation => 'Loading conversation…';
+
+  @override
+  String get chatLoadOlder => 'Load earlier messages';
+
+  @override
+  String get chatLoadNewer => 'Load latest messages';
+
+  @override
+  String get chatInputCompressing => 'Compressing context…';
+
+  @override
+  String get chatInputReplyToContinue => 'Reply to continue…';
+
+  @override
+  String get chatInputAddCaption => 'Add a description (optional)';
+
+  @override
+  String chatInputMessageTo(String appName) {
+    return 'Message $appName';
+  }
+
+  @override
+  String get chatAiDisclaimer =>
+      'AI can make mistakes. Please double-check important information.';
+
+  @override
+  String get chatAttachmentImageHint => 'Image · tap + to change';
+
+  @override
+  String get chatAttachmentDocHint => 'Document · tap + to change';
+
+  @override
+  String get drawerAgnesCredit =>
+      'Image and video generation powered by Agnes-AI';
+
+  @override
+  String get drawerNotes => 'Notes';
+
+  @override
+  String get drawerMedia => 'Media';
+
+  @override
+  String get drawerAgentGroup => 'Agent Group';
+
+  @override
+  String get drawerRecent => 'Recent';
+
+  @override
+  String get drawerNoConversations => 'No conversations yet';
+
+  @override
+  String get drawerNewChat => 'New chat';
+
+  @override
+  String get drawerDeleteTitle => 'Delete conversation';
+
+  @override
+  String drawerDeleteConfirm(String title) {
+    return 'Delete \"$title\"?';
+  }
+
+  @override
+  String get groupLoadEarlier => 'View earlier messages';
+
+  @override
+  String groupLoadEarlierCount(int count) {
+    return 'View earlier messages ($count)';
+  }
+
+  @override
+  String get groupEmptyHint =>
+      'Send a message and the system will dispatch agents to reply.\nYou can also @name an agent to join the discussion.';
+
+  @override
+  String get groupInputNoMembers => 'Add agents to the group first';
+
+  @override
+  String get groupInputHint => 'Say something, @name to summon an agent';
+
+  @override
+  String get groupInputFooter =>
+      'Just send a message; agents are dispatched automatically';
+
+  @override
+  String groupParticipants(int count) {
+    return '$count participating';
+  }
+
+  @override
+  String groupRoundBadge(int round) {
+    return 'Round $round';
+  }
+
+  @override
+  String get groupMentionTitle => 'Choose an agent to @';
+
+  @override
+  String get toolWeather => 'Weather';
+
+  @override
+  String get toolSearxng => 'SearXNG search';
+
+  @override
+  String get toolTavily => 'Tavily search';
+
+  @override
+  String get toolWebFetch => 'Fetch web page';
+
+  @override
+  String get toolToolSearch => 'Discover tools';
+
+  @override
+  String get toolDeferExecute => 'Run deferred tool';
+
+  @override
+  String get toolGenerateImage => 'Generate image';
+
+  @override
+  String get toolGenerateVideo => 'Generate video';
+
+  @override
+  String get toolNone => 'No tools available';
+
+  @override
+  String chatUnreadMessages(int count) {
+    return '$count new messages';
+  }
+
+  @override
+  String get agentChatNeedConfig =>
+      'Please configure an AI backend in Settings first';
+
+  @override
+  String get agentChatTimeout => '[Connection timed out, please retry]';
+
+  @override
+  String agentChatStart(String name) {
+    return 'Start chatting with $name~';
+  }
+
+  @override
+  String get agentEditNameRequired => 'Please enter an agent name';
+
+  @override
+  String get agentEditTitleNew => 'New agent';
+
+  @override
+  String get agentEditTitleEdit => 'Edit agent';
+
+  @override
+  String get agentEditName => 'Name';
+
+  @override
+  String get agentEditNameHint => 'e.g. Product manager';
+
+  @override
+  String get agentEditRole => 'Role description';
+
+  @override
+  String get agentEditRoleHint => 'One line about what it is good at';
+
+  @override
+  String get agentEditPromptSubtitle =>
+      'Define the agent\'s role, style and behavior rules';
+
+  @override
+  String get agentEditPromptHint => '<role>\nYou are...\n</role>';
+
+  @override
+  String get agentEditBackend => 'AI backend';
+
+  @override
+  String get agentEditFollowGlobal => 'Follow global default';
+
+  @override
+  String get agentEditModel => 'Model';
+
+  @override
+  String get agentEditModelHint => 'e.g. gpt-4o, claude-3-opus';
+
+  @override
+  String get agentEditTools => 'Available tools';
+
+  @override
+  String get agentEditToolsSubtitle => 'Choose the tools this agent may use';
+
+  @override
+  String get contactEmptyTitle => 'No agents yet';
+
+  @override
+  String get contactEmptySubtitle =>
+      'Tap + at the top right to create your first agent';
+
+  @override
+  String get contactGroupsHeader => 'Groups';
+
+  @override
+  String contactDeleteGroupConfirm(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get contactDeleteAgentTitle => 'Delete agent';
+
+  @override
+  String contactDeleteAgentConfirm(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get contactDeleteGroupTitle => 'Delete group';
+
+  @override
+  String get contactNewAgent => 'New agent';
+
+  @override
+  String get commonEdit => 'Edit';
+
+  @override
+  String groupMemberCount(int count) {
+    return '$count members';
+  }
+
+  @override
+  String get groupEditNameRequired => 'Please enter a group name';
+
+  @override
+  String get groupEditTitleNew => 'New group';
+
+  @override
+  String get groupEditTitleEdit => 'Edit group';
+
+  @override
+  String get groupEditName => 'Group name';
+
+  @override
+  String get groupEditDesc => 'Description (optional)';
+
+  @override
+  String get groupEditPickAgents => 'Choose agents';
+
+  @override
+  String get groupEditNoAgents =>
+      'The agent library is empty. Create one first';
+
+  @override
+  String get messagesTitle => 'Messages';
+
+  @override
+  String get messagesEmptyTitle => 'No messages yet';
+
+  @override
+  String get messagesEmptySubtitle =>
+      'Tap + at the top right to create a group chat, or open the Agent page to start chatting';
+
+  @override
+  String messagesYouPrefix(String text) {
+    return 'You: $text';
+  }
+
+  @override
+  String get messagesDeleteGroup => 'Delete group';
+
+  @override
+  String get messagesDeleteHistory => 'Delete chat history';
+
+  @override
+  String messagesDeleteGroupConfirm(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String messagesDeleteHistoryConfirm(String name) {
+    return 'Delete your chat history with \"$name\"?';
+  }
+
+  @override
+  String get messagesCreateGroup => 'Create group chat';
+
+  @override
+  String get timeJustNow => 'Just now';
+
+  @override
+  String timeMinutesAgo(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    return '$count h ago';
+  }
+
+  @override
+  String weekdayShort(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'mon': 'Mon',
+      'tue': 'Tue',
+      'wed': 'Wed',
+      'thu': 'Thu',
+      'fri': 'Fri',
+      'sat': 'Sat',
+      'other': 'Sun',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get toolLabel00 => 'Get location';
+
+  @override
+  String get toolLabel01 => 'SearXNG search';
+
+  @override
+  String get toolLabel02 => 'Tavily search';
+
+  @override
+  String get toolLabel03 => 'Deep search';
+
+  @override
+  String get toolLabel04 => 'Fetch web page';
+
+  @override
+  String get toolLabel05 => 'Set reminder';
+
+  @override
+  String get toolLabel06 => 'Generate image';
+
+  @override
+  String get toolLabel07 => 'Generate video';
+
+  @override
+  String get toolLabel08 => 'Save note';
+
+  @override
+  String get toolLabel09 => 'View notes';
+
+  @override
+  String get toolLabel10 => 'Read note';
+
+  @override
+  String get toolLabel11 => 'Update note';
+
+  @override
+  String get toolLabel12 => 'Delete note';
+
+  @override
+  String get toolLabel13 => 'Rich note';
+
+  @override
+  String get toolLabel14 => 'View calendar';
+
+  @override
+  String get toolLabel15 => 'Add calendar event';
+
+  @override
+  String get toolLabel16 => 'Delete calendar event';
+
+  @override
+  String get toolLabel17 => 'AI daily digest';
+
+  @override
+  String get toolLabel18 => 'List directory';
+
+  @override
+  String get toolLabel19 => 'Read file';
+
+  @override
+  String get toolLabel20 => 'Write file';
+
+  @override
+  String get toolLabel21 => 'Create directory';
+
+  @override
+  String get toolLabel22 => 'Delete file';
+
+  @override
+  String get toolLabel23 => 'Walk directory';
+
+  @override
+  String get toolLabel24 => 'View skills';
+
+  @override
+  String get toolLabel25 => 'Read skill';
+
+  @override
+  String get toolLabel26 => 'Read steps';
+
+  @override
+  String get toolLabel27 => 'Create skill';
+
+  @override
+  String get toolLabel28 => 'Match skill';
+
+  @override
+  String get toolLabel29 => 'Task plan · create';
+
+  @override
+  String get toolLabel30 => 'Task plan · update';
+
+  @override
+  String get toolLabel31 => 'Task plan · advance';
+
+  @override
+  String get toolLabel32 => 'Task plan · view';
+
+  @override
+  String get toolLabel33 => 'Task plan · verify';
+
+  @override
+  String get toolLabel34 => 'Task plan · clear';
+
+  @override
+  String get toolLabel35 => 'Discover tools';
+
+  @override
+  String get toolLabel36 => 'Run deferred tool';
+
+  @override
+  String get toolLabel37 => 'Get time';
+
+  @override
+  String get toolLabel38 => 'Ask the user';
+
+  @override
+  String get toolLabel39 => 'Browser navigate';
+
+  @override
+  String get toolLabel40 => 'Page snapshot';
+
+  @override
+  String get toolLabel41 => 'Click element';
+
+  @override
+  String get toolLabel42 => 'Type text';
+
+  @override
+  String get toolLabel43 => 'Fill form';
+
+  @override
+  String get toolLabel44 => 'Run script';
+
+  @override
+  String get toolLabel45 => 'Browser back';
+
+  @override
+  String get toolLabel46 => 'Close browser';
+
+  @override
+  String get toolLabel47 => 'Browser screenshot';
+
+  @override
+  String get toolLabel48 => 'Read page text';
+
+  @override
+  String get toolLabel49 => 'Extract article';
+
+  @override
+  String get toolLabel50 => 'Page info';
+
+  @override
+  String get toolLabel51 => 'Find elements';
+
+  @override
+  String get toolLabel52 => 'Scroll page';
+
+  @override
+  String get toolLabel53 => 'Wait for load';
+
+  @override
+  String get toolLabel54 => 'Search';
+
+  @override
+  String get toolLabel55 => 'Set user agent';
+
+  @override
+  String get toolLabel56 => 'Set viewport';
+
+  @override
+  String get toolLabel57 => 'Read cookies';
+
+  @override
+  String get toolLabel58 => 'Set cookies';
+
+  @override
+  String get toolLabel59 => 'Hover element';
+
+  @override
+  String get toolLabel60 => 'DOM outline';
+
+  @override
+  String get toolLabel61 => 'Scroll and collect';
+
+  @override
+  String get toolLabel62 => 'Check weather';
+
+  @override
+  String get toolLabelCtxRead => 'Context doc · read';
+
+  @override
+  String get toolLabelCtxWrite => 'Context doc · write';
+
+  @override
+  String get toolLabelDelegate => 'Delegate task';
+
+  @override
+  String toolLabelDelegateTo(String agent) {
+    return 'Delegate task to \"$agent\"';
+  }
+
+  @override
+  String get docLabelKnowledge => 'Knowledge base';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsSectionApp => 'Application';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeSystem => 'Follow system';
+
+  @override
+  String get settingsModel => 'Model';
+
+  @override
+  String get settingsManage => 'Manage';
+
+  @override
+  String get settingsImageCache => 'Image cache';
+
+  @override
+  String get settingsSectionSpeech => 'Speech service';
+
+  @override
+  String get settingsSpeechService => 'Speech service';
+
+  @override
+  String get speechSystem => 'System';
+
+  @override
+  String get settingsSectionDebug => 'Debug';
+
+  @override
+  String get settingsEnableLog => 'Enable logging';
+
+  @override
+  String get settingsEnableLogSubtitle => 'Record run logs for troubleshooting';
+
+  @override
+  String get settingsSectionAbout => 'About';
+
+  @override
+  String get settingsCheckUpdate => 'Check for updates';
+
+  @override
+  String get settingsRunLog => 'Run log';
+
+  @override
+  String get settingsOn => 'On';
+
+  @override
+  String get settingsOff => 'Off';
+
+  @override
+  String get settingsTokenUsage => 'Token usage';
+
+  @override
+  String get settingsTokenUsageSubtitle => 'Cost by vendor/model';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String get settingsAcknowledgements => 'Acknowledgements';
+
+  @override
+  String get settingsBubbleColor => 'Chat bubble color';
+
+  @override
+  String get bubbleDefault => 'Default';
+
+  @override
+  String get bubbleGraphite => 'Graphite';
+
+  @override
+  String get bubbleIndigo => 'Indigo';
+
+  @override
+  String get bubbleTeal => 'Teal';
+
+  @override
+  String get bubbleGreen => 'Green';
+
+  @override
+  String get bubbleOrange => 'Orange';
+
+  @override
+  String get bubblePink => 'Pink';
+
+  @override
+  String get bubblePurple => 'Purple';
+
+  @override
+  String get updateChecking => 'Checking for updates…';
+
+  @override
+  String get updateCheckFailed => 'Update check failed';
+
+  @override
+  String get updateRetryLater => 'Please try again later';
+
+  @override
+  String get updateUpToDate => 'You are up to date';
+
+  @override
+  String updateCurrentVersion(String version) {
+    return 'Current v$version';
+  }
+
+  @override
+  String get commonOk => 'OK';
+
+  @override
+  String updateNewVersion(String version) {
+    return 'New version v$version available';
+  }
+
+  @override
+  String updateCurrentVersionLine(String version) {
+    return 'Current version: $version';
+  }
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get updateNow => 'Update now';
+
+  @override
+  String get updateNoPackage => 'No installer available';
+
+  @override
+  String get updateCheckNetwork => 'Please check your network and try again';
+
+  @override
+  String get updateDownloadDone => 'Download complete';
+
+  @override
+  String get updateDownloading => 'Downloading update…';
+
+  @override
+  String get updatePreparingInstall => 'Preparing to install…';
+
+  @override
+  String get updateConnecting => 'Connecting…';
+
+  @override
+  String get updateDownloadFailed => 'Download failed';
+
+  @override
+  String get updateInstalling => 'Installing…';
+
+  @override
+  String get updateInstallFailed => 'Install failed';
+
+  @override
+  String get updateInstallManually =>
+      'Please install manually or check permission settings';
 }

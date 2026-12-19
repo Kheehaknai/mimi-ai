@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'app_localizations.dart';
+
 /// ตัวเลือกภาษาของแอป: ไทย / English / ตามระบบ (เก็บเป็นไฟล์ JSON เหมือน ThemeService)
 enum AppLanguage { thai, english, system }
 
@@ -54,4 +56,15 @@ class LocaleController extends ChangeNotifier {
       debugPrint('LocaleController.save failed: $e');
     }
   }
+}
+
+/// Localizations for code that has no BuildContext (helpers, controllers, services).
+/// Uses the user's chosen language; for "system" follows the device language
+/// (Thai or English, default Thai).
+AppLocalizations currentL10n() {
+  final chosen = LocaleController.instance.locale;
+  final lang = (chosen ??
+          WidgetsBinding.instance.platformDispatcher.locale)
+      .languageCode;
+  return lookupAppLocalizations(Locale(lang == 'en' ? 'en' : 'th'));
 }

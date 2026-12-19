@@ -1,5 +1,6 @@
 // 集中放 Agent 群相关的工具/解析函数，避免 widgets 互相 import
 import '../../models/agent.dart';
+import '../../l10n/app_localizations.dart';
 
 /// 从一段消息文本中解析精确匹配的 @Agent 名字列表
 /// 规则：扫描 @xxx，xxx 必须是 group 里的某个 Agent.name（精确匹配）
@@ -24,14 +25,14 @@ class ToolOption {
 }
 
 const List<ToolOption> kAgentToolOptions = [
-  ToolOption('weather', '查询天气'),
-  ToolOption('searxng_search', 'SearXNG搜索'),
-  ToolOption('tavily_search', 'Tavily搜索'),
-  ToolOption('web_fetch', '获取网页'),
-  ToolOption('tool_search', '发现工具'),
-  ToolOption('defer_execute_tool', '调用延迟工具'),
-  ToolOption('generate_image', '生成图片'),
-  ToolOption('generate_video', '生成视频'),
+  ToolOption('weather', 'Weather'),
+  ToolOption('searxng_search', 'SearXNG search'),
+  ToolOption('tavily_search', 'Tavily search'),
+  ToolOption('web_fetch', 'Fetch web page'),
+  ToolOption('tool_search', 'Discover tools'),
+  ToolOption('defer_execute_tool', 'Run deferred tool'),
+  ToolOption('generate_image', 'Generate image'),
+  ToolOption('generate_video', 'Generate video'),
 ];
 
 /// 方案 A 严格隔离：会修改用户状态的工具黑名单
@@ -53,15 +54,25 @@ const Set<String> kDeprecatedTools = {
   'manage_memory',
 };
 
-/// 把"已选工具名"映射成中文 label，便于在卡片上展示
-String toolOptionsLabel(List<String> names) {
-  if (names.isEmpty) return '无可用工具';
-  return names
-      .map((n) {
-        final opt = kAgentToolOptions.where((o) => o.name == n).firstOrNull;
-        return opt?.label ?? n;
-      })
-      .join(' · ');
+/// Localized label for a tool id (falls back to the raw name for unknown tools).
+String toolOptionLabel(AppLocalizations l, String name) {
+  switch (name) {
+    case 'weather': return l.toolWeather;
+    case 'searxng_search': return l.toolSearxng;
+    case 'tavily_search': return l.toolTavily;
+    case 'web_fetch': return l.toolWebFetch;
+    case 'tool_search': return l.toolToolSearch;
+    case 'defer_execute_tool': return l.toolDeferExecute;
+    case 'generate_image': return l.toolGenerateImage;
+    case 'generate_video': return l.toolGenerateVideo;
+    default: return name;
+  }
+}
+
+/// Joined localized labels for the selected tools, for display on cards.
+String toolOptionsLabel(AppLocalizations l, List<String> names) {
+  if (names.isEmpty) return l.toolNone;
+  return names.map((n) => toolOptionLabel(l, n)).join(' · ');
 }
 
 /// 从工具列表中剔除写操作类及已下线工具（数据迁移/历史 Agent 清理用）

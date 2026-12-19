@@ -241,6 +241,1314 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Daily quota for this model is used up (429). Try again tomorrow or switch model/vendor in Settings.'**
   String get rateLimitDaily;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
+  /// No description provided for @commonDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get commonDelete;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get commonRetry;
+
+  /// No description provided for @commonSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get commonSave;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get commonBack;
+
+  /// No description provided for @stateErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get stateErrorTitle;
+
+  /// No description provided for @chatMenuMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get chatMenuMore;
+
+  /// No description provided for @chatMenuBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Browser'**
+  String get chatMenuBrowser;
+
+  /// No description provided for @chatMenuTerminal.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminal sandbox'**
+  String get chatMenuTerminal;
+
+  /// No description provided for @chatMenuNewChat.
+  ///
+  /// In en, this message translates to:
+  /// **'New chat'**
+  String get chatMenuNewChat;
+
+  /// No description provided for @chatMenuSessionInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Session info'**
+  String get chatMenuSessionInfo;
+
+  /// No description provided for @chatLoadingConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading conversation…'**
+  String get chatLoadingConversation;
+
+  /// No description provided for @chatLoadOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Load earlier messages'**
+  String get chatLoadOlder;
+
+  /// No description provided for @chatLoadNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Load latest messages'**
+  String get chatLoadNewer;
+
+  /// No description provided for @chatInputCompressing.
+  ///
+  /// In en, this message translates to:
+  /// **'Compressing context…'**
+  String get chatInputCompressing;
+
+  /// No description provided for @chatInputReplyToContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to continue…'**
+  String get chatInputReplyToContinue;
+
+  /// No description provided for @chatInputAddCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a description (optional)'**
+  String get chatInputAddCaption;
+
+  /// No description provided for @chatInputMessageTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Message {appName}'**
+  String chatInputMessageTo(String appName);
+
+  /// No description provided for @chatAiDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'AI can make mistakes. Please double-check important information.'**
+  String get chatAiDisclaimer;
+
+  /// No description provided for @chatAttachmentImageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Image · tap + to change'**
+  String get chatAttachmentImageHint;
+
+  /// No description provided for @chatAttachmentDocHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Document · tap + to change'**
+  String get chatAttachmentDocHint;
+
+  /// No description provided for @drawerAgnesCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Image and video generation powered by Agnes-AI'**
+  String get drawerAgnesCredit;
+
+  /// No description provided for @drawerNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get drawerNotes;
+
+  /// No description provided for @drawerMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Media'**
+  String get drawerMedia;
+
+  /// No description provided for @drawerAgentGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent Group'**
+  String get drawerAgentGroup;
+
+  /// No description provided for @drawerRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get drawerRecent;
+
+  /// No description provided for @drawerNoConversations.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversations yet'**
+  String get drawerNoConversations;
+
+  /// No description provided for @drawerNewChat.
+  ///
+  /// In en, this message translates to:
+  /// **'New chat'**
+  String get drawerNewChat;
+
+  /// No description provided for @drawerDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete conversation'**
+  String get drawerDeleteTitle;
+
+  /// No description provided for @drawerDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{title}\"?'**
+  String drawerDeleteConfirm(String title);
+
+  /// No description provided for @groupLoadEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'View earlier messages'**
+  String get groupLoadEarlier;
+
+  /// No description provided for @groupLoadEarlierCount.
+  ///
+  /// In en, this message translates to:
+  /// **'View earlier messages ({count})'**
+  String groupLoadEarlierCount(int count);
+
+  /// No description provided for @groupEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a message and the system will dispatch agents to reply.\nYou can also @name an agent to join the discussion.'**
+  String get groupEmptyHint;
+
+  /// No description provided for @groupInputNoMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Add agents to the group first'**
+  String get groupInputNoMembers;
+
+  /// No description provided for @groupInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Say something, @name to summon an agent'**
+  String get groupInputHint;
+
+  /// No description provided for @groupInputFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Just send a message; agents are dispatched automatically'**
+  String get groupInputFooter;
+
+  /// No description provided for @groupParticipants.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} participating'**
+  String groupParticipants(int count);
+
+  /// No description provided for @groupRoundBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round}'**
+  String groupRoundBadge(int round);
+
+  /// No description provided for @groupMentionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an agent to @'**
+  String get groupMentionTitle;
+
+  /// No description provided for @toolWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather'**
+  String get toolWeather;
+
+  /// No description provided for @toolSearxng.
+  ///
+  /// In en, this message translates to:
+  /// **'SearXNG search'**
+  String get toolSearxng;
+
+  /// No description provided for @toolTavily.
+  ///
+  /// In en, this message translates to:
+  /// **'Tavily search'**
+  String get toolTavily;
+
+  /// No description provided for @toolWebFetch.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch web page'**
+  String get toolWebFetch;
+
+  /// No description provided for @toolToolSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover tools'**
+  String get toolToolSearch;
+
+  /// No description provided for @toolDeferExecute.
+  ///
+  /// In en, this message translates to:
+  /// **'Run deferred tool'**
+  String get toolDeferExecute;
+
+  /// No description provided for @toolGenerateImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate image'**
+  String get toolGenerateImage;
+
+  /// No description provided for @toolGenerateVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate video'**
+  String get toolGenerateVideo;
+
+  /// No description provided for @toolNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No tools available'**
+  String get toolNone;
+
+  /// No description provided for @chatUnreadMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new messages'**
+  String chatUnreadMessages(int count);
+
+  /// No description provided for @agentChatNeedConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Please configure an AI backend in Settings first'**
+  String get agentChatNeedConfig;
+
+  /// No description provided for @agentChatTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'[Connection timed out, please retry]'**
+  String get agentChatTimeout;
+
+  /// No description provided for @agentChatStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start chatting with {name}~'**
+  String agentChatStart(String name);
+
+  /// No description provided for @agentEditNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter an agent name'**
+  String get agentEditNameRequired;
+
+  /// No description provided for @agentEditTitleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New agent'**
+  String get agentEditTitleNew;
+
+  /// No description provided for @agentEditTitleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit agent'**
+  String get agentEditTitleEdit;
+
+  /// No description provided for @agentEditName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get agentEditName;
+
+  /// No description provided for @agentEditNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Product manager'**
+  String get agentEditNameHint;
+
+  /// No description provided for @agentEditRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role description'**
+  String get agentEditRole;
+
+  /// No description provided for @agentEditRoleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One line about what it is good at'**
+  String get agentEditRoleHint;
+
+  /// No description provided for @agentEditPromptSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Define the agent\'s role, style and behavior rules'**
+  String get agentEditPromptSubtitle;
+
+  /// No description provided for @agentEditPromptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'<role>\nYou are...\n</role>'**
+  String get agentEditPromptHint;
+
+  /// No description provided for @agentEditBackend.
+  ///
+  /// In en, this message translates to:
+  /// **'AI backend'**
+  String get agentEditBackend;
+
+  /// No description provided for @agentEditFollowGlobal.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow global default'**
+  String get agentEditFollowGlobal;
+
+  /// No description provided for @agentEditModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get agentEditModel;
+
+  /// No description provided for @agentEditModelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. gpt-4o, claude-3-opus'**
+  String get agentEditModelHint;
+
+  /// No description provided for @agentEditTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Available tools'**
+  String get agentEditTools;
+
+  /// No description provided for @agentEditToolsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the tools this agent may use'**
+  String get agentEditToolsSubtitle;
+
+  /// No description provided for @contactEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No agents yet'**
+  String get contactEmptyTitle;
+
+  /// No description provided for @contactEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + at the top right to create your first agent'**
+  String get contactEmptySubtitle;
+
+  /// No description provided for @contactGroupsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get contactGroupsHeader;
+
+  /// No description provided for @contactDeleteGroupConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"?'**
+  String contactDeleteGroupConfirm(String name);
+
+  /// No description provided for @contactDeleteAgentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete agent'**
+  String get contactDeleteAgentTitle;
+
+  /// No description provided for @contactDeleteAgentConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"?'**
+  String contactDeleteAgentConfirm(String name);
+
+  /// No description provided for @contactDeleteGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete group'**
+  String get contactDeleteGroupTitle;
+
+  /// No description provided for @contactNewAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'New agent'**
+  String get contactNewAgent;
+
+  /// No description provided for @commonEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get commonEdit;
+
+  /// No description provided for @groupMemberCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} members'**
+  String groupMemberCount(int count);
+
+  /// No description provided for @groupEditNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a group name'**
+  String get groupEditNameRequired;
+
+  /// No description provided for @groupEditTitleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get groupEditTitleNew;
+
+  /// No description provided for @groupEditTitleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit group'**
+  String get groupEditTitleEdit;
+
+  /// No description provided for @groupEditName.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name'**
+  String get groupEditName;
+
+  /// No description provided for @groupEditDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get groupEditDesc;
+
+  /// No description provided for @groupEditPickAgents.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose agents'**
+  String get groupEditPickAgents;
+
+  /// No description provided for @groupEditNoAgents.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent library is empty. Create one first'**
+  String get groupEditNoAgents;
+
+  /// No description provided for @messagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get messagesTitle;
+
+  /// No description provided for @messagesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet'**
+  String get messagesEmptyTitle;
+
+  /// No description provided for @messagesEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + at the top right to create a group chat, or open the Agent page to start chatting'**
+  String get messagesEmptySubtitle;
+
+  /// No description provided for @messagesYouPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'You: {text}'**
+  String messagesYouPrefix(String text);
+
+  /// No description provided for @messagesDeleteGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete group'**
+  String get messagesDeleteGroup;
+
+  /// No description provided for @messagesDeleteHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete chat history'**
+  String get messagesDeleteHistory;
+
+  /// No description provided for @messagesDeleteGroupConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"?'**
+  String messagesDeleteGroupConfirm(String name);
+
+  /// No description provided for @messagesDeleteHistoryConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your chat history with \"{name}\"?'**
+  String messagesDeleteHistoryConfirm(String name);
+
+  /// No description provided for @messagesCreateGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Create group chat'**
+  String get messagesCreateGroup;
+
+  /// No description provided for @timeJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get timeJustNow;
+
+  /// No description provided for @timeMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min ago'**
+  String timeMinutesAgo(int count);
+
+  /// No description provided for @timeHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h ago'**
+  String timeHoursAgo(int count);
+
+  /// No description provided for @weekdayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, mon{Mon} tue{Tue} wed{Wed} thu{Thu} fri{Fri} sat{Sat} other{Sun}}'**
+  String weekdayShort(String day);
+
+  /// No description provided for @toolLabel00.
+  ///
+  /// In en, this message translates to:
+  /// **'Get location'**
+  String get toolLabel00;
+
+  /// No description provided for @toolLabel01.
+  ///
+  /// In en, this message translates to:
+  /// **'SearXNG search'**
+  String get toolLabel01;
+
+  /// No description provided for @toolLabel02.
+  ///
+  /// In en, this message translates to:
+  /// **'Tavily search'**
+  String get toolLabel02;
+
+  /// No description provided for @toolLabel03.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep search'**
+  String get toolLabel03;
+
+  /// No description provided for @toolLabel04.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch web page'**
+  String get toolLabel04;
+
+  /// No description provided for @toolLabel05.
+  ///
+  /// In en, this message translates to:
+  /// **'Set reminder'**
+  String get toolLabel05;
+
+  /// No description provided for @toolLabel06.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate image'**
+  String get toolLabel06;
+
+  /// No description provided for @toolLabel07.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate video'**
+  String get toolLabel07;
+
+  /// No description provided for @toolLabel08.
+  ///
+  /// In en, this message translates to:
+  /// **'Save note'**
+  String get toolLabel08;
+
+  /// No description provided for @toolLabel09.
+  ///
+  /// In en, this message translates to:
+  /// **'View notes'**
+  String get toolLabel09;
+
+  /// No description provided for @toolLabel10.
+  ///
+  /// In en, this message translates to:
+  /// **'Read note'**
+  String get toolLabel10;
+
+  /// No description provided for @toolLabel11.
+  ///
+  /// In en, this message translates to:
+  /// **'Update note'**
+  String get toolLabel11;
+
+  /// No description provided for @toolLabel12.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note'**
+  String get toolLabel12;
+
+  /// No description provided for @toolLabel13.
+  ///
+  /// In en, this message translates to:
+  /// **'Rich note'**
+  String get toolLabel13;
+
+  /// No description provided for @toolLabel14.
+  ///
+  /// In en, this message translates to:
+  /// **'View calendar'**
+  String get toolLabel14;
+
+  /// No description provided for @toolLabel15.
+  ///
+  /// In en, this message translates to:
+  /// **'Add calendar event'**
+  String get toolLabel15;
+
+  /// No description provided for @toolLabel16.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete calendar event'**
+  String get toolLabel16;
+
+  /// No description provided for @toolLabel17.
+  ///
+  /// In en, this message translates to:
+  /// **'AI daily digest'**
+  String get toolLabel17;
+
+  /// No description provided for @toolLabel18.
+  ///
+  /// In en, this message translates to:
+  /// **'List directory'**
+  String get toolLabel18;
+
+  /// No description provided for @toolLabel19.
+  ///
+  /// In en, this message translates to:
+  /// **'Read file'**
+  String get toolLabel19;
+
+  /// No description provided for @toolLabel20.
+  ///
+  /// In en, this message translates to:
+  /// **'Write file'**
+  String get toolLabel20;
+
+  /// No description provided for @toolLabel21.
+  ///
+  /// In en, this message translates to:
+  /// **'Create directory'**
+  String get toolLabel21;
+
+  /// No description provided for @toolLabel22.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete file'**
+  String get toolLabel22;
+
+  /// No description provided for @toolLabel23.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk directory'**
+  String get toolLabel23;
+
+  /// No description provided for @toolLabel24.
+  ///
+  /// In en, this message translates to:
+  /// **'View skills'**
+  String get toolLabel24;
+
+  /// No description provided for @toolLabel25.
+  ///
+  /// In en, this message translates to:
+  /// **'Read skill'**
+  String get toolLabel25;
+
+  /// No description provided for @toolLabel26.
+  ///
+  /// In en, this message translates to:
+  /// **'Read steps'**
+  String get toolLabel26;
+
+  /// No description provided for @toolLabel27.
+  ///
+  /// In en, this message translates to:
+  /// **'Create skill'**
+  String get toolLabel27;
+
+  /// No description provided for @toolLabel28.
+  ///
+  /// In en, this message translates to:
+  /// **'Match skill'**
+  String get toolLabel28;
+
+  /// No description provided for @toolLabel29.
+  ///
+  /// In en, this message translates to:
+  /// **'Task plan · create'**
+  String get toolLabel29;
+
+  /// No description provided for @toolLabel30.
+  ///
+  /// In en, this message translates to:
+  /// **'Task plan · update'**
+  String get toolLabel30;
+
+  /// No description provided for @toolLabel31.
+  ///
+  /// In en, this message translates to:
+  /// **'Task plan · advance'**
+  String get toolLabel31;
+
+  /// No description provided for @toolLabel32.
+  ///
+  /// In en, this message translates to:
+  /// **'Task plan · view'**
+  String get toolLabel32;
+
+  /// No description provided for @toolLabel33.
+  ///
+  /// In en, this message translates to:
+  /// **'Task plan · verify'**
+  String get toolLabel33;
+
+  /// No description provided for @toolLabel34.
+  ///
+  /// In en, this message translates to:
+  /// **'Task plan · clear'**
+  String get toolLabel34;
+
+  /// No description provided for @toolLabel35.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover tools'**
+  String get toolLabel35;
+
+  /// No description provided for @toolLabel36.
+  ///
+  /// In en, this message translates to:
+  /// **'Run deferred tool'**
+  String get toolLabel36;
+
+  /// No description provided for @toolLabel37.
+  ///
+  /// In en, this message translates to:
+  /// **'Get time'**
+  String get toolLabel37;
+
+  /// No description provided for @toolLabel38.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the user'**
+  String get toolLabel38;
+
+  /// No description provided for @toolLabel39.
+  ///
+  /// In en, this message translates to:
+  /// **'Browser navigate'**
+  String get toolLabel39;
+
+  /// No description provided for @toolLabel40.
+  ///
+  /// In en, this message translates to:
+  /// **'Page snapshot'**
+  String get toolLabel40;
+
+  /// No description provided for @toolLabel41.
+  ///
+  /// In en, this message translates to:
+  /// **'Click element'**
+  String get toolLabel41;
+
+  /// No description provided for @toolLabel42.
+  ///
+  /// In en, this message translates to:
+  /// **'Type text'**
+  String get toolLabel42;
+
+  /// No description provided for @toolLabel43.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill form'**
+  String get toolLabel43;
+
+  /// No description provided for @toolLabel44.
+  ///
+  /// In en, this message translates to:
+  /// **'Run script'**
+  String get toolLabel44;
+
+  /// No description provided for @toolLabel45.
+  ///
+  /// In en, this message translates to:
+  /// **'Browser back'**
+  String get toolLabel45;
+
+  /// No description provided for @toolLabel46.
+  ///
+  /// In en, this message translates to:
+  /// **'Close browser'**
+  String get toolLabel46;
+
+  /// No description provided for @toolLabel47.
+  ///
+  /// In en, this message translates to:
+  /// **'Browser screenshot'**
+  String get toolLabel47;
+
+  /// No description provided for @toolLabel48.
+  ///
+  /// In en, this message translates to:
+  /// **'Read page text'**
+  String get toolLabel48;
+
+  /// No description provided for @toolLabel49.
+  ///
+  /// In en, this message translates to:
+  /// **'Extract article'**
+  String get toolLabel49;
+
+  /// No description provided for @toolLabel50.
+  ///
+  /// In en, this message translates to:
+  /// **'Page info'**
+  String get toolLabel50;
+
+  /// No description provided for @toolLabel51.
+  ///
+  /// In en, this message translates to:
+  /// **'Find elements'**
+  String get toolLabel51;
+
+  /// No description provided for @toolLabel52.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll page'**
+  String get toolLabel52;
+
+  /// No description provided for @toolLabel53.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for load'**
+  String get toolLabel53;
+
+  /// No description provided for @toolLabel54.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get toolLabel54;
+
+  /// No description provided for @toolLabel55.
+  ///
+  /// In en, this message translates to:
+  /// **'Set user agent'**
+  String get toolLabel55;
+
+  /// No description provided for @toolLabel56.
+  ///
+  /// In en, this message translates to:
+  /// **'Set viewport'**
+  String get toolLabel56;
+
+  /// No description provided for @toolLabel57.
+  ///
+  /// In en, this message translates to:
+  /// **'Read cookies'**
+  String get toolLabel57;
+
+  /// No description provided for @toolLabel58.
+  ///
+  /// In en, this message translates to:
+  /// **'Set cookies'**
+  String get toolLabel58;
+
+  /// No description provided for @toolLabel59.
+  ///
+  /// In en, this message translates to:
+  /// **'Hover element'**
+  String get toolLabel59;
+
+  /// No description provided for @toolLabel60.
+  ///
+  /// In en, this message translates to:
+  /// **'DOM outline'**
+  String get toolLabel60;
+
+  /// No description provided for @toolLabel61.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll and collect'**
+  String get toolLabel61;
+
+  /// No description provided for @toolLabel62.
+  ///
+  /// In en, this message translates to:
+  /// **'Check weather'**
+  String get toolLabel62;
+
+  /// No description provided for @toolLabelCtxRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Context doc · read'**
+  String get toolLabelCtxRead;
+
+  /// No description provided for @toolLabelCtxWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Context doc · write'**
+  String get toolLabelCtxWrite;
+
+  /// No description provided for @toolLabelDelegate.
+  ///
+  /// In en, this message translates to:
+  /// **'Delegate task'**
+  String get toolLabelDelegate;
+
+  /// No description provided for @toolLabelDelegateTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Delegate task to \"{agent}\"'**
+  String toolLabelDelegateTo(String agent);
+
+  /// No description provided for @docLabelKnowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge base'**
+  String get docLabelKnowledge;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsSectionApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Application'**
+  String get settingsSectionApp;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsTheme;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow system'**
+  String get themeSystem;
+
+  /// No description provided for @settingsModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get settingsModel;
+
+  /// No description provided for @settingsManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get settingsManage;
+
+  /// No description provided for @settingsImageCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Image cache'**
+  String get settingsImageCache;
+
+  /// No description provided for @settingsSectionSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech service'**
+  String get settingsSectionSpeech;
+
+  /// No description provided for @settingsSpeechService.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech service'**
+  String get settingsSpeechService;
+
+  /// No description provided for @speechSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get speechSystem;
+
+  /// No description provided for @settingsSectionDebug.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug'**
+  String get settingsSectionDebug;
+
+  /// No description provided for @settingsEnableLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable logging'**
+  String get settingsEnableLog;
+
+  /// No description provided for @settingsEnableLogSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record run logs for troubleshooting'**
+  String get settingsEnableLogSubtitle;
+
+  /// No description provided for @settingsSectionAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsSectionAbout;
+
+  /// No description provided for @settingsCheckUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get settingsCheckUpdate;
+
+  /// No description provided for @settingsRunLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Run log'**
+  String get settingsRunLog;
+
+  /// No description provided for @settingsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get settingsOn;
+
+  /// No description provided for @settingsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsOff;
+
+  /// No description provided for @settingsTokenUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Token usage'**
+  String get settingsTokenUsage;
+
+  /// No description provided for @settingsTokenUsageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost by vendor/model'**
+  String get settingsTokenUsageSubtitle;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsAbout;
+
+  /// No description provided for @settingsAcknowledgements.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledgements'**
+  String get settingsAcknowledgements;
+
+  /// No description provided for @settingsBubbleColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat bubble color'**
+  String get settingsBubbleColor;
+
+  /// No description provided for @bubbleDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get bubbleDefault;
+
+  /// No description provided for @bubbleGraphite.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphite'**
+  String get bubbleGraphite;
+
+  /// No description provided for @bubbleIndigo.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get bubbleIndigo;
+
+  /// No description provided for @bubbleTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get bubbleTeal;
+
+  /// No description provided for @bubbleGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get bubbleGreen;
+
+  /// No description provided for @bubbleOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get bubbleOrange;
+
+  /// No description provided for @bubblePink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get bubblePink;
+
+  /// No description provided for @bubblePurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get bubblePurple;
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates…'**
+  String get updateChecking;
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Update check failed'**
+  String get updateCheckFailed;
+
+  /// No description provided for @updateRetryLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Please try again later'**
+  String get updateRetryLater;
+
+  /// No description provided for @updateUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'You are up to date'**
+  String get updateUpToDate;
+
+  /// No description provided for @updateCurrentVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Current v{version}'**
+  String updateCurrentVersion(String version);
+
+  /// No description provided for @commonOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get commonOk;
+
+  /// No description provided for @updateNewVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'New version v{version} available'**
+  String updateNewVersion(String version);
+
+  /// No description provided for @updateCurrentVersionLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Current version: {version}'**
+  String updateCurrentVersionLine(String version);
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
+
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get updateNow;
+
+  /// No description provided for @updateNoPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'No installer available'**
+  String get updateNoPackage;
+
+  /// No description provided for @updateCheckNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check your network and try again'**
+  String get updateCheckNetwork;
+
+  /// No description provided for @updateDownloadDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Download complete'**
+  String get updateDownloadDone;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading update…'**
+  String get updateDownloading;
+
+  /// No description provided for @updatePreparingInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing to install…'**
+  String get updatePreparingInstall;
+
+  /// No description provided for @updateConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get updateConnecting;
+
+  /// No description provided for @updateDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed'**
+  String get updateDownloadFailed;
+
+  /// No description provided for @updateInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing…'**
+  String get updateInstalling;
+
+  /// No description provided for @updateInstallFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Install failed'**
+  String get updateInstallFailed;
+
+  /// No description provided for @updateInstallManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Please install manually or check permission settings'**
+  String get updateInstallManually;
 }
 
 class _AppLocalizationsDelegate
