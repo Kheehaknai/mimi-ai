@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'l10n/app_localizations.dart';
+import 'l10n/locale_controller.dart';
 import 'core/agent_colors.dart';
 import 'core/design_tokens.dart';
 import 'core/service_locator.dart';
@@ -54,7 +56,8 @@ ThemeData buildAppTheme(Brightness brightness) {
     colorScheme: colorScheme,
     scaffoldBackgroundColor: agentColors.background,
     textTheme: textTheme,
-    fontFamily: '-apple-system',
+    // ไม่ระบุ fontFamily เพื่อใช้ฟอนต์ระบบที่แสดงไทยได้ (Roboto/Noto Sans Thai) — '-apple-system' แสดงไทยไม่ได้บน Android
+    fontFamilyFallback: const ['Noto Sans Thai', 'Roboto'],
     appBarTheme: AppBarTheme(
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -180,6 +183,8 @@ class _AppState extends State<App> {
   void initState() {
     super.initState();
     _themeService.addListener(_onThemeChanged);
+    LocaleController.instance.addListener(_onThemeChanged);
+    LocaleController.instance.load();
     final aiSettings = getIt<AISettings>();
     _themeService.load().then((_) async {
       await aiSettings.load();
@@ -200,13 +205,25 @@ class _AppState extends State<App> {
   @override
   void dispose() {
     _themeService.removeListener(_onThemeChanged);
+    LocaleController.instance.removeListener(_onThemeChanged);
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'DWeis',
+      onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appTitle,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: LocaleController.instance.locale,
+      localeResolutionCallback: (device, supported) {
+        if (device != null) {
+          for (final l in supported) {
+            if (l.languageCode == device.languageCode) return l;
+          }
+        }
+        return const Locale('th');
+      },
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(Brightness.light),
       darkTheme: buildAppTheme(Brightness.dark),

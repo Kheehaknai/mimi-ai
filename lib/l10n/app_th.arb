@@ -1,4 +1,32 @@
 {
   "@@locale": "th",
-  "appTitle": "MIMI AI"
+  "appTitle": "MIMI AI",
+  "appTagline": "ผู้ช่วยส่วนตัวหลายเอเจนต์ของคุณ",
+
+  "settingsLanguage": "ภาษา",
+  "settingsLanguageSubtitle": "เลือกภาษาที่ใช้แสดงในแอป",
+  "languageThai": "ไทย",
+  "languageEnglish": "English",
+  "languageSystem": "ตามระบบ",
+
+  "agentStatusIdle": "ว่าง",
+  "agentStatusThinking": "กำลังคิด",
+  "agentStatusReplied": "ตอบแล้ว",
+  "agentStatusError": "ผิดพลาด",
+  "agentStatusTimeout": "หมดเวลา",
+  "agentStatusCancelled": "ถูกหยุด",
+
+  "systemErrorGeneric": "เกิดข้อผิดพลาด: {error}",
+  "systemStopped": "ผู้ใช้หยุดการทำงาน",
+  "systemTimeout": "ไม่มีการตอบกลับ หมดเวลา",
+  "systemGroupJoined": "{name} เข้าร่วมกลุ่ม",
+  "systemAgentError": "{name} เกิดข้อผิดพลาด: {error}",
+  "systemAgentTimeout": "{name} ไม่ตอบกลับภายในเวลาที่กำหนด",
+  "systemAgentCancelled": "{name} ถูกหยุดการทำงาน",
+
+  "privacyFreeTierNotice": "ระหว่างทดสอบ/demo ใช้ข้อมูลสมมติเท่านั้น — Gemini ระดับฟรีอาจนำข้อมูลไปปรับปรุงบริการ",
+
+  "rateLimitWaiting": "กำลังรอโควตา ลองใหม่ใน {seconds} วินาที (ครั้งที่ {attempt}/{max})",
+  "rateLimitFailed": "ส่งคำขอถี่เกินโควตา (429) ระบบลองใหม่ {max} ครั้งแล้วยังไม่ผ่าน กรุณารอสักครู่แล้วส่งใหม่",
+  "rateLimitDaily": "โควตารายวันของโมเดลนี้หมดแล้ว (429) ลองใหม่พรุ่งนี้ หรือเปลี่ยนโมเดล/ผู้ให้บริการในหน้าตั้งค่า"
 }

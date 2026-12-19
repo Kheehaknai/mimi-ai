@@ -3,5 +3,64 @@
   "appTitle": "MIMI AI",
   "@appTitle": {
     "description": "Application name shown in the title bar and launcher."
-  }
+  },
+  "appTagline": "Your Personal Multi-Agent Assistant",
+
+  "settingsLanguage": "Language",
+  "settingsLanguageSubtitle": "Choose the app display language",
+  "languageThai": "ไทย",
+  "languageEnglish": "English",
+  "languageSystem": "Follow system",
+
+  "agentStatusIdle": "Idle",
+  "agentStatusThinking": "Thinking",
+  "agentStatusReplied": "Replied",
+  "agentStatusError": "Error",
+  "agentStatusTimeout": "Timed out",
+  "agentStatusCancelled": "Stopped",
+
+  "systemErrorGeneric": "Something went wrong: {error}",
+  "@systemErrorGeneric": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "systemStopped": "Stopped by user",
+  "systemTimeout": "No response, timed out",
+  "systemGroupJoined": "{name} joined the group",
+  "@systemGroupJoined": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "systemAgentError": "{name} ran into an error: {error}",
+  "@systemAgentError": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "error": { "type": "String" }
+    }
+  },
+  "systemAgentTimeout": "{name} did not respond in time",
+  "@systemAgentTimeout": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "systemAgentCancelled": "{name} was stopped",
+  "@systemAgentCancelled": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+
+  "privacyFreeTierNotice": "During testing/demo, use fictional data only. The Gemini free tier may use your data to improve its services.",
+  "@privacyFreeTierNotice": {
+    "description": "Privacy notice about the free Gemini tier."
+  },
+
+  "rateLimitWaiting": "Waiting for quota, retrying in {seconds}s (attempt {attempt}/{max})",
+  "@rateLimitWaiting": {
+    "placeholders": {
+      "seconds": { "type": "int" },
+      "attempt": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+  "rateLimitFailed": "Too many requests (429). Retried {max} times without success; please wait a minute and try again.",
+  "@rateLimitFailed": {
+    "placeholders": { "max": { "type": "int" } }
+  },
+  "rateLimitDaily": "Daily quota for this model is used up (429). Try again tomorrow or switch model/vendor in Settings."
 }

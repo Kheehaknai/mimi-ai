@@ -103,6 +103,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'MIMI AI'**
   String get appTitle;
+
+  /// No description provided for @appTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Personal Multi-Agent Assistant'**
+  String get appTagline;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsLanguageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the app display language'**
+  String get settingsLanguageSubtitle;
+
+  /// No description provided for @languageThai.
+  ///
+  /// In en, this message translates to:
+  /// **'ไทย'**
+  String get languageThai;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow system'**
+  String get languageSystem;
+
+  /// No description provided for @agentStatusIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle'**
+  String get agentStatusIdle;
+
+  /// No description provided for @agentStatusThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking'**
+  String get agentStatusThinking;
+
+  /// No description provided for @agentStatusReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Replied'**
+  String get agentStatusReplied;
+
+  /// No description provided for @agentStatusError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get agentStatusError;
+
+  /// No description provided for @agentStatusTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out'**
+  String get agentStatusTimeout;
+
+  /// No description provided for @agentStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get agentStatusCancelled;
+
+  /// No description provided for @systemErrorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong: {error}'**
+  String systemErrorGeneric(String error);
+
+  /// No description provided for @systemStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped by user'**
+  String get systemStopped;
+
+  /// No description provided for @systemTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'No response, timed out'**
+  String get systemTimeout;
+
+  /// No description provided for @systemGroupJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} joined the group'**
+  String systemGroupJoined(String name);
+
+  /// No description provided for @systemAgentError.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ran into an error: {error}'**
+  String systemAgentError(String name, String error);
+
+  /// No description provided for @systemAgentTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} did not respond in time'**
+  String systemAgentTimeout(String name);
+
+  /// No description provided for @systemAgentCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was stopped'**
+  String systemAgentCancelled(String name);
+
+  /// Privacy notice about the free Gemini tier.
+  ///
+  /// In en, this message translates to:
+  /// **'During testing/demo, use fictional data only. The Gemini free tier may use your data to improve its services.'**
+  String get privacyFreeTierNotice;
+
+  /// No description provided for @rateLimitWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for quota, retrying in {seconds}s (attempt {attempt}/{max})'**
+  String rateLimitWaiting(int seconds, int attempt, int max);
+
+  /// No description provided for @rateLimitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests (429). Retried {max} times without success; please wait a minute and try again.'**
+  String rateLimitFailed(int max);
+
+  /// No description provided for @rateLimitDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily quota for this model is used up (429). Try again tomorrow or switch model/vendor in Settings.'**
+  String get rateLimitDaily;
 }
 
 class _AppLocalizationsDelegate
