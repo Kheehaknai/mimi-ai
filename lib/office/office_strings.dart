@@ -56,6 +56,10 @@ class OfficeStrings {
         TaskState.cancelled => th ? 'ถูกยกเลิก' : 'Cancelled',
       };
 
+  String get zoomIn => th ? 'ขยาย' : 'Zoom in';
+  String get zoomOut => th ? 'ย่อ' : 'Zoom out';
+  String get zoomFit => th ? 'พอดีจอ' : 'Fit to screen';
+
   String groupName(StudioGroup g) => switch (g) {
         StudioGroup.frontOffice => th ? 'หน้าบ้าน' : 'Front office',
         StudioGroup.management => th ? 'บริหาร' : 'Management',

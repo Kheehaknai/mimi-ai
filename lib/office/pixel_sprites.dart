@@ -135,16 +135,17 @@ const _bubbleShape = [
   '..XX...',
 ];
 
+// 5×5 glyphs drawn inside the bubble (offset 1,1).
 const Map<String, List<String>> _glyphs = {
-  'check': ['.......', '.......', '.....#.', '#...#..', '.#.#...', '..#....', '.......'],
-  'bang': ['...#...', '...#...', '...#...', '...#...', '.......', '...#...', '.......'],
-  'clock': ['..###..', '.#.#.#.', '.#.##.#', '.#...#.', '..###..', '.......', '.......'],
-  'cross': ['.......', '.#...#.', '..#.#..', '...#...', '..#.#..', '.#...#.', '.......'],
-  'ask': ['..###..', '.#...#.', '....#..', '...#...', '.......', '...#...', '.......'],
+  'check': ['.....', '....#', '#..#.', '.##..', '.....'],
+  'bang': ['..#..', '..#..', '..#..', '.....', '..#..'],
+  'clock': ['.###.', '#.#.#', '#.###', '#...#', '.###.'],
+  'cross': ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'],
+  'ask': ['.###.', '#...#', '...#.', '.....', '..#..'],
 };
 
-/// Draws the bubble above a character. [phase] (0..2) only matters for the
-/// thinking dots.
+/// Draws the bubble above a character: white fill, ring and symbol in the
+/// status [color]. [phase] (0..3) only matters for the thinking dots.
 void drawBubble(
   Canvas canvas, {
   required AgentStatus? status,
@@ -154,33 +155,26 @@ void drawBubble(
   int phase = 3,
 }) {
   final bg = Paint()..color = OfficePalette.bubbleFill;
-  final edge = Paint()..color = color;
+  final ink = Paint()..color = color;
   void cell(Paint p, int x, int y) => canvas.drawRect(
         Rect.fromLTWH(origin.dx + x * px, origin.dy + y * px, px + 0.01, px + 0.01),
         p,
       );
+  bool filled(int x, int y) =>
+      x >= 0 && y >= 0 && x <= 6 && y <= 6 && _bubbleShape[y][x] == 'X';
   for (var y = 0; y < 7; y++) {
     for (var x = 0; x < 7; x++) {
-      if (_bubbleShape[y][x] == 'X') cell(bg, x, y);
+      if (!filled(x, y)) continue;
+      final ring = !filled(x - 1, y) ||
+          !filled(x + 1, y) ||
+          !filled(x, y - 1) ||
+          !filled(x, y + 1);
+      cell(ring ? ink : bg, x, y);
     }
   }
-  // outline: cells of the shape touching empty space
-  for (var y = 0; y < 7; y++) {
-    for (var x = 0; x < 7; x++) {
-      if (_bubbleShape[y][x] != 'X') continue;
-      bool empty(int xx, int yy) =>
-          xx < 0 || yy < 0 || xx > 6 || yy > 6 || _bubbleShape[yy][xx] != 'X';
-      if (empty(x - 1, y) || empty(x + 1, y) || empty(x, y - 1) || empty(x, y + 1)) {
-        // draw only a thin frame so the glyph stays readable
-        final r = Rect.fromLTWH(origin.dx + x * px, origin.dy + y * px, px + 0.01, px + 0.01);
-        canvas.drawRect(r, edge..color = color.withValues(alpha: 0.35));
-      }
-    }
-  }
-  edge.color = color;
   if (status == AgentStatus.thinking) {
     for (var i = 0; i < 3; i++) {
-      if (i < phase) cell(edge, 1 + i * 2, 3);
+      if (i < phase) cell(ink, 1 + i * 2, 3);
     }
     return;
   }
@@ -191,11 +185,11 @@ void drawBubble(
     AgentStatus.cancelled => 'cross',
     _ => status == null ? 'ask' : null,
   };
-  if (glyph == null) return; // idle: empty bubble is not drawn by the caller
+  if (glyph == null) return;
   final rows = _glyphs[glyph]!;
-  for (var y = 0; y < 7; y++) {
-    for (var x = 0; x < 7; x++) {
-      if (rows[y][x] == '#') cell(edge, x, y);
+  for (var y = 0; y < 5; y++) {
+    for (var x = 0; x < 5; x++) {
+      if (rows[y][x] == '#') cell(ink, x + 1, y + 1);
     }
   }
 }

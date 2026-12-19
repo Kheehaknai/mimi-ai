@@ -1,4 +1,3 @@
-import 'dart:collection';
 import 'dart:math' as math;
 import 'dart:ui';
 
@@ -9,45 +8,43 @@ import 'package:flutter/painting.dart' show TextStyle, FontWeight;
 import '../core/studio_roster.dart';
 import '../services/agent_activity_hub.dart' show TaskState;
 import '../widgets/agent_group/group_chat_coordinator.dart' show AgentStatus;
-import 'office_decor.dart';
+import 'office_characters.dart';
 import 'office_layout.dart';
 import 'office_palette.dart';
 import 'office_snapshot.dart';
 import 'office_strings.dart';
-import 'pixel_sprites.dart';
+import 'pixel_sprites.dart' show drawBubble;
 
-/// Flame game that draws the office from an [OfficeSnapshot].
+/// Flame game that draws the office picture and the team on top of it.
 ///
-/// It only draws what the snapshot says: one character per roster member, the
-/// pose follows the real `AgentStatus`, and a desk is outlined only while a
-/// real task for that agent is running. Tasks are handed out one at a time,
-/// so at most one running desk is expected.
+/// Layers, bottom to top: background picture → status glow and characters
+/// (picture space, they zoom with the picture) → status bubbles, room signs
+/// and name tags (screen space, constant size). It only draws what the
+/// snapshot says: the bubble follows the real `AgentStatus` and a desk is
+/// outlined only while a real task for that agent is running.
 class OfficeGame extends FlameGame {
   OfficeSnapshot snapshot;
   OfficeStrings strings;
   final String? fontFamily;
   final List<String>? fontFamilyFallback;
+  final OfficeCharacterPainter characters;
 
   /// Animation clock; tests may fix it.
   double clock = 0;
   final bool animate;
 
-  /// 2dPig sheet for decorations; null = draw without decorations.
-  Image? sheet;
+  /// Decoded `office_bg.png`; null draws a plain background only.
+  Image? background;
 
-  /// Tests only: show the delegation trip frozen at this many seconds.
-  final double? tripFreezeAt;
+  /// Zoom / pan state, set by the widget that owns the gestures.
+  double viewZoom = 1;
+  Offset viewCenter = const Offset(OfficeLayout.imageW / 2, OfficeLayout.imageH / 2);
 
-  // ── Delegation trips (real tasks only) ──
-  static const double tripOut = 1.0, tripDwell = 0.9, tripBack = 1.0;
-  static const double tripTotal = tripOut + tripDwell + tripBack;
-  final Set<String> _seenTasks = {};
-  final Queue<_Trip> _trips = Queue();
-  _Trip? _trip;
-  double _tripT = 0;
+  /// Tests only: draw seat anchors, clip lines and tap areas with numbers.
+  final bool debugSeats;
 
-  /// Roster key the coordinator is currently walking to, or null.
-  String? get walkingTo => _trip?.to.key;
+  /// Name tags appear from this zoom; below it only bubbles are shown.
+  static const double nameZoom = 1.6;
 
   OfficeGame({
     required this.snapshot,
@@ -55,33 +52,18 @@ class OfficeGame extends FlameGame {
     this.fontFamily,
     this.fontFamilyFallback,
     this.animate = true,
-    this.sheet,
-    this.tripFreezeAt,
+    this.background,
+    this.debugSeats = false,
+    this.characters = const CodeCharacterPainter(),
   });
 
   void setData(OfficeSnapshot s, OfficeStrings str) {
     snapshot = s;
     strings = str;
-    _collectTrips();
   }
 
-  /// A trip is queued only for a task that is really running in the hub the
-  /// first time we see it. Sample data never produces trips, and finished
-  /// tasks are not replayed. Tasks run one at a time, so trips are sequential.
-  void _collectTrips() {
-    if (snapshot.isMock) return;
-    for (final task in snapshot.tasks) {
-      if (!_seenTasks.add(task.id)) continue;
-      if (task.state != TaskState.running) continue;
-      final to = StudioRoster.byName(task.agentName);
-      if (to == null || to.key == StudioRoster.serve.key) continue;
-      _trips.add(_Trip(to, task.brief));
-    }
-    if (tripFreezeAt != null && _trip == null && _trips.isNotEmpty) {
-      _trip = _trips.removeFirst();
-      _tripT = tripFreezeAt!;
-    }
-  }
+  OfficeViewport get viewport =>
+      OfficeViewport.restore(Size(size.x, size.y), viewZoom, viewCenter);
 
   @override
   Color backgroundColor() => OfficePalette.sceneBackground;
@@ -94,207 +76,243 @@ class OfficeGame extends FlameGame {
   @override
   void update(double dt) {
     super.update(dt);
-    if (!animate) return;
-    clock += dt;
-    if (_trip == null && _trips.isNotEmpty) {
-      _trip = _trips.removeFirst();
-      _tripT = 0;
-    }
-    if (_trip != null) {
-      _tripT += dt;
-      if (_tripT >= tripTotal) _trip = null;
-    }
+    if (animate) clock += dt;
   }
-
-  /// Current walker position/phase for rendering, or null when nobody walks.
-  ({Offset pos, StudioAgentSpec to, String brief, bool dwelling, bool moving})? get walker {
-    final trip = _trip;
-    if (trip == null) return null;
-    final home = OfficeLayout.slotOrigin(StudioRoster.serve);
-    final away = OfficeLayout.slotOrigin(trip.to);
-    final from = Offset(home.dx + 18, home.dy + 24);
-    final dest = Offset(away.dx + 40, away.dy + 38);
-    final t = _tripT;
-    double k;
-    var moving = true;
-    var dwelling = false;
-    if (t < tripOut) {
-      k = t / tripOut;
-    } else if (t < tripOut + tripDwell) {
-      k = 1;
-      moving = false;
-      dwelling = true;
-    } else {
-      k = 1 - ((t - tripOut - tripDwell) / tripBack).clamp(0.0, 1.0);
-    }
-    k = k * k * (3 - 2 * k); // ease
-    var pos = Offset.lerp(from, dest, k)!;
-    if (moving && k > 0 && k < 1) {
-      pos = pos.translate(0, math.sin(_tripT * 18) * 1.2);
-    }
-    return (pos: pos, to: trip.to, brief: trip.brief, dwelling: dwelling, moving: moving);
-  }
-}
-
-class _Trip {
-  final StudioAgentSpec to;
-  final String brief;
-  _Trip(this.to, this.brief);
 }
 
 class _OfficeScene extends Component with HasGameReference<OfficeGame> {
-  static const double px = 3;
+  TextStyle _style(double size, Color c, {bool bold = false}) => TextStyle(
+        fontSize: size,
+        color: c,
+        fontFamily: game.fontFamily,
+        fontFamilyFallback: game.fontFamilyFallback,
+        fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
+      );
 
   @override
   void render(Canvas canvas) {
     final g = game;
-    final size = Size(g.size.x, g.size.y);
-    final f = OfficeLayout.fit(size);
+    final vp = g.viewport;
+    final origin = vp.toScreen(Offset.zero);
+    final running = <String, String>{
+      for (final t in g.snapshot.tasks)
+        if (t.state == TaskState.running) t.agentName: t.brief,
+    };
+
+    // ── Picture space ──
     canvas
       ..save()
-      ..translate(f.offset.dx, f.offset.dy)
-      ..scale(f.scale);
+      ..translate(origin.dx, origin.dy)
+      ..scale(vp.scale);
+    final bg = g.background;
+    if (bg != null) {
+      canvas.drawImage(bg, Offset.zero, Paint()..filterQuality = FilterQuality.medium);
+    }
+    for (final seat in OfficeLayout.seats) {
+      _paintSeat(canvas, seat, running);
+    }
+    if (g.debugSeats) _paintDebug(canvas);
+    canvas.restore();
 
-    TextStyle style(double size, Color c, {bool bold = false}) => TextStyle(
-          fontSize: size,
-          color: c,
-          fontFamily: g.fontFamily,
-          fontFamilyFallback: g.fontFamilyFallback,
-          fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
-        );
+    // ── Screen space ──
+    for (final label in OfficeLayout.roomLabels) {
+      _paintRoomSign(canvas, vp, label);
+    }
+    for (final seat in OfficeLayout.seats) {
+      _paintSeatOverlay(canvas, vp, seat, running);
+    }
+  }
 
-    // Wall and floor strips + 2dPig decorations.
-    canvas.drawRect(
-      Rect.fromLTWH(0, 0, OfficeLayout.width, OfficeLayout.wallH),
-      Paint()..color = OfficePalette.wall,
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(0, OfficeLayout.wallH - 3, OfficeLayout.width, 3),
-      Paint()..color = OfficePalette.wallEdge,
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(0, OfficeLayout.wallH + OfficeLayout.zonesH,
-          OfficeLayout.width, OfficeLayout.floorH),
-      Paint()..color = OfficePalette.floorStrip,
-    );
-    final sheet = g.sheet;
-    if (sheet != null) OfficeDecor.paint(canvas, sheet);
+  void _paintSeat(Canvas canvas, SeatSpec seat, Map<String, String> running) {
+    final g = game;
+    final spec = StudioRoster.all.firstWhere((a) => a.key == seat.agent);
+    final status = g.snapshot.statusByKey[spec.key];
+    final color = OfficePalette.agent(status);
+    final w = seat.width * OfficeLayout.imageW;
+    final ax = seat.anchor.dx * OfficeLayout.imageW;
+    final ay = seat.anchor.dy * OfficeLayout.imageH;
+    final clipY = seat.clipY * OfficeLayout.imageH;
 
-    for (final z in OfficeLayout.zones) {
-      final r = RRect.fromRectAndRadius(
-        Rect.fromLTWH(z.x, z.y, z.w, OfficeLayout.zoneH),
-        const Radius.circular(6),
-      );
-      canvas.drawRRect(r, Paint()..color = OfficePalette.zone(z.group));
+    // Soft status glow on the floor under the character.
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(ax, clipY), width: w * 1.15, height: w * 0.32),
+      Paint()..color = color.withValues(alpha: status == null ? 0.18 : 0.38),
+    );
+
+    // Gentle bounce while thinking, a small shake on error.
+    var dx = 0.0, dy = 0.0;
+    if (g.animate) {
+      if (status == AgentStatus.thinking) {
+        dy = -math.sin(g.clock * 4).abs() * w * 0.05;
+      } else if (status == AgentStatus.error) {
+        dx = math.sin(g.clock * 30) * w * 0.012;
+      }
+    }
+
+    canvas
+      ..save()
+      ..clipRect(Rect.fromLTRB(-1e5, -1e5, 1e5, clipY));
+    g.characters.paint(
+      canvas,
+      spec.key,
+      status,
+      Rect.fromLTWH(ax - w / 2 + dx, ay - w + dy, w, w),
+    );
+    canvas.restore();
+
+    if (running.containsKey(spec.name)) {
       canvas.drawRRect(
-        r,
+        RRect.fromRectAndRadius(
+          Rect.fromLTRB(
+            seat.tap.left * OfficeLayout.imageW,
+            seat.tap.top * OfficeLayout.imageH,
+            seat.tap.right * OfficeLayout.imageW,
+            seat.tap.bottom * OfficeLayout.imageH,
+          ),
+          const Radius.circular(14),
+        ),
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = OfficePalette.zoneOutline,
+          ..strokeWidth = 4
+          ..color = OfficePalette.task(TaskState.running),
       );
-      TextPaint(style: style(9, OfficePalette.zoneLabel, bold: true)).render(
+    }
+  }
+
+  void _paintSeatOverlay(
+    Canvas canvas,
+    OfficeViewport vp,
+    SeatSpec seat,
+    Map<String, String> running,
+  ) {
+    final g = game;
+    final spec = StudioRoster.all.firstWhere((a) => a.key == seat.agent);
+    final status = g.snapshot.statusByKey[spec.key];
+    final color = OfficePalette.agent(status);
+    final w = seat.width * OfficeLayout.imageW;
+    final top = vp.toScreen(Offset(
+      seat.anchor.dx * OfficeLayout.imageW,
+      seat.anchor.dy * OfficeLayout.imageH - w,
+    ));
+
+    // Bubble above the head (not for idle).
+    if (status != AgentStatus.idle) {
+      // Bubbles keep a readable size but grow a little with the zoom.
+      final cell = 3.0 + 0.6 * math.min(vp.zoom, 3);
+      final phase = g.animate ? (g.clock * 2).floor() % 4 : 3;
+      drawBubble(
         canvas,
-        g.strings.groupName(z.group),
-        Vector2(z.x + 6, z.y + 3),
+        status: status,
+        origin: Offset(top.dx - cell * 3.5, top.dy - cell * 7 - 2),
+        px: cell,
+        color: color,
+        phase: phase,
       );
     }
 
-    final running = <String>{
-      for (final t in g.snapshot.tasks)
-        if (t.state == TaskState.running) t.agentName,
-    };
-    final phase = g.animate ? (g.clock * 2).floor() % 4 : 3;
-
-    for (final spec in StudioRoster.all) {
-      final o = OfficeLayout.slotOrigin(spec);
-      final status = g.snapshot.statusByKey[spec.key];
-      final color = OfficePalette.agent(status);
-
-      if (running.contains(spec.name)) {
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(o.dx + 2, o.dy, OfficeLayout.slotW - 4, OfficeLayout.slotH - 2),
-            const Radius.circular(4),
-          ),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5
-            ..color = OfficePalette.task(TaskState.running),
-        );
-      }
-
-      // Bubble (not drawn for idle).
-      if (status != AgentStatus.idle) {
-        drawBubble(canvas,
-            status: status,
-            origin: Offset(o.dx + 25.5, o.dy + 2),
-            px: 3,
-            color: color,
-            phase: phase);
-      }
-      // Character, then the desk in front of its torso. The coordinator's
-      // chair stays empty while it is out delegating.
-      final away = spec.key == StudioRoster.serve.key && g.walker != null;
-      if (!away) {
-        drawCharacter(canvas,
-            key: spec.key, status: status, origin: Offset(o.dx + 18, o.dy + 24), px: px);
-      }
-      canvas.drawRect(
-        Rect.fromLTWH(o.dx + 8, o.dy + 52, 56, 8),
-        Paint()..color = OfficePalette.deskTop,
-      );
-      canvas.drawRect(
-        Rect.fromLTWH(o.dx + 8, o.dy + 52, 56, 2),
-        Paint()..color = OfficePalette.deskEdge,
-      );
-      // little monitor
-      canvas.drawRect(
-        Rect.fromLTWH(o.dx + 8, o.dy + 43, 11, 9),
-        Paint()..color = OfficePalette.monitorFrame,
-      );
-      canvas.drawRect(
-        Rect.fromLTWH(o.dx + 9, o.dy + 44, 9, 6),
-        Paint()..color = color.withValues(alpha: 0.85),
-      );
-
-      TextPaint(style: style(8, OfficePalette.nameLabel)).render(
-        canvas,
-        spec.name,
-        Vector2(o.dx + OfficeLayout.slotW / 2, o.dy + 63),
-        anchor: Anchor.topCenter,
-      );
-    }
-    final w = g.walker;
-    if (w != null) {
-      drawCharacter(
-        canvas,
-        key: StudioRoster.serve.key,
-        status: g.snapshot.statusByKey[StudioRoster.serve.key],
-        origin: w.pos,
-        px: 2.5,
-      );
-      if (w.dwelling) {
-        var brief = w.brief.replaceAll('\n', ' ');
-        if (brief.length > 24) brief = '${brief.substring(0, 24)}…';
-        final tp = TextPaint(style: style(7, OfficePalette.briefTagText));
-        final width = tp.getLineMetrics(brief).width + 8;
-        final left = (w.pos.dx - 4).clamp(2.0, OfficeLayout.width - width - 2);
-        final r = RRect.fromRectAndRadius(
-          Rect.fromLTWH(left.toDouble(), w.pos.dy - 14, width, 11),
-          const Radius.circular(3),
-        );
-        canvas.drawRRect(r, Paint()..color = OfficePalette.bubbleFill);
-        canvas.drawRRect(
-          r,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 0.8
-            ..color = OfficePalette.task(TaskState.running),
-        );
-        tp.render(canvas, brief, Vector2(left + 4, w.pos.dy - 12.5));
+    final isRunning = running.containsKey(spec.name);
+    if (vp.zoom >= OfficeGame.nameZoom || isRunning) {
+      final base = vp.toScreen(Offset(
+        seat.anchor.dx * OfficeLayout.imageW,
+        seat.clipY * OfficeLayout.imageH,
+      ));
+      _pill(canvas, spec.name, Offset(base.dx, base.dy + 6),
+          fill: OfficePalette.nameTagFill,
+          border: color,
+          textColor: OfficePalette.nameTagText,
+          size: 10.5);
+      if (isRunning && vp.zoom >= OfficeGame.nameZoom) {
+        var brief = running[spec.name]!.replaceAll('\n', ' ');
+        if (brief.length > 26) brief = '${brief.substring(0, 26)}…';
+        _pill(canvas, brief, Offset(base.dx, base.dy + 26),
+            fill: OfficePalette.nameTagFill,
+            border: OfficePalette.task(TaskState.running),
+            textColor: OfficePalette.briefTagText,
+            size: 9);
       }
     }
-    canvas.restore();
+  }
+
+  void _paintRoomSign(Canvas canvas, OfficeViewport vp, RoomLabel label) {
+    final at = vp.toScreen(Offset(
+      label.at.dx * OfficeLayout.imageW,
+      label.at.dy * OfficeLayout.imageH,
+    ));
+    _pill(canvas, game.strings.groupName(label.group), at,
+        fill: OfficePalette.roomSignFill,
+        border: OfficePalette.zone(label.group),
+        textColor: OfficePalette.roomSignText,
+        size: 12,
+        bold: true,
+        borderWidth: 2);
+  }
+
+  /// A rounded text tag centered horizontally at [at.dx], top at [at.dy] for
+  /// name tags (`topAnchored`) or centered for room signs.
+  void _pill(
+    Canvas canvas,
+    String text,
+    Offset at, {
+    required Color fill,
+    required Color border,
+    required Color textColor,
+    required double size,
+    bool bold = false,
+    double borderWidth = 1.2,
+  }) {
+    final tp = TextPaint(style: _style(size, textColor, bold: bold));
+    final w = tp.getLineMetrics(text).width + 14;
+    final h = size + 8;
+    // Room signs are centered on [at]; tags hang below it. Both use the same
+    // box: top-left = at - (w/2, h/2) for signs, at - (w/2, 0) for tags.
+    final centered = bold;
+    final rect = Rect.fromLTWH(
+      at.dx - w / 2,
+      centered ? at.dy - h / 2 : at.dy,
+      w,
+      h,
+    );
+    final r = RRect.fromRectAndRadius(rect, Radius.circular(h / 2));
+    canvas.drawRRect(r, Paint()..color = fill.withValues(alpha: 0.94));
+    canvas.drawRRect(
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = borderWidth
+        ..color = border,
+    );
+    tp.render(canvas, text, Vector2(rect.left + 7, rect.top + 3.5));
+  }
+
+  void _paintDebug(Canvas canvas) {
+    final tapPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..color = OfficePalette.debugTap;
+    final clipPaint = Paint()
+      ..strokeWidth = 3
+      ..color = OfficePalette.debugClip;
+    for (var i = 0; i < OfficeLayout.seats.length; i++) {
+      final s = OfficeLayout.seats[i];
+      final tap = Rect.fromLTRB(
+        s.tap.left * OfficeLayout.imageW,
+        s.tap.top * OfficeLayout.imageH,
+        s.tap.right * OfficeLayout.imageW,
+        s.tap.bottom * OfficeLayout.imageH,
+      );
+      canvas.drawRect(tap, tapPaint);
+      final ax = s.anchor.dx * OfficeLayout.imageW;
+      final ay = s.anchor.dy * OfficeLayout.imageH;
+      final cy = s.clipY * OfficeLayout.imageH;
+      final w = s.width * OfficeLayout.imageW;
+      canvas.drawLine(Offset(ax - w / 2, cy), Offset(ax + w / 2, cy), clipPaint);
+      canvas.drawCircle(Offset(ax, ay), 4, Paint()..color = OfficePalette.debugTap);
+      final tp = TextPaint(
+        style: _style(26, OfficePalette.debugText).copyWith(
+          background: Paint()..color = OfficePalette.debugTextBack,
+        ),
+      );
+      tp.render(canvas, '${i + 1} ${s.agent}', Vector2(tap.left + 2, tap.top + 2));
+    }
   }
 }

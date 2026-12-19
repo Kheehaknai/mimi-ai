@@ -39,27 +39,28 @@ class OfficePalette {
   static const textSecondary = coffee2;
   static const sectionHeader = darkGreen1;
 
-  // Office scene
+  // Office scene (the picture itself carries the room colors)
   static const sceneBackground = cream2;
-  static const wall = cream2;
-  static const wallEdge = lightBrown1;
-  static const floorStrip = lightBrown1;
-  static const zoneOutline = Color(0x33582F0E);
-  static const zoneLabel = darkGreen1;
-  static const deskTop = lightBrown2;
-  static const deskEdge = lightBrown1;
-  static const monitorFrame = darkGreen1;
-  static const nameLabel = coffee3;
+  static const nameTagFill = cream1;
+  static const nameTagText = coffee3;
+  static const roomSignFill = cream1;
+  static const roomSignText = darkGreen1;
   static const bubbleFill = cream1;
   static const briefTagText = coffee3;
+
+  // Layout debug overlay (golden tests only)
+  static const debugTap = Color(0xFFD81B60);
+  static const debugClip = Color(0xFF1565C0);
+  static const debugText = Color(0xFFFFFFFF);
+  static const debugTextBack = Color(0xCC000000);
 
   // Sample-data (mock) marking: warm cream + coffee, always with text.
   static const mockFill = creamYellow;
   static const mockBorder = coffee1;
   static const mockText = coffee3;
 
-  /// Zone floor per department. Quality is a lighter brown to tell it apart
-  /// from management.
+  /// Accent per department (room sign border). Quality is a lighter brown to
+  /// tell it apart from management.
   static Color zone(StudioGroup g) => switch (g) {
         StudioGroup.frontOffice => creamYellow,
         StudioGroup.management => lightBrown1,

@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_agent_app/core/studio_roster.dart';
-import 'package:personal_agent_app/office/office_game.dart';
 import 'package:personal_agent_app/office/office_layout.dart';
-import 'package:personal_agent_app/office/office_strings.dart';
 import 'package:personal_agent_app/office/office_screen.dart';
 import 'package:personal_agent_app/office/office_snapshot.dart';
 import 'package:personal_agent_app/services/agent_activity_hub.dart';
@@ -11,7 +9,8 @@ import 'package:personal_agent_app/widgets/agent_group/group_chat_coordinator.da
 
 import 'test_support.dart';
 
-/// All six statuses on six desks, fixed times, no mock flag.
+/// Six statuses on six seats, one running task, no mock flag. dev, graphic,
+/// video have no known status.
 OfficeSnapshot _allStatuses() => OfficeSnapshot(
       tasks: [
         TaskRecord(
@@ -19,7 +18,7 @@ OfficeSnapshot _allStatuses() => OfficeSnapshot(
           groupId: 'g',
           agentId: 'u-qa',
           agentName: StudioRoster.qa.name,
-          brief: 'review poster',
+          brief: 'ตรวจโปสเตอร์และแผนทริป',
           state: TaskState.running,
           createdAt: DateTime(2026, 12, 19, 10),
           startedAt: DateTime(2026, 12, 19, 10),
@@ -33,7 +32,6 @@ OfficeSnapshot _allStatuses() => OfficeSnapshot(
         'fortune': AgentStatus.timeout,
         'tcas': AgentStatus.cancelled,
         'qa': AgentStatus.thinking,
-        // dev, graphic, video: unknown
       },
     );
 
@@ -41,41 +39,94 @@ void main() {
   setUpAll(loadGoldenFonts);
 
   void phone(WidgetTester tester) {
-    tester.view.physicalSize = const Size(400, 560);
+    tester.view.physicalSize = const Size(400, 480);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
   }
 
-  group('OfficeLayout', () {
-    test('every roster member has a desk inside its zone, none overlap', () {
-      final rects = <Rect>[];
-      for (final spec in StudioRoster.all) {
-        final o = OfficeLayout.slotOrigin(spec);
-        final r = Rect.fromLTWH(o.dx, o.dy, OfficeLayout.slotW, OfficeLayout.slotH);
-        final z = OfficeLayout.zoneOf(spec.group);
-        expect(r.left, greaterThanOrEqualTo(z.x), reason: spec.key);
-        expect(r.right, lessThanOrEqualTo(z.x + z.w), reason: spec.key);
-        expect(r.bottom, lessThanOrEqualTo(z.y + OfficeLayout.zoneH), reason: spec.key);
-        for (final other in rects) {
-          expect(r.overlaps(other), isFalse, reason: spec.key);
-        }
-        rects.add(r);
-      }
-      expect(rects.length, 10);
-      expect(rects.map((r) => r.bottom).reduce((a, b) => a > b ? a : b),
-          lessThanOrEqualTo(OfficeLayout.height));
+  group('OfficeLayout seats', () {
+    test('every roster member has exactly one seat', () {
+      final keys = OfficeLayout.seats.map((s) => s.agent).toList();
+      expect(keys.length, 10);
+      expect(keys.toSet(), StudioRoster.all.map((a) => a.key).toSet());
     });
 
-    test('hitTest finds the desk under a point', () {
-      const size = Size(400, 424);
-      final f = OfficeLayout.fit(size);
-      final o = OfficeLayout.slotOrigin(StudioRoster.travel);
-      final p = Offset(
-        f.offset.dx + (o.dx + 30) * f.scale,
-        f.offset.dy + (o.dy + 30) * f.scale,
-      );
-      expect(OfficeLayout.hitTest(size, p), StudioRoster.travel);
-      expect(OfficeLayout.hitTest(size, const Offset(1, 1)), isNull);
+    test('seats are inside the picture, clip line is not below the anchor', () {
+      for (final s in OfficeLayout.seats) {
+        expect(s.anchor.dx, inInclusiveRange(0, 1), reason: s.agent);
+        expect(s.anchor.dy, inInclusiveRange(0, 1), reason: s.agent);
+        expect(s.clipY, lessThanOrEqualTo(s.anchor.dy), reason: s.agent);
+        expect(s.tap.contains(s.anchor), isTrue, reason: '${s.agent} tap holds anchor');
+        expect(s.tap.left, greaterThanOrEqualTo(0), reason: s.agent);
+        expect(s.tap.right, lessThanOrEqualTo(1), reason: s.agent);
+        expect(s.tap.bottom, lessThanOrEqualTo(1), reason: s.agent);
+        final headTop = s.anchor.dy - s.width * OfficeLayout.imageW / OfficeLayout.imageH;
+        expect(headTop, greaterThan(0), reason: '${s.agent} head inside picture');
+      }
+    });
+
+    test('tap areas do not overlap each other', () {
+      final seats = OfficeLayout.seats;
+      for (var i = 0; i < seats.length; i++) {
+        for (var j = i + 1; j < seats.length; j++) {
+          expect(
+            seats[i].tap.overlaps(seats[j].tap),
+            isFalse,
+            reason: '${seats[i].agent} / ${seats[j].agent}',
+          );
+        }
+      }
+    });
+
+    test('hitTest returns the agent whose area holds the point', () {
+      final travel = OfficeLayout.seatOf('travel');
+      expect(OfficeLayout.hitTest(travel.anchor)?.key, 'travel');
+      expect(OfficeLayout.hitTest(const Offset(0.01, 0.01)), isNull);
+    });
+  });
+
+  group('OfficeViewport', () {
+    const view = Size(400, 480);
+
+    test('fit shows the whole picture centered', () {
+      final v = OfficeViewport.fit(view);
+      expect(v.zoom, 1);
+      final tl = v.toScreen(Offset.zero);
+      final br = v.toScreen(const Offset(OfficeLayout.imageW, OfficeLayout.imageH));
+      expect(br.dx - tl.dx, lessThanOrEqualTo(view.width + 0.01));
+      expect(br.dy - tl.dy, lessThanOrEqualTo(view.height + 0.01));
+      expect((tl.dx + br.dx) / 2, closeTo(view.width / 2, 0.01));
+      expect((tl.dy + br.dy) / 2, closeTo(view.height / 2, 0.01));
+    });
+
+    test('toImage inverts toScreen', () {
+      final v = OfficeViewport.fit(view).zoomAround(const Offset(100, 100), 3);
+      const p = Offset(500, 700);
+      expect(v.toImage(v.toScreen(p)).dx, closeTo(p.dx, 1e-6));
+      expect(v.toImage(v.toScreen(p)).dy, closeTo(p.dy, 1e-6));
+    });
+
+    test('zoomAround keeps the point under the finger', () {
+      final v0 = OfficeViewport.fit(view).zoomAround(const Offset(200, 240), 2);
+      const focal = Offset(120, 150);
+      final before = v0.toImage(focal);
+      final v1 = v0.zoomAround(focal, 3);
+      expect(v1.toImage(focal).dx, closeTo(before.dx, 1e-6));
+      expect(v1.toImage(focal).dy, closeTo(before.dy, 1e-6));
+    });
+
+    test('zoom is limited and panning never leaves the picture', () {
+      var v = OfficeViewport.fit(view).zoomAround(const Offset(200, 240), 99);
+      expect(v.zoom, OfficeViewport.maxZoom);
+      v = v.panBy(const Offset(100000, 100000));
+      final tl = v.toScreen(Offset.zero);
+      expect(tl.dx, lessThanOrEqualTo(0.001));
+      expect(tl.dy, lessThanOrEqualTo(0.001));
+      v = v.panBy(const Offset(-100000, -100000));
+      final br = v.toScreen(const Offset(OfficeLayout.imageW, OfficeLayout.imageH));
+      expect(br.dx, greaterThanOrEqualTo(view.width - 0.001));
+      expect(br.dy, greaterThanOrEqualTo(view.height - 0.001));
+      expect(OfficeViewport.fit(view).zoomAround(Offset.zero, 0.1).zoom, 1);
     });
   });
 
@@ -87,7 +138,7 @@ void main() {
       expect(find.textContaining('MOCK — sample data'), findsOneWidget);
     });
 
-    testWidgets('real hub: no mock banner; tapping a desk opens its task', (tester) async {
+    testWidgets('real hub: no mock banner; tapping a seat opens that agent', (tester) async {
       phone(tester);
       final hub = AgentActivityHub()
         ..startTask(
@@ -101,6 +152,7 @@ void main() {
         groupId: 'g',
         coordinatorId: null,
         statuses: {'u-travel': AgentStatus.thinking},
+        agentNames: {'u-travel': StudioRoster.travel.name},
       );
       await tester.pumpWidget(testApp(OfficeScreen(hub: hub), fonts: true));
       await tester.pump();
@@ -108,181 +160,104 @@ void main() {
       expect(find.textContaining('MOCK'), findsNothing);
 
       final box = tester.getRect(find.byType(OfficeView));
-      final f = OfficeLayout.fit(box.size);
-      final o = OfficeLayout.slotOrigin(StudioRoster.travel);
-      await tester.tapAt(box.topLeft +
-          Offset(f.offset.dx + (o.dx + 30) * f.scale, f.offset.dy + (o.dy + 30) * f.scale));
+      final vp = OfficeViewport.fit(box.size);
+      final seat = OfficeLayout.seatOf('travel');
+      final at = vp.toScreen(Offset(
+        seat.anchor.dx * OfficeLayout.imageW,
+        (seat.anchor.dy - 0.03) * OfficeLayout.imageH,
+      ));
+      await tester.tapAt(box.topLeft + at);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text(StudioRoster.travel.name), findsOneWidget);
       expect(find.text('Running · plan a 3 day trip'), findsOneWidget);
       expect(find.text('Current task'), findsOneWidget);
     });
-  });
 
-  group('delegation trip', () {
-    TaskRecord task(String id, StudioAgentSpec who, TaskState st) => TaskRecord(
-          id: id,
-          groupId: 'g',
-          agentId: 'u-${who.key}',
-          agentName: who.name,
-          brief: 'plan a 3 day trip to Chiang Mai with a long brief text',
-          state: st,
-          createdAt: DateTime(2026, 12, 19, 10),
-          startedAt: DateTime(2026, 12, 19, 10),
-        );
-
-    OfficeGame game(OfficeSnapshot s) =>
-        OfficeGame(snapshot: s, strings: const OfficeStrings.english())
-          ..setData(s, const OfficeStrings.english());
-
-    test('a running real task sends the coordinator to that desk and back', () {
-      final g = game(OfficeSnapshot(
-        tasks: [task('t1', StudioRoster.travel, TaskState.running)],
-        statusByKey: const {},
-      ));
-      expect(g.walkingTo, isNull);
-      g.update(0.1);
-      expect(g.walkingTo, 'travel');
-      expect(g.walker!.dwelling, isFalse);
-      g.update(1.3); // t = 1.4 -> dwelling at the desk
-      expect(g.walker!.dwelling, isTrue);
-      g.update(OfficeGame.tripTotal);
-      expect(g.walkingTo, isNull);
-    });
-
-    test('finished tasks, sample data and unknown agents never walk', () {
-      final finished = game(OfficeSnapshot(
-        tasks: [task('t1', StudioRoster.travel, TaskState.done)],
-        statusByKey: const {},
-      ));
-      finished.update(0.1);
-      expect(finished.walkingTo, isNull);
-
-      final mock = game(OfficeSnapshot.mock());
-      mock.update(0.1);
-      expect(mock.walkingTo, isNull);
-
-      final unknown = game(OfficeSnapshot(
-        tasks: [
-          TaskRecord(
-            id: 'x',
-            groupId: 'g',
-            agentId: 'u',
-            agentName: 'not in roster',
-            brief: 'b',
-            state: TaskState.running,
-            createdAt: DateTime(2026),
-          ),
-        ],
-        statusByKey: const {},
-      ));
-      unknown.update(0.1);
-      expect(unknown.walkingTo, isNull);
-    });
-
-    test('the same task is not replayed and trips run one after another', () {
-      final tasks = [
-        task('t1', StudioRoster.travel, TaskState.running),
-        task('t2', StudioRoster.graphic, TaskState.running),
-      ];
-      final s = OfficeSnapshot(tasks: tasks, statusByKey: const {});
-      final g = game(s);
-      g.update(0.1);
-      expect(g.walkingTo, 'travel');
-      g.setData(s, const OfficeStrings.english()); // same ids: no new trips
-      g.update(OfficeGame.tripTotal);
-      expect(g.walkingTo, isNull); // t1 finished, t2 starts next update
-      g.update(0.1);
-      expect(g.walkingTo, 'graphic');
-      g.update(OfficeGame.tripTotal);
-      g.update(0.1);
-      expect(g.walkingTo, isNull);
+    testWidgets('zoom buttons change the view without errors', (tester) async {
+      phone(tester);
+      await tester.pumpWidget(testApp(OfficeScreen(hub: AgentActivityHub())));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Zoom in'));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Fit to screen'));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
     });
   });
 
   group('golden', () {
-    testWidgets('office, coordinator at the desk of the agent it delegated to', (tester) async {
-      phone(tester);
-      final sheet = await tester.runAsync(loadDecorSheet);
-      final snap = OfficeSnapshot(
-        tasks: [
-          TaskRecord(
-            id: 't1',
-            groupId: 'g',
-            agentId: 'u-travel',
-            agentName: StudioRoster.travel.name,
-            brief: 'วางแผนทริปเชียงใหม่ 3 วัน 2 คืน',
-            state: TaskState.running,
-            createdAt: DateTime(2026, 12, 19, 10),
-            startedAt: DateTime(2026, 12, 19, 10),
-          ),
-        ],
-        statusByKey: {'serve': AgentStatus.thinking, 'travel': AgentStatus.thinking},
-      );
+    Future<void> pumpOffice(
+      WidgetTester tester,
+      OfficeSnapshot snap, {
+      Locale locale = const Locale('en'),
+      bool debug = false,
+      double zoom = 1,
+      Offset? center,
+      Size size = const Size(400, 480),
+    }) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final bg = await tester.runAsync(loadOfficeBg);
       await tester.pumpWidget(testApp(
         Scaffold(
           body: OfficeView(
             snapshot: snap,
             animate: false,
-            sheet: sheet,
-            tripFreezeAt: 1.4,
+            background: bg,
+            debugSeats: debug,
+            initialZoom: zoom,
+            initialCenter: center,
             fontFamily: 'TestLatin',
             fontFamilyFallback: const ['TestThai'],
           ),
         ),
-        locale: const Locale('th'),
+        locale: locale,
         fonts: true,
       ));
       await tester.pump();
       await tester.pump();
+    }
+
+    testWidgets('seat check: anchors, clip lines, tap areas, numbers', (tester) async {
+      // Picture-sized view so one screen pixel = one picture pixel.
+      await pumpOffice(
+        tester,
+        _allStatuses(),
+        debug: true,
+        size: const Size(OfficeLayout.imageW, OfficeLayout.imageH),
+      );
       await expectLater(
         find.byType(OfficeView),
-        matchesGoldenFile('goldens/office_delegating_th.png'),
+        matchesGoldenFile('goldens/office_seats_debug.png'),
       );
     }, skip: !goldenFontsAvailable);
 
-    testWidgets('office, all statuses, Thai', (tester) async {
-      phone(tester);
-      final sheet = await tester.runAsync(loadDecorSheet);
-      await tester.pumpWidget(testApp(
-        Scaffold(
-          body: OfficeView(
-            snapshot: _allStatuses(),
-            animate: false,
-            sheet: sheet,
-            fontFamily: 'TestLatin',
-            fontFamilyFallback: const ['TestThai'],
-          ),
-        ),
-        locale: const Locale('th'),
-        fonts: true,
-      ));
-      await tester.pump();
-      await tester.pump();
+    testWidgets('office, all statuses, Thai, whole picture', (tester) async {
+      await pumpOffice(tester, _allStatuses(), locale: const Locale('th'));
       await expectLater(
         find.byType(OfficeView),
         matchesGoldenFile('goldens/office_all_statuses_th.png'),
       );
     }, skip: !goldenFontsAvailable);
 
+    testWidgets('office, zoomed on the bottom rooms, name tags visible', (tester) async {
+      await pumpOffice(
+        tester,
+        _allStatuses(),
+        locale: const Locale('th'),
+        zoom: 2.2,
+        center: const Offset(620, 880),
+      );
+      await expectLater(
+        find.byType(OfficeView),
+        matchesGoldenFile('goldens/office_zoomed_th.png'),
+      );
+    }, skip: !goldenFontsAvailable);
+
     testWidgets('office, mock data, English', (tester) async {
-      phone(tester);
-      final sheet = await tester.runAsync(loadDecorSheet);
-      await tester.pumpWidget(testApp(
-        Scaffold(
-          body: OfficeView(
-            snapshot: OfficeSnapshot.mock(now: DateTime(2026, 12, 19, 10)),
-            animate: false,
-            sheet: sheet,
-            fontFamily: 'TestLatin',
-            fontFamilyFallback: const ['TestThai'],
-          ),
-        ),
-        fonts: true,
-      ));
-      await tester.pump();
-      await tester.pump();
+      await pumpOffice(tester, OfficeSnapshot.mock(now: DateTime(2026, 12, 19, 10)));
       await expectLater(
         find.byType(OfficeView),
         matchesGoldenFile('goldens/office_mock_en.png'),
