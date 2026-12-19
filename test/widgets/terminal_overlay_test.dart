@@ -5,6 +5,7 @@ import 'package:personal_agent_app/platform/terminal_channel.dart';
 import 'package:personal_agent_app/services/log_service.dart';
 import 'package:personal_agent_app/widgets/terminal_overlay.dart';
 import 'package:xterm/xterm.dart';
+import 'package:personal_agent_app/l10n/app_localizations.dart';
 
 /// 仅供本测试使用的假通道。
 class _FakeChannel extends TerminalChannel {
@@ -68,6 +69,9 @@ void main() {
     var closed = false;
     await tester.pumpWidget(
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         home: Scaffold(
           body: TerminalOverlay(
             channel: _FakeChannel(),
@@ -101,6 +105,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         home: Scaffold(
           body: TerminalOverlay(
             channel: _FailingChannel(),
@@ -131,6 +138,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         home: Scaffold(
           body: TerminalOverlay(
             channel: _NotReadyChannel(),

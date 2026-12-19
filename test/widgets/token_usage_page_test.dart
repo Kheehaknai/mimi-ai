@@ -7,6 +7,7 @@ import 'package:personal_agent_app/core/agent_colors.dart';
 import 'package:personal_agent_app/services/token_usage_tracker.dart';
 import 'package:personal_agent_app/widgets/common_widgets.dart';
 import 'package:personal_agent_app/widgets/token_usage_page.dart';
+import 'package:personal_agent_app/l10n/app_localizations.dart';
 
 /// mock path_provider 通道，避免 Windows 下挂起；同时让保存落到临时目录。
 void main() {
@@ -38,6 +39,9 @@ void main() {
   Future<void> pumpPage(WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [AgentColors.light()]),
         home: Builder(builder: (c) => const TokenUsagePage()),
       ),

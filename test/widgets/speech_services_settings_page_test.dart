@@ -7,6 +7,7 @@ import 'package:personal_agent_app/services/tts_provider.dart';
 import 'package:personal_agent_app/services/tts_service.dart';
 import 'package:personal_agent_app/services/tts_service_config.dart';
 import 'package:personal_agent_app/widgets/speech_services_settings_page.dart';
+import 'package:personal_agent_app/l10n/app_localizations.dart';
 
 /// 与 tts_settings_test 一致：mock path_provider 通道，避免 Windows 下挂起。
 void main() {
@@ -32,6 +33,9 @@ void main() {
   Future<void> pumpPage(WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [AgentColors.light()]),
         home: Builder(builder: (c) => const SpeechServicesSettingsPage()),
       ),

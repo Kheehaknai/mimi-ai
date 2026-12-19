@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_agent_app/platform/browser_channel.dart';
 import 'package:personal_agent_app/services/log_service.dart';
 import 'package:personal_agent_app/widgets/browser_overlay.dart';
+import 'package:personal_agent_app/l10n/app_localizations.dart';
 
 /// 测试用假浏览器通道：记录最后一次加载的 URL，snapshot 返回固定元素。
 class _FakeBrowserChannel extends BrowserChannel {
@@ -64,6 +65,9 @@ void main() {
     final fake = _FakeBrowserChannel();
     await tester.pumpWidget(
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         home: Scaffold(body: BrowserOverlay(channel: fake, onClose: () {})),
       ),
     );
@@ -76,6 +80,9 @@ void main() {
       ..currentUrlValue = 'https://example.com/ai-page';
     await tester.pumpWidget(
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         home: Scaffold(body: BrowserOverlay(channel: fake, onClose: () {})),
       ),
     );
@@ -88,6 +95,9 @@ void main() {
     final fake = _FakeBrowserChannel();
     await tester.pumpWidget(
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         home: Scaffold(body: BrowserOverlay(channel: fake, onClose: () {})),
       ),
     );
@@ -106,6 +116,9 @@ void main() {
     final fake = _FakeBrowserChannel();
     await tester.pumpWidget(
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         home: Scaffold(body: BrowserOverlay(channel: fake, onClose: () {})),
       ),
     );
@@ -122,6 +135,9 @@ void main() {
     final fake = _FakeBrowserChannel();
     await tester.pumpWidget(
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         home: Scaffold(body: BrowserOverlay(channel: fake, onClose: () {})),
       ),
     );
@@ -146,6 +162,9 @@ void main() {
     final fake = _FakeBrowserChannel()..failLoad = true;
     await tester.pumpWidget(
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         home: Scaffold(body: BrowserOverlay(channel: fake, onClose: () {})),
       ),
     );

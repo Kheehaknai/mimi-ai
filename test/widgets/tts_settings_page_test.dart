@@ -9,6 +9,7 @@ import 'package:personal_agent_app/services/tts_provider.dart';
 import 'package:personal_agent_app/services/tts_service.dart';
 import 'package:personal_agent_app/services/tts_settings.dart';
 import 'package:personal_agent_app/widgets/tts_settings_page.dart';
+import 'package:personal_agent_app/l10n/app_localizations.dart';
 
 /// 回归守卫：当当前 TTS 厂商是 HTTP 类（OpenAI 等）时，
 /// [TtsService.availableVoices] 返回 `const []`（不可修改列表）。
@@ -49,6 +50,9 @@ void main() {
   Future<void> pumpPage(WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [AgentColors.light()]),
         home: const TtsSettingsPage(),
       ),

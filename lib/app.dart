@@ -56,8 +56,6 @@ ThemeData buildAppTheme(Brightness brightness) {
     colorScheme: colorScheme,
     scaffoldBackgroundColor: agentColors.background,
     textTheme: textTheme,
-    // ไม่ระบุ fontFamily เพื่อใช้ฟอนต์ระบบที่แสดงไทยได้ (Roboto/Noto Sans Thai) — '-apple-system' แสดงไทยไม่ได้บน Android
-    fontFamilyFallback: const ['Noto Sans Thai', 'Roboto'],
     appBarTheme: AppBarTheme(
       elevation: 0,
       scrolledUnderElevation: 0,

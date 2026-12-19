@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_agent_app/core/agent_colors.dart';
 import 'package:personal_agent_app/widgets/session_info_button.dart';
+import 'package:personal_agent_app/l10n/app_localizations.dart';
 
 /// 放大视口以容纳固定高度的面板（真机屏幕够高，面板不滚动、一次性全显示）。
 Future<void> _pumpWithLargeViewport(WidgetTester tester, Widget widget) async {
@@ -20,6 +21,9 @@ void main() {
     await _pumpWithLargeViewport(
       tester,
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [nc]),
         home: Scaffold(
           body: SessionInfoButton(
@@ -55,6 +59,9 @@ void main() {
     await _pumpWithLargeViewport(
       tester,
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [nc]),
         home: Scaffold(
           body: SessionInfoButton(

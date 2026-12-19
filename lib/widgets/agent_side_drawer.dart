@@ -237,7 +237,7 @@ class _AgentSideDrawerState extends State<AgentSideDrawer> {
                       child: _Pill(icon: Icons.download, nc: nc),
                     ),
                     const Spacer(),
-                    GestureDetector(
+                    Flexible(child: GestureDetector(
                       onTap: () {
                         HapticFeedback.lightImpact();
                         if (_isPush) {
@@ -265,18 +265,19 @@ class _AgentSideDrawerState extends State<AgentSideDrawer> {
                               color: Colors.white,
                             ),
                             const SizedBox(width: 6),
-                            Text(
+                            Flexible(child: Text(
                               AppLocalizations.of(context).drawerNewChat,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
                                 color: Colors.white,
                               ),
-                            ),
+                            )),
                           ],
                         ),
                       ),
-                    ),
+                    )),
                   ],
                 ),
               ),

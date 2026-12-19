@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_agent_app/models/chat_message.dart';
 import 'package:personal_agent_app/screens/chat_scroll_mixin.dart';
+import 'package:personal_agent_app/l10n/app_localizations.dart';
 
 /// 测试用载体：把 ChatScrollMixin 挂到一个真实可滚动的 ListView 上，
 /// 以便验证滚动监听与自动贴底逻辑（这些都是 mixin 的核心职责）。
@@ -91,7 +92,10 @@ void main() {
 
   testWidgets('unreadCount：上滑后锚点同条流式变长计 1 条未读', (tester) async {
     final msg = ChatMessage(text: 'a', isUser: false, seq: 1);
-    await tester.pumpWidget(MaterialApp(home: _Harness(messages: [msg])));
+    await tester.pumpWidget(MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),home: _Harness(messages: [msg])));
     final state = tester.state<_HarnessState>(find.byType(_Harness));
     // 先到底再回顶，制造滚动以触发 onScroll 记录锚点
     final max = state.scrollController.position.maxScrollExtent;
@@ -115,7 +119,10 @@ void main() {
   testWidgets('unreadCount：上滑后新增 seq 更大的消息按条数计未读', (tester) async {
     final m1 = ChatMessage(text: 'a', isUser: false, seq: 1);
     final msgs = [m1];
-    await tester.pumpWidget(MaterialApp(home: _Harness(messages: msgs)));
+    await tester.pumpWidget(MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),home: _Harness(messages: msgs)));
     final state = tester.state<_HarnessState>(find.byType(_Harness));
     final max = state.scrollController.position.maxScrollExtent;
     state.scrollController.jumpTo(max);
