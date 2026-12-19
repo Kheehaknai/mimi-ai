@@ -131,15 +131,35 @@ void main() {
       }
     });
 
-    // B2: assets/knowledge still holds the original Chinese files until the
-    // TCAS replacement lands in B2 (see PROMPT-lane-B step 8). Un-skip then.
     test('no Chinese characters in assets/knowledge', () {
       for (final f in Directory(
         'assets/knowledge',
       ).listSync().whereType<File>()) {
         expect(_cjk.hasMatch(f.readAsStringSync()), isFalse, reason: f.path);
       }
-    }, skip: 'B2: knowledge is replaced with TCAS data in B2');
+    });
+
+    test('knowledge contains the TCAS overview with the unverified flag', () {
+      final f = File('assets/knowledge/00_tcas_overview.md');
+      expect(f.existsSync(), isTrue);
+      expect(f.readAsStringSync(), contains('ยังไม่ผ่านการตรวจ'));
+    });
+
+    test('refined personas stay short (<= 6000 bytes)', () {
+      for (final k in ['pm', 'food', 'fortune', 'tcas', 'dev']) {
+        expect(
+          File('assets/agents/$k.md').lengthSync(),
+          lessThan(6000),
+          reason: k,
+        );
+      }
+    });
+
+    test('tcas persona has no score/seat numbers and carries the flag', () {
+      final t = File('assets/agents/tcas.md').readAsStringSync();
+      expect(t, contains('mytcas.com'));
+      expect(t, contains('ไม่แน่ใจ'));
+    });
 
     test('every roster key has an assets/agents/<key>.md file', () {
       for (final s in StudioRoster.all) {

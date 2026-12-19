@@ -14,4 +14,19 @@ void main() {
     expect(coords.single.key, 'serve');
     expect(StudioRoster.byName('น้องเสิร์ฟใจ'), same(StudioRoster.serve));
   });
+
+  test('every group has color, icon and Thai/English names', () {
+    for (final g in StudioGroup.values) {
+      expect(g.nameTh, isNotEmpty);
+      expect(g.nameEn, isNotEmpty);
+    }
+    expect(
+      StudioGroup.values.map((g) => g.color).toSet(),
+      hasLength(StudioGroup.values.length),
+    );
+    expect(StudioRoster.serve.color, StudioGroup.frontOffice.color);
+    for (final a in StudioRoster.all) {
+      expect(a.icon, a.group.icon);
+    }
+  });
 }
