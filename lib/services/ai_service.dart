@@ -74,8 +74,12 @@ class AIService {
           .where((id) => id.isNotEmpty)
           .toList()
         ..sort();
+    } on DioException catch (e) {
+      // Server reason (e.g. Gemini 400 "API key not valid") instead of the
+      // raw Dio dump. TODO(lane C): localize the prefix.
+      throw Exception('Failed to load models: ${friendlyError(e)}');
     } catch (e) {
-      throw Exception('获取模型列表失败: $e');
+      throw Exception('Failed to load models: $e');
     }
   }
 

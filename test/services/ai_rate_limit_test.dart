@@ -138,4 +138,29 @@ void main() {
     expect(AiHttpClient.backoff429(3), const Duration(seconds: 40));
     expect(AiHttpClient.backoff429(10), AiHttpClient.max429Delay);
   });
+
+  test('non-429 error body (streamed, Gemini list form) reaches the user', () async {
+    final adapter = _QueueAdapter([
+      (
+        400,
+        [
+          {
+            'error': {'code': 400, 'message': 'API key not valid.'},
+          },
+        ],
+      ),
+    ]);
+    AiHttpClient.sharedDio.httpClientAdapter = adapter;
+
+    late DioException error;
+    try {
+      await post(type: ResponseType.stream);
+      fail('expected DioException');
+    } on DioException catch (e) {
+      error = e;
+    }
+    expect(adapter.calls, 1);
+    expect(waits, isEmpty);
+    expect(friendlyError(error), 'API key not valid. (400)');
+  });
 }

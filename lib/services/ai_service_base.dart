@@ -34,10 +34,11 @@ String friendlyError(DioException e) {
   if (e.type == DioExceptionType.connectionError) {
     return '无法连接到服务器，请检查网络或 API URL 是否正确';
   }
-  final raw = e.response?.data;
-  if (raw is Map) {
-    final err = raw['error'];
-    if (err is Map) return err['message']?.toString() ?? '未知错误';
+  // Show the server's own message (e.g. Gemini 400 "API key not valid"),
+  // including Gemini's one-item list form.
+  final server = errorMessageOf(e);
+  if (server != null && server.isNotEmpty) {
+    return code != null ? '$server ($code)' : server;
   }
   return '请求失败${code != null ? ' ($code)' : ''}，请检查网络连接';
 }
@@ -197,6 +198,14 @@ class AiHttpClient {
             rateLimitWait.value = null;
           }
           continue;
+        }
+        final status = e.response?.statusCode;
+        if (status != null && status >= 400) {
+          // Decode streamed error bodies so the UI and log show the server's
+          // reason (e.g. Gemini 400 "API key not valid", bad parameter).
+          await _decodeStreamBody(e);
+          log.w('AiHttp', 'HTTP $status: ${errorMessageOf(e) ?? '-'}');
+          rethrow;
         }
         final isNetworkError =
             e.type == DioExceptionType.connectionTimeout ||
