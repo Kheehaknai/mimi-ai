@@ -1,7 +1,7 @@
 {
   "@@locale": "th",
   "appTitle": "MIMI AI",
-  "appTagline": "ผู้ช่วยส่วนตัวหลายเอเจนต์ของคุณ",
+  "appTagline": "สตูดิโอไลฟ์สไตล์ครบวงจร",
   "settingsLanguage": "ภาษา",
   "settingsLanguageSubtitle": "เลือกภาษาที่ใช้แสดงในแอป",
   "languageThai": "ไทย",
@@ -381,7 +381,7 @@
   "tokenEmptySubtitle": "เริ่มคุยแล้วระบบจะสะสมตามผู้ให้บริการ+โมเดล",
   "tokenCompression": "ประวัติการบีบอัด",
   "aboutTitle": "เกี่ยวกับ",
-  "aboutTagline": "ผู้ช่วย AI ส่วนตัวหลายเอเจนต์ของคุณ",
+  "aboutTagline": "สตูดิโอไลฟ์สไตล์ครบวงจร",
   "aboutSectionInfo": "ข้อมูลแอป",
   "aboutVersion": "เวอร์ชัน",
   "aboutBuild": "บิลด์",

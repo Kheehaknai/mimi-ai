@@ -1264,7 +1264,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutTitle => 'About';
 
   @override
-  String get aboutTagline => 'Your personal multi-agent AI assistant';
+  String get aboutTagline => 'Your Personal Multi-Agent Assistant';
 
   @override
   String get aboutSectionInfo => 'App info';

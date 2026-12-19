@@ -2387,7 +2387,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutTagline.
   ///
   /// In en, this message translates to:
-  /// **'Your personal multi-agent AI assistant'**
+  /// **'Your Personal Multi-Agent Assistant'**
   String get aboutTagline;
 
   /// No description provided for @aboutSectionInfo.

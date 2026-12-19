@@ -12,7 +12,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get appTitle => 'MIMI AI';
 
   @override
-  String get appTagline => 'ผู้ช่วยส่วนตัวหลายเอเจนต์ของคุณ';
+  String get appTagline => 'สตูดิโอไลฟ์สไตล์ครบวงจร';
 
   @override
   String get settingsLanguage => 'ภาษา';
@@ -1259,7 +1259,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get aboutTitle => 'เกี่ยวกับ';
 
   @override
-  String get aboutTagline => 'ผู้ช่วย AI ส่วนตัวหลายเอเจนต์ของคุณ';
+  String get aboutTagline => 'สตูดิโอไลฟ์สไตล์ครบวงจร';
 
   @override
   String get aboutSectionInfo => 'ข้อมูลแอป';
