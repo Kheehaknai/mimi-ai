@@ -3,7 +3,8 @@
 param(
     [Parameter(Mandatory = $true)][ValidateSet('trip-summary', 'food-menu', 'fortune-card')][string]$Template,
     [Parameter(Mandatory = $true)][string]$Data,
-    [string]$Output
+    [string]$Output,
+    [switch]$ValidateOnly   # ตรวจข้อมูลอย่างเดียว ไม่เรนเดอร์
 )
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
@@ -28,6 +29,7 @@ $schema = Get-Content (Join-Path $tplDir "$Template.schema.json") -Raw -Encoding
 try { $json = Get-Content $Data -Raw -Encoding UTF8 | ConvertFrom-Json } catch { Fail "ไฟล์ JSON อ่านไม่ได้: $($_.Exception.Message)" }
 
 $errors = New-Object System.Collections.Generic.List[string]
+$warnings = New-Object System.Collections.Generic.List[string]
 function Test-Node($value, $sch, [string]$path) {
     if ($sch.type -eq 'object') {
         if ($value -isnot [System.Management.Automation.PSCustomObject]) { $errors.Add("$path ต้องเป็น object"); return }
@@ -47,7 +49,12 @@ function Test-Node($value, $sch, [string]$path) {
         $i = 0
         foreach ($it in $items) { Test-Node $it $sch.items "$name[$i]."; $i++ }
     } elseif ($sch.type -eq 'string') {
-        if ($value -isnot [string]) { $errors.Add("'$($path.TrimEnd('.'))' ต้องเป็นข้อความ (string)") }
+        $name = $path.TrimEnd('.')
+        if ($value -isnot [string]) { $errors.Add("'$name' ต้องเป็นข้อความ (string)"); return }
+        $len = $value.Length
+        $hard = $sch.'x-hardMax'
+        if ($hard -and $len -gt $hard) { $errors.Add("'$name' ยาว $len ตัวอักษร เกินที่ยอมรับ ($hard) กรุณาย่อข้อความ") }
+        elseif ($sch.maxLength -and $len -gt $sch.maxLength) { $warnings.Add("'$name' ยาว $len ตัวอักษร (แนะนำไม่เกิน $($sch.maxLength)) ตัวอักษรอาจถูกย่อขนาดหรือตัดท้ายด้วย ...") }
     }
 }
 Test-Node $json $schema ''
@@ -57,6 +64,13 @@ if ($errors.Count -gt 0) {
     Write-Host "ดูช่องที่ต้องมีใน assets\video\templates\$Template.schema.json" -ForegroundColor Yellow
     exit 1
 }
+
+if ($warnings.Count -gt 0) {
+    Write-Host 'คำเตือน: ข้อความบางช่องยาวเกินที่แนะนำ (ยังเรนเดอร์ต่อ):' -ForegroundColor Yellow
+    $warnings | ForEach-Object { Write-Host "  - $_" -ForegroundColor Yellow }
+}
+
+if ($ValidateOnly) { Write-Host 'ตรวจข้อมูลผ่าน (ไม่เรนเดอร์ เพราะใช้ -ValidateOnly)' -ForegroundColor Green; exit 0 }
 
 # 3) สร้างโฟลเดอร์ชั่วคราว แทรกข้อมูลลง template
 $work = Join-Path $here ".render-tmp\$Template"
@@ -88,6 +102,7 @@ Write-Host "RAM ว่าง: $free GB | เรนเดอร์ '$Template' ->
 if ($free -lt 3) { Write-Host 'คำเตือน: RAM ว่างน้อยกว่า 3 GB การเรนเดอร์อาจล้มเหลว' -ForegroundColor Yellow }
 $sw = [Diagnostics.Stopwatch]::StartNew()
 Push-Location $work
+$ErrorActionPreference = 'Continue'   # node เขียน log ลง stderr ไม่ถือเป็นข้อผิดพลาด
 try { & node $cli render . -o $Output -w 1; $code = $LASTEXITCODE } finally { Pop-Location }
 $sw.Stop()
 if ($code -ne 0 -or -not (Test-Path $Output)) { Fail "เรนเดอร์ไม่สำเร็จ (exit code $code)" }

@@ -29,6 +29,14 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
   <script>
     const D = JSON.parse(document.getElementById("mimi-data").textContent);
+    // ย่อขนาดตัวอักษรอัตโนมัติถ้าข้อความยาวเกินจำนวนบรรทัดที่กำหนด (ไม่ให้ล้นกรอบเงียบ ๆ)
+    function fit(el, maxLines, minPx) {
+      const cs = getComputedStyle(el); let s = parseFloat(cs.fontSize);
+      const ratio = (parseFloat(cs.lineHeight) || s * 1.25) / s;
+      el.style.overflowWrap = "anywhere";
+      while (el.scrollHeight > maxLines * s * ratio + 2 && s > minPx) { s -= 2; el.style.fontSize = s + "px"; }
+    }
+    const fontsReady = Promise.all([document.fonts.load("400 40px Sarabun"), document.fonts.load("700 40px Sarabun")]);
     const INTRO = 3.5, OUTRO = 3.5;
     // ความยาวขึ้นกับจำนวนฉาก: อย่างน้อย 16 วิ ฉากละ >= 2.2 วิ (render.ps1 ตั้ง data-duration ให้ตรงกัน)
     const TOTAL = Math.max(16, INTRO + OUTRO + 2.2 * D.scenes.length);
@@ -39,6 +47,11 @@
     const intro = mk('<div class="kicker">TRIP SUMMARY</div><div class="big">' + esc(D.title) + '</div><div class="mid">' + esc(D.dates) + '</div>');
     const scenes = D.scenes.map((s, i) => mk('<div class="badge">' + (i + 1) + ' / ' + D.scenes.length + '</div><div class="big">' + esc(s.place) + '</div><div class="mid">' + esc(s.note) + '</div>'));
     const outro = mk('<div class="kicker">BUDGET</div><div class="budget">' + esc(D.budget) + '</div><div class="mid">' + esc(D.title) + '</div>');
+    fontsReady.then(() => {
+      document.querySelectorAll(".big").forEach((e) => fit(e, 4, 56));
+      document.querySelectorAll(".budget").forEach((e) => fit(e, 2, 56));
+      document.querySelectorAll(".mid").forEach((e) => fit(e, 3, 34));
+    });
     const tl = gsap.timeline({ paused: true });
     const show = (el, start, end) => {
       tl.set(el, { opacity: 0 }, 0);

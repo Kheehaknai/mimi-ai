@@ -1,13 +1,41 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "food-menu",
-  "description": "เมนูอาหาร 12 วินาที แนวตั้ง 1080x1920",
+  "description": "เมนูอาหาร 12 วินาที แนวตั้ง 1080x1920 | maxLength = ความยาวที่แนะนำ (เกินแล้ว render.ps1 เตือนและตัวอักษรอาจถูกย่อ), x-hardMax = ยาวสุดที่ยอมรับ (เกินแล้ว render.ps1 ไม่เรนเดอร์)",
   "type": "object",
-  "required": ["title", "ingredients"],
+  "required": [
+    "title",
+    "ingredients"
+  ],
   "properties": {
-    "title": { "type": "string", "description": "ชื่อเมนู" },
-    "ingredients": { "type": "array", "minItems": 1, "maxItems": 6, "items": { "type": "string" }, "description": "วัตถุดิบหลัก" },
-    "price": { "type": "string", "description": "ราคา (ไม่บังคับ) เช่น 60 บาท" },
-    "calories": { "type": "string", "description": "แคลอรี (ไม่บังคับ) เช่น 520 kcal" }
+    "title": {
+      "type": "string",
+      "description": "ชื่อเมนู",
+      "maxLength": 40,
+      "x-hardMax": 80
+    },
+    "ingredients": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "maxLength": 20,
+        "x-hardMax": 30
+      },
+      "description": "วัตถุดิบหลัก"
+    },
+    "price": {
+      "type": "string",
+      "description": "ราคา (ไม่บังคับ) เช่น 60 บาท",
+      "maxLength": 20,
+      "x-hardMax": 30
+    },
+    "calories": {
+      "type": "string",
+      "description": "แคลอรี (ไม่บังคับ) เช่น 520 kcal",
+      "maxLength": 20,
+      "x-hardMax": 30
+    }
   }
 }

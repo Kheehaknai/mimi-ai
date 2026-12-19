@@ -13,7 +13,7 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px; box-sizing: border-box; }
   .kicker { font-size: 42px; letter-spacing: 8px; opacity: .75; }
   #bday { font-size: 110px; font-weight: 700; margin: 24px 0 50px; }
-  #swatch { width: 220px; height: 220px; border-radius: 50%; box-shadow: 0 0 80px currentColor; margin-bottom: 24px; }
+  #swatch { flex-shrink: 0; width: 220px; height: 220px; border-radius: 50%; box-shadow: 0 0 80px currentColor; margin-bottom: 24px; }
   #cname { font-size: 60px; font-weight: 700; margin-bottom: 60px; }
   #pred { font-size: 56px; line-height: 1.5; }
   #disc { position: absolute; bottom: 120px; left: 0; right: 0; text-align: center; font-size: 44px; opacity: 0; }
@@ -35,6 +35,14 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
   <script>
     const D = JSON.parse(document.getElementById("mimi-data").textContent);
+    // ย่อขนาดตัวอักษรอัตโนมัติถ้าข้อความยาวเกินจำนวนบรรทัดที่กำหนด (ไม่ให้ล้นกรอบเงียบ ๆ)
+    function fit(el, maxLines, minPx) {
+      const cs = getComputedStyle(el); let s = parseFloat(cs.fontSize);
+      const ratio = (parseFloat(cs.lineHeight) || s * 1.25) / s;
+      el.style.overflowWrap = "anywhere";
+      while (el.scrollHeight > maxLines * s * ratio + 2 && s > minPx) { s -= 2; el.style.fontSize = s + "px"; }
+    }
+    const fontsReady = Promise.all([document.fonts.load("400 40px Sarabun"), document.fonts.load("700 40px Sarabun")]);
     const TOTAL = 12;
     const hex = /^#[0-9a-fA-F]{6}$/.test(D.luckyColorHex || "") ? D.luckyColorHex : "#ADC178";
     document.getElementById("bday").textContent = D.birthday;
@@ -45,6 +53,11 @@
     // ดาวคงที่ (ไม่สุ่ม เพื่อให้เรนเดอร์ซ้ำได้ผลเดิม)
     const stars = document.getElementById("stars");
     for (let i = 0; i < 40; i++) { const s = document.createElement("div"); s.className = "star"; s.style.left = ((i * 137) % 1080) + "px"; s.style.top = ((i * 263) % 1920) + "px"; stars.appendChild(s); }
+    fontsReady.then(() => {
+      fit(document.getElementById("bday"), 2, 56);
+      fit(document.getElementById("cname"), 2, 36);
+      fit(document.getElementById("pred"), 8, 30);
+    });
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#card", { scale: 0.85 }, { scale: 1, duration: 1, ease: "power2.out" }, 0);
     tl.to("#card > *", { opacity: 1, duration: 0.7, stagger: 0.9 }, 0.5);

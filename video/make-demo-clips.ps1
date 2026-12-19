@@ -1,0 +1,51 @@
+﻿# เรนเดอร์ template ทั้ง 3 แบบจากไฟล์ตัวอย่าง JSON ในคำสั่งเดียว (ทีละคลิป worker 1 ตัว ตรวจ RAM ระหว่างทาง)
+# ตัวอย่าง: .\make-demo-clips.ps1            (ผลลัพธ์ใน video\out\demo\)
+param(
+    [string]$OutDir,
+    [double]$MinFreeGB = 2.5,     # RAM ว่างขั้นต่ำก่อนเริ่มแต่ละคลิป (รอสูงสุด ~2 นาที)
+    [double]$AbortBelowGB = 0.8   # หยุดเรนเดอร์ทันทีถ้า RAM ว่างต่ำกว่านี้ระหว่างรัน
+)
+$here = $PSScriptRoot
+if (-not $OutDir) { $OutDir = Join-Path $here 'out\demo' }
+New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
+$tplDir = Join-Path $here '..\assets\video\templates'
+$names = 'trip-summary', 'food-menu', 'fortune-card'
+$results = @()
+$all = [Diagnostics.Stopwatch]::StartNew()
+
+function Get-FreeGB { (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB }
+
+foreach ($n in $names) {
+    $out = Join-Path $OutDir "$n-demo.mp4"
+    for ($w = 0; $w -lt 15 -and (Get-FreeGB) -lt $MinFreeGB; $w++) {
+        if ($w -eq 0) { Write-Host ("RAM ว่าง {0:N1} GB ต่ำกว่า {1} GB รอสักครู่ (ปิด emulator/build จะช่วยได้)..." -f (Get-FreeGB), $MinFreeGB) -ForegroundColor Yellow }
+        Start-Sleep 8
+    }
+    if ((Get-FreeGB) -lt $MinFreeGB) { $results += [pscustomobject]@{ Template = $n; Result = 'ข้าม (RAM ไม่พอ)'; Seconds = '-'; Size = '-' }; continue }
+
+    if (Test-Path $out) { Remove-Item $out -Force }   # กันไฟล์เก่าถูกนับว่าเป็นผลรอบนี้
+    $log = Join-Path $env:TEMP "mimi-render-$n.log"
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    $p = Start-Process powershell -PassThru -WindowStyle Hidden -RedirectStandardOutput $log -RedirectStandardError "$log.err" -ArgumentList @(
+        '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $here 'render.ps1'),
+        '-Template', $n, '-Data', (Join-Path $tplDir "$n.example.json"), '-Output', $out)
+    $null = $p.Handle   # ต้องจับ handle ไว้ ไม่งั้น ExitCode ว่างเมื่อใช้ -PassThru
+    $aborted = $false
+    while (-not $p.HasExited) {
+        if ((Get-FreeGB) -lt $AbortBelowGB) { taskkill /T /F /PID $p.Id | Out-Null; $aborted = $true; break }
+        Start-Sleep -Milliseconds 1500
+    }
+    if (-not $aborted) { $p.WaitForExit() }
+    $sw.Stop()
+    if ($aborted) { $res = 'หยุด (RAM ต่ำกว่า ' + $AbortBelowGB + ' GB)' }
+    elseif ($p.ExitCode -eq 0 -and (Test-Path $out)) { $res = 'สำเร็จ' }
+    else { $res = "ล้มเหลว (exit $($p.ExitCode)) ดู $log" }
+    $mb = if (Test-Path $out) { '{0:N2} MB' -f ((Get-Item $out).Length / 1MB) } else { '-' }
+    Write-Host ("{0}: {1} ({2:N1} วินาที, {3})" -f $n, $res, $sw.Elapsed.TotalSeconds, $mb)
+    $results += [pscustomobject]@{ Template = $n; Result = $res; Seconds = [math]::Round($sw.Elapsed.TotalSeconds, 1); Size = $mb }
+}
+$all.Stop()
+Write-Host ''
+$results | Format-Table -AutoSize
+Write-Host ("รวมเวลา {0:N1} วินาที | ผลลัพธ์: {1}" -f $all.Elapsed.TotalSeconds, $OutDir)
+if (@($results | Where-Object { $_.Result -ne 'สำเร็จ' }).Count -gt 0) { exit 1 }

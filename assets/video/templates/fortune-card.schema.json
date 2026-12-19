@@ -1,14 +1,43 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "fortune-card",
-  "description": "การ์ดดวง 12 วินาที แนวตั้ง 1080x1920 (ข้อความ 'เพื่อความบันเทิง' ใส่ให้อัตโนมัติ)",
+  "description": "การ์ดดวง 12 วินาที แนวตั้ง 1080x1920 (ข้อความ 'เพื่อความบันเทิง' ใส่ให้อัตโนมัติ) | maxLength = ความยาวที่แนะนำ (เกินแล้ว render.ps1 เตือนและตัวอักษรอาจถูกย่อ), x-hardMax = ยาวสุดที่ยอมรับ (เกินแล้ว render.ps1 ไม่เรนเดอร์)",
   "type": "object",
-  "required": ["birthday", "luckyColor", "prediction"],
+  "required": [
+    "birthday",
+    "luckyColor",
+    "prediction"
+  ],
   "properties": {
-    "birthday": { "type": "string", "description": "วันเกิด เช่น วันอังคาร หรือ 5 พ.ค." },
-    "luckyColor": { "type": "string", "description": "ชื่อสีมงคล เช่น เขียวมัทฉะ" },
-    "luckyColorHex": { "type": "string", "description": "รหัสสี #RRGGBB (ไม่บังคับ ค่าเริ่มต้น #ADC178)" },
-    "prediction": { "type": "string", "description": "คำทำนายสั้น ไม่เกิน ~120 ตัวอักษร" },
-    "disclaimer": { "type": "string", "description": "ข้อความท้ายการ์ด (ไม่บังคับ ค่าเริ่มต้น เพื่อความบันเทิง)" }
+    "birthday": {
+      "type": "string",
+      "description": "วันเกิด เช่น วันอังคาร หรือ 5 พ.ค.",
+      "maxLength": 30,
+      "x-hardMax": 50
+    },
+    "luckyColor": {
+      "type": "string",
+      "description": "ชื่อสีมงคล เช่น เขียวมัทฉะ",
+      "maxLength": 25,
+      "x-hardMax": 40
+    },
+    "luckyColorHex": {
+      "type": "string",
+      "description": "รหัสสี #RRGGBB (ไม่บังคับ ค่าเริ่มต้น #ADC178)",
+      "maxLength": 7,
+      "x-hardMax": 7
+    },
+    "prediction": {
+      "type": "string",
+      "description": "คำทำนายสั้น ไม่เกิน ~120 ตัวอักษร",
+      "maxLength": 150,
+      "x-hardMax": 250
+    },
+    "disclaimer": {
+      "type": "string",
+      "description": "ข้อความท้ายการ์ด (ไม่บังคับ ค่าเริ่มต้น เพื่อความบันเทิง)",
+      "maxLength": 40,
+      "x-hardMax": 60
+    }
   }
 }
