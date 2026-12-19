@@ -90,3 +90,6 @@ toast_render.png
 
 # WorkBuddy 本地项目记忆（含 daily logs 与长期 MEMORY，不入库）
 .workbuddy/
+
+# Golden test failure images (flutter test writes them next to the test)
+**/failures/

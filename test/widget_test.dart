@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_agent_app/app.dart';
+import 'package:flutter/material.dart';
 import 'package:personal_agent_app/core/service_locator.dart';
+import 'package:personal_agent_app/screens/chat_screen.dart';
 import 'package:personal_agent_app/widgets/ai_settings_sheet.dart';
 
 void main() {
@@ -14,6 +16,8 @@ void main() {
     await tester.pumpWidget(const App());
     await tester.pumpAndSettle();
 
-    expect(find.text('给 DWeis 发消息'), findsOneWidget);
+    // MIMI AI: language-neutral check (the input hint is localized th/en).
+    expect(find.byType(ChatScreen), findsOneWidget);
+    expect(find.byType(TextField), findsWidgets);
   });
 }

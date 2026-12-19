@@ -10,6 +10,8 @@ import 'package:personal_agent_app/services/agent_group_storage.dart';
 import 'package:personal_agent_app/services/agent_runner.dart';
 import 'package:personal_agent_app/services/agent_storage.dart';
 import 'package:personal_agent_app/services/ai_service.dart';
+import 'package:personal_agent_app/services/ai_service_base.dart'
+    show AiHttpClient;
 import 'package:personal_agent_app/services/chat_stream_event.dart';
 import 'package:personal_agent_app/services/connectivity_service.dart';
 import 'package:personal_agent_app/services/history_manager.dart';
@@ -160,6 +162,7 @@ class GroupChatController extends ChangeNotifier {
       groupId: groupId,
       coordinatorId: _members.where((a) => a.isCoordinator).firstOrNull?.id,
       statuses: Map.of(_agentStatus),
+      agentNames: {for (final a in _members) a.id: a.name},
     );
   }
 
@@ -306,6 +309,11 @@ class GroupChatController extends ChangeNotifier {
       return;
     }
 
+    // MIMI AI: measure the real cost of this user message (requests incl. retries).
+    final runRequestsStart = AiHttpClient.requestCount.value;
+    final runLimitedStart = AiHttpClient.rateLimitedCount.value;
+    final runWatch = Stopwatch()..start();
+
     // ── 混合协作引擎 ──
     // 每次发消息前刷新 MCP 工具，确保新连接的服务器能被大模型发现
     registerAllTools(_baseRegistry);
@@ -422,6 +430,15 @@ class GroupChatController extends ChangeNotifier {
       }
     } finally {
       _busy = false;
+      final metrics = RunMetrics(
+        groupId: groupId,
+        requests: AiHttpClient.requestCount.value - runRequestsStart,
+        rateLimited: AiHttpClient.rateLimitedCount.value - runLimitedStart,
+        delegations: _dispatchCount,
+        duration: runWatch.elapsed,
+      );
+      log.i('GroupRunMetrics', metrics.toString());
+      _hub?.reportRun(metrics);
       _notify();
       // _saveGroup 已在 _runOneAndAppend 中调用，此处不再重复
     }
@@ -736,6 +753,11 @@ class GroupChatController extends ChangeNotifier {
       dispatchTools: dispatchTools,
       abortSignal: abortSignal,
       onFinish: onFinish,
+      // MIMI AI: coordinator only — its clock stops while a delegated child
+      // runs (the child has its own 180 s budget).
+      pauseTimeout: dispatchTools != null
+          ? () => _activeChildRuns.isNotEmpty
+          : null,
     );
     // 每个 Agent 回复后立即保存，防止中途崩溃丢失数据
     await saveGroup();

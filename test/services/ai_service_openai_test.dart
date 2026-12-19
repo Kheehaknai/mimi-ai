@@ -116,7 +116,7 @@ void main() {
         final error = _createDioException(statusCode: 429);
         final message = friendlyError(error);
         expect(message, contains('429'));
-        expect(message, contains('频繁'));
+        expect(message, contains('Too many requests'));
       });
 
       test('handles 500 error', () {
