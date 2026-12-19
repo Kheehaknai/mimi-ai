@@ -56,37 +56,66 @@ void main() {
       }
     });
 
-    test(
-      'never grants paid tools; sub-agents get read-only tools only',
-      () async {
-        final agents = await AgentStorage().loadAll();
-        const forbidden = {
-          'generate_image',
-          'generate_video',
-          'terminal_run',
-          'save_note',
-          'reminder',
-          'calendar_add',
-          'calendar_delete',
-          'fs_write',
-          'fs_rm',
-        };
-        for (final a in agents) {
-          expect(
-            a.allowedToolNames.toSet().intersection(forbidden),
-            isEmpty,
-            reason: a.name,
-          );
-          if (!a.isCoordinator) {
-            expect(
-              a.allowedToolNames,
-              isNot(contains('ask_user')),
-              reason: a.name,
-            );
+    test('no agent gets paid, terminal or state-writing tools', () async {
+      final agents = await AgentStorage().loadAll();
+      const forbidden = {
+        'generate_image',
+        'generate_video',
+        'agnes_image',
+        'agnes_video',
+        'terminal_run',
+        'terminal_status',
+        'save_note',
+        'reminder',
+        'calendar_add',
+        'calendar_delete',
+        'file_manager',
+        'clipboard',
+      };
+      const forbiddenPrefixes = [
+        'generate_',
+        'agnes_',
+        'terminal_',
+        'browser_',
+        'fs_',
+        'plan_',
+        'notes_',
+        'skill_',
+        'context_doc_',
+        'mcp_',
+        'create_',
+      ];
+      for (final a in agents) {
+        final tools = a.allowedToolNames;
+        expect(tools.toSet().intersection(forbidden), isEmpty, reason: a.name);
+        for (final t in tools) {
+          for (final p in forbiddenPrefixes) {
+            expect(t.startsWith(p), isFalse, reason: '${a.name}: $t');
           }
         }
-      },
-    );
+        if (!a.isCoordinator) {
+          expect(tools, isNot(contains('ask_user')), reason: a.name);
+          expect(tools, isNot(contains('defer_execute_tool')), reason: a.name);
+          expect(tools, isNot(contains('tool_search')), reason: a.name);
+        }
+      }
+    });
+
+    test('the paid tool names we forbid still match the real tool classes', () {
+      // Guards the list above against a rename in lib/tools (read-only check).
+      expect(
+        File('lib/tools/agnes_image_tool.dart').readAsStringSync(),
+        contains("'generate_image'"),
+      );
+      expect(
+        File('lib/tools/agnes_video_tool.dart').readAsStringSync(),
+        contains("'generate_video'"),
+      );
+      expect(
+        File('lib/tools/terminal_tool.dart').readAsStringSync(),
+        contains("'terminal_run'"),
+      );
+    });
 
     test('does not reseed when agents already exist', () async {
       final first = await AgentStorage().loadAll();
