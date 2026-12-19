@@ -1146,4 +1146,272 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get searchSearching => 'กำลังค้นหา…';
+
+  @override
+  String get tokenTitle => 'สถิติการใช้ Token';
+
+  @override
+  String get tokenModelDetails => 'รายละเอียดโมเดล';
+
+  @override
+  String get tokenTapToEdit => 'แตะการ์ดเพื่อแก้ไขราคา';
+
+  @override
+  String get tokenClearAllTitle => 'ล้างสถิติทั้งหมด';
+
+  @override
+  String get tokenClearAllBody =>
+      'จะล้างสถิติ token และต้นทุนของทุกผู้ให้บริการ/โมเดล (ราคายังคงอยู่)';
+
+  @override
+  String get tokenClear => 'ล้าง';
+
+  @override
+  String get tokenClearModelTitle => 'ล้างโมเดลนี้';
+
+  @override
+  String tokenClearModelBody(String model) {
+    return 'จะล้างสถิติ token และต้นทุนของ \"$model\" (ราคายังคงอยู่)';
+  }
+
+  @override
+  String tokenEditPricing(String model) {
+    return 'แก้ไขราคา · $model';
+  }
+
+  @override
+  String get tokenBillingMode => 'วิธีคิดเงิน';
+
+  @override
+  String get tokenPerToken => 'ต่อ token';
+
+  @override
+  String get tokenPerRequest => 'ต่อคำขอ';
+
+  @override
+  String get tokenPriceInCny => 'กรอกราคาเป็น ¥';
+
+  @override
+  String get tokenInputPrice => 'ราคาอินพุต (¥/1M)';
+
+  @override
+  String get tokenCachedInputPrice => 'ราคาอินพุตแคช (¥/1M)';
+
+  @override
+  String get tokenOutputPrice => 'ราคาเอาต์พุต (¥/1M)';
+
+  @override
+  String get tokenRequestPrice => 'ราคาต่อคำขอ (¥)';
+
+  @override
+  String get tokenSummary => 'สรุปการใช้งาน';
+
+  @override
+  String get tokenTotal => 'Token ทั้งหมด';
+
+  @override
+  String get tokenRequests => 'จำนวนคำขอ';
+
+  @override
+  String get tokenTotalCost => 'ต้นทุนรวม';
+
+  @override
+  String get tokenInput => 'Token อินพุต';
+
+  @override
+  String get tokenOutput => 'Token เอาต์พุต';
+
+  @override
+  String get tokenCacheHit => 'Token ที่แคชโดน';
+
+  @override
+  String get tokenCacheHitRate => 'อัตราแคชโดน';
+
+  @override
+  String get tokenDistribution => 'สัดส่วนการใช้โมเดล';
+
+  @override
+  String get tokenCellRequests => 'คำขอ';
+
+  @override
+  String get tokenCellInput => 'เข้า';
+
+  @override
+  String get tokenCellOutput => 'ออก';
+
+  @override
+  String get tokenCellCache => 'แคช';
+
+  @override
+  String get tokenCellCost => 'ต้นทุน';
+
+  @override
+  String get tokenEmptyTitle => 'ยังไม่มีสถิติ token';
+
+  @override
+  String get tokenEmptySubtitle =>
+      'เริ่มคุยแล้วระบบจะสะสมตามผู้ให้บริการ+โมเดล';
+
+  @override
+  String get tokenCompression => 'ประวัติการบีบอัด';
+
+  @override
+  String get aboutTitle => 'เกี่ยวกับ';
+
+  @override
+  String get aboutTagline => 'ผู้ช่วย AI ส่วนตัวหลายเอเจนต์ของคุณ';
+
+  @override
+  String get aboutSectionInfo => 'ข้อมูลแอป';
+
+  @override
+  String get aboutVersion => 'เวอร์ชัน';
+
+  @override
+  String get aboutBuild => 'บิลด์';
+
+  @override
+  String get aboutFramework => 'เฟรมเวิร์ก';
+
+  @override
+  String get aboutSectionCapabilities => 'ความสามารถ';
+
+  @override
+  String get aboutCapChat => 'แชทกับ AI';
+
+  @override
+  String get aboutCapImage => 'สร้างภาพ';
+
+  @override
+  String get aboutCapVideo => 'สร้างวิดีโอ';
+
+  @override
+  String get aboutCapWeb => 'ค้นหาเว็บ';
+
+  @override
+  String get aboutCapMemory => 'ระบบความจำ';
+
+  @override
+  String get aboutCapNotes => 'จัดการโน้ต';
+
+  @override
+  String get aboutSectionLicense => 'โอเพนซอร์ส';
+
+  @override
+  String get aboutViewLicenses => 'ดูสัญญาอนุญาตโอเพนซอร์ส';
+
+  @override
+  String get ackTitle => 'กิตติกรรมประกาศ';
+
+  @override
+  String get ackSapiens =>
+      'Sapiens AI คือบริษัทแม่ของ Agnes AI มุ่งพัฒนาโมเดล AI หลายโหมดและโครงสร้างพื้นฐานขั้นสูง เพื่อสนับสนุนแอปอัจฉริยะ แอปสร้างสรรค์ และผลิตภัณฑ์เชิงโต้ตอบรุ่นต่อไป';
+
+  @override
+  String get ackSlogan => 'AI ระดับโลกสำหรับทุกคน';
+
+  @override
+  String get ackMission =>
+      'ผ่าน Agnes AI เราต้องการลดอุปสรรคในการใช้ AI คุณภาพสูง ให้นักพัฒนา ครีเอเตอร์ ทีมสตาร์ทอัป และองค์กรนำ AI ขั้นสูงไปใช้ในผลิตภัณฑ์และธุรกิจได้ง่าย เสถียร และประหยัดขึ้น';
+
+  @override
+  String get ackBelief =>
+      'เราเชื่อว่า AI ระดับโลกไม่ควรเป็นของสถาบันใหญ่เพียงไม่กี่แห่ง แต่ควรเป็นพื้นฐานที่นักพัฒนาทุกคนใช้ได้ ทุกผลิตภัณฑ์นำไปรวมได้ และผู้ใช้ทุกคนได้ประโยชน์';
+
+  @override
+  String get ackAgnesSlogan => 'Agnes AI — AI ระดับโลกสำหรับทุกคน';
+
+  @override
+  String get ackMediaCredit =>
+      'การสร้างภาพและวิดีโอในโปรเจกต์นี้ใช้โมเดลขนาดใหญ่ที่ Agnes AI เปิดให้ใช้ฟรี';
+
+  @override
+  String get ackThanks =>
+      'ขอบคุณ Sapiens AI ที่เปิดให้ทุกคนเข้าถึง AI ระดับโลก';
+
+  @override
+  String get speechTitle => 'บริการเสียง';
+
+  @override
+  String get speechSample =>
+      'นี่คือข้อความทดสอบการสังเคราะห์เสียง เพื่อฟังตัวอย่างบริการเสียงปัจจุบัน';
+
+  @override
+  String get speechSaved => 'บันทึกการตั้งค่าบริการเสียงแล้ว';
+
+  @override
+  String get speechSectionVendor => 'ผู้ให้บริการ';
+
+  @override
+  String get speechStop => 'หยุดอ่าน';
+
+  @override
+  String get speechSaveConfig => 'บันทึกการตั้งค่า';
+
+  @override
+  String get speechPreview => 'ลองฟัง';
+
+  @override
+  String get speechModel => 'โมเดล';
+
+  @override
+  String get speechModelHint => 'gpt-4o-mini-tts ฯลฯ';
+
+  @override
+  String get speechVoiceIdHint =>
+      'เว้นว่างเพื่อใช้ค่าเริ่มต้นของผู้ให้บริการ (เช่น alloy)';
+
+  @override
+  String get speechReadVoice => 'เสียงอ่านออกเสียง';
+
+  @override
+  String get speechDefault => 'ค่าเริ่มต้น';
+
+  @override
+  String get speechInstallVoices => 'ติดตั้งชุดเสียง';
+
+  @override
+  String get speechSystemSettings => 'ตั้งค่าระบบ';
+
+  @override
+  String get speechRate => 'ความเร็วเสียง';
+
+  @override
+  String get speechPitch => 'ระดับเสียง';
+
+  @override
+  String get ttsOpenSettingsFailed =>
+      'เปิดการตั้งค่าเสียงของระบบไม่ได้ โปรดไปที่: ตั้งค่าระบบ → เอาต์พุตการอ่านออกเสียง (TTS)';
+
+  @override
+  String get ttsCurrent => 'ที่เลือกอยู่';
+
+  @override
+  String get ttsDefaultVoice => 'ค่าเริ่มต้น (ตามระบบ)';
+
+  @override
+  String get ttsClear => 'ล้าง';
+
+  @override
+  String get ttsAvailable => 'เสียงที่ใช้ได้';
+
+  @override
+  String get ttsNoVoices =>
+      'ไม่พบเสียง TTS โปรดแตะปุ่มด้านล่างเพื่อติดตั้งชุดเสียงในการตั้งค่าระบบ';
+
+  @override
+  String get ttsOpenSystem => 'เปิดการตั้งค่าเสียงของระบบ';
+
+  @override
+  String get ttsOpenSystemSub => 'ติดตั้ง / เลือกชุดเสียงภาษาอื่นเพิ่มในระบบ';
+
+  @override
+  String get ttsGo => 'ไป';
+
+  @override
+  String get ttsTip =>
+      'เคล็ดลับ: Android ไม่อนุญาตให้แอปดาวน์โหลดข้อมูลเสียง TTS โดยตรง ชุดเสียงจัดการโดยระบบ \"เอาต์พุตการอ่านออกเสียง (TTS)\" (เช่น Google TTS) เลือกเสียงที่ติดตั้งแล้วในหน้านี้ หรือกดปุ่มด้านบนเพื่อไปติดตั้งเพิ่มในระบบ';
+
+  @override
+  String get ttsChineseBadge => 'จีน';
 }

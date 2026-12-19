@@ -11,6 +11,8 @@ import 'package:personal_agent_app/services/tts_settings.dart';
 import 'package:personal_agent_app/widgets/tts_settings_page.dart';
 import 'package:personal_agent_app/l10n/app_localizations.dart';
 
+final _l = lookupAppLocalizations(const Locale('th'));
+
 /// 回归守卫：当当前 TTS 厂商是 HTTP 类（OpenAI 等）时，
 /// [TtsService.availableVoices] 返回 `const []`（不可修改列表）。
 /// 旧代码直接在上面 .sort() 会抛
@@ -68,11 +70,11 @@ locale: const Locale('th'),
 
     // 空语音列表的空状态文案应出现。
     expect(
-      find.text('未读到任何 TTS 语音。请点击下方按钮在系统设置中安装语音包。'),
+      find.text(_l.ttsNoVoices),
       findsOneWidget,
     );
     // 当前选择 / 可用语音 等分区标题仍在。
-    expect(find.text('当前选择'), findsOneWidget);
-    expect(find.text('可用语音'), findsOneWidget);
+    expect(find.text(_l.ttsCurrent), findsOneWidget);
+    expect(find.text(_l.ttsAvailable), findsOneWidget);
   });
 }

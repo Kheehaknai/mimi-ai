@@ -1151,4 +1151,273 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchSearching => 'Searching…';
+
+  @override
+  String get tokenTitle => 'Token usage';
+
+  @override
+  String get tokenModelDetails => 'Model details';
+
+  @override
+  String get tokenTapToEdit => 'Tap a card to edit pricing';
+
+  @override
+  String get tokenClearAllTitle => 'Clear all stats';
+
+  @override
+  String get tokenClearAllBody =>
+      'Clears token and cost stats for all vendors/models (pricing is kept).';
+
+  @override
+  String get tokenClear => 'Clear';
+
+  @override
+  String get tokenClearModelTitle => 'Clear this model';
+
+  @override
+  String tokenClearModelBody(String model) {
+    return 'Clears token and cost stats for \"$model\" (pricing is kept).';
+  }
+
+  @override
+  String tokenEditPricing(String model) {
+    return 'Edit pricing · $model';
+  }
+
+  @override
+  String get tokenBillingMode => 'Billing mode';
+
+  @override
+  String get tokenPerToken => 'Per token';
+
+  @override
+  String get tokenPerRequest => 'Per request';
+
+  @override
+  String get tokenPriceInCny => 'Prices are entered in ¥';
+
+  @override
+  String get tokenInputPrice => 'Input price (¥/1M)';
+
+  @override
+  String get tokenCachedInputPrice => 'Cached input price (¥/1M)';
+
+  @override
+  String get tokenOutputPrice => 'Output price (¥/1M)';
+
+  @override
+  String get tokenRequestPrice => 'Price per request (¥)';
+
+  @override
+  String get tokenSummary => 'Summary';
+
+  @override
+  String get tokenTotal => 'Total tokens';
+
+  @override
+  String get tokenRequests => 'Requests';
+
+  @override
+  String get tokenTotalCost => 'Total cost';
+
+  @override
+  String get tokenInput => 'Input tokens';
+
+  @override
+  String get tokenOutput => 'Output tokens';
+
+  @override
+  String get tokenCacheHit => 'Cache-hit tokens';
+
+  @override
+  String get tokenCacheHitRate => 'Cache hit rate';
+
+  @override
+  String get tokenDistribution => 'Model usage distribution';
+
+  @override
+  String get tokenCellRequests => 'Req';
+
+  @override
+  String get tokenCellInput => 'In';
+
+  @override
+  String get tokenCellOutput => 'Out';
+
+  @override
+  String get tokenCellCache => 'Cache';
+
+  @override
+  String get tokenCellCost => 'Cost';
+
+  @override
+  String get tokenEmptyTitle => 'No token stats yet';
+
+  @override
+  String get tokenEmptySubtitle =>
+      'Stats accumulate by vendor + model after you chat';
+
+  @override
+  String get tokenCompression => 'Compression history';
+
+  @override
+  String get aboutTitle => 'About';
+
+  @override
+  String get aboutTagline => 'Your personal multi-agent AI assistant';
+
+  @override
+  String get aboutSectionInfo => 'App info';
+
+  @override
+  String get aboutVersion => 'Version';
+
+  @override
+  String get aboutBuild => 'Build';
+
+  @override
+  String get aboutFramework => 'Framework';
+
+  @override
+  String get aboutSectionCapabilities => 'Capabilities';
+
+  @override
+  String get aboutCapChat => 'AI chat';
+
+  @override
+  String get aboutCapImage => 'Image generation';
+
+  @override
+  String get aboutCapVideo => 'Video generation';
+
+  @override
+  String get aboutCapWeb => 'Web search';
+
+  @override
+  String get aboutCapMemory => 'Memory system';
+
+  @override
+  String get aboutCapNotes => 'Note management';
+
+  @override
+  String get aboutSectionLicense => 'Open source';
+
+  @override
+  String get aboutViewLicenses => 'View open-source licenses';
+
+  @override
+  String get ackTitle => 'Acknowledgements';
+
+  @override
+  String get ackSapiens =>
+      'Sapiens AI is the parent company of Agnes AI. It builds advanced multimodal AI models and infrastructure to power the next generation of intelligent, creative and interactive products.';
+
+  @override
+  String get ackSlogan => 'World-class AI for everyone.';
+
+  @override
+  String get ackMission =>
+      'Through Agnes AI we want to lower the barrier to high-quality AI, so developers, creators, startups and enterprises can bring advanced AI into their products and businesses more simply, reliably and affordably.';
+
+  @override
+  String get ackBelief =>
+      'We believe world-class AI should not belong to a few large institutions, but be a foundation every developer can use, every product can integrate, and every user can benefit from.';
+
+  @override
+  String get ackAgnesSlogan => 'Agnes AI — world-class AI for everyone.';
+
+  @override
+  String get ackMediaCredit =>
+      'Image and video generation in this project is powered by large models made freely available by Agnes AI.';
+
+  @override
+  String get ackThanks =>
+      'Thank you, Sapiens AI, for opening world-class AI to everyone.';
+
+  @override
+  String get speechTitle => 'Speech service';
+
+  @override
+  String get speechSample =>
+      'This is a speech synthesis test to preview the current voice service.';
+
+  @override
+  String get speechSaved => 'Speech service settings saved';
+
+  @override
+  String get speechSectionVendor => 'Vendor';
+
+  @override
+  String get speechStop => 'Stop reading';
+
+  @override
+  String get speechSaveConfig => 'Save settings';
+
+  @override
+  String get speechPreview => 'Preview';
+
+  @override
+  String get speechModel => 'Model';
+
+  @override
+  String get speechModelHint => 'gpt-4o-mini-tts, etc.';
+
+  @override
+  String get speechVoiceIdHint =>
+      'Leave blank for the vendor default (e.g. alloy)';
+
+  @override
+  String get speechReadVoice => 'Reading voice';
+
+  @override
+  String get speechDefault => 'Default';
+
+  @override
+  String get speechInstallVoices => 'Install voice packs';
+
+  @override
+  String get speechSystemSettings => 'System settings';
+
+  @override
+  String get speechRate => 'Speech rate';
+
+  @override
+  String get speechPitch => 'Pitch';
+
+  @override
+  String get ttsOpenSettingsFailed =>
+      'Unable to open system speech settings. Please go to: System settings → Text-to-speech output';
+
+  @override
+  String get ttsCurrent => 'Current selection';
+
+  @override
+  String get ttsDefaultVoice => 'Default (follows system)';
+
+  @override
+  String get ttsClear => 'Clear';
+
+  @override
+  String get ttsAvailable => 'Available voices';
+
+  @override
+  String get ttsNoVoices =>
+      'No TTS voices found. Tap the button below to install a voice pack in system settings.';
+
+  @override
+  String get ttsOpenSystem => 'Open system speech settings';
+
+  @override
+  String get ttsOpenSystemSub =>
+      'Install / choose more language voice packs in the system';
+
+  @override
+  String get ttsGo => 'Go';
+
+  @override
+  String get ttsTip =>
+      'Tip: Android does not let apps download TTS voice data directly; voice packs are managed by the system \"Text-to-speech output\" (e.g. Google TTS engine). Pick an installed voice here, or use the button above to install more voices in the system.';
+
+  @override
+  String get ttsChineseBadge => 'Chinese';
 }

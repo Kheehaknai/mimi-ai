@@ -2173,6 +2173,510 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Searching…'**
   String get searchSearching;
+
+  /// No description provided for @tokenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Token usage'**
+  String get tokenTitle;
+
+  /// No description provided for @tokenModelDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Model details'**
+  String get tokenModelDetails;
+
+  /// No description provided for @tokenTapToEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a card to edit pricing'**
+  String get tokenTapToEdit;
+
+  /// No description provided for @tokenClearAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all stats'**
+  String get tokenClearAllTitle;
+
+  /// No description provided for @tokenClearAllBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Clears token and cost stats for all vendors/models (pricing is kept).'**
+  String get tokenClearAllBody;
+
+  /// No description provided for @tokenClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get tokenClear;
+
+  /// No description provided for @tokenClearModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear this model'**
+  String get tokenClearModelTitle;
+
+  /// No description provided for @tokenClearModelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Clears token and cost stats for \"{model}\" (pricing is kept).'**
+  String tokenClearModelBody(String model);
+
+  /// No description provided for @tokenEditPricing.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit pricing · {model}'**
+  String tokenEditPricing(String model);
+
+  /// No description provided for @tokenBillingMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing mode'**
+  String get tokenBillingMode;
+
+  /// No description provided for @tokenPerToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Per token'**
+  String get tokenPerToken;
+
+  /// No description provided for @tokenPerRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Per request'**
+  String get tokenPerRequest;
+
+  /// No description provided for @tokenPriceInCny.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices are entered in ¥'**
+  String get tokenPriceInCny;
+
+  /// No description provided for @tokenInputPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Input price (¥/1M)'**
+  String get tokenInputPrice;
+
+  /// No description provided for @tokenCachedInputPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Cached input price (¥/1M)'**
+  String get tokenCachedInputPrice;
+
+  /// No description provided for @tokenOutputPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Output price (¥/1M)'**
+  String get tokenOutputPrice;
+
+  /// No description provided for @tokenRequestPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per request (¥)'**
+  String get tokenRequestPrice;
+
+  /// No description provided for @tokenSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get tokenSummary;
+
+  /// No description provided for @tokenTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total tokens'**
+  String get tokenTotal;
+
+  /// No description provided for @tokenRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get tokenRequests;
+
+  /// No description provided for @tokenTotalCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Total cost'**
+  String get tokenTotalCost;
+
+  /// No description provided for @tokenInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Input tokens'**
+  String get tokenInput;
+
+  /// No description provided for @tokenOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Output tokens'**
+  String get tokenOutput;
+
+  /// No description provided for @tokenCacheHit.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache-hit tokens'**
+  String get tokenCacheHit;
+
+  /// No description provided for @tokenCacheHitRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache hit rate'**
+  String get tokenCacheHitRate;
+
+  /// No description provided for @tokenDistribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Model usage distribution'**
+  String get tokenDistribution;
+
+  /// No description provided for @tokenCellRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Req'**
+  String get tokenCellRequests;
+
+  /// No description provided for @tokenCellInput.
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get tokenCellInput;
+
+  /// No description provided for @tokenCellOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get tokenCellOutput;
+
+  /// No description provided for @tokenCellCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache'**
+  String get tokenCellCache;
+
+  /// No description provided for @tokenCellCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get tokenCellCost;
+
+  /// No description provided for @tokenEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No token stats yet'**
+  String get tokenEmptyTitle;
+
+  /// No description provided for @tokenEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats accumulate by vendor + model after you chat'**
+  String get tokenEmptySubtitle;
+
+  /// No description provided for @tokenCompression.
+  ///
+  /// In en, this message translates to:
+  /// **'Compression history'**
+  String get tokenCompression;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal multi-agent AI assistant'**
+  String get aboutTagline;
+
+  /// No description provided for @aboutSectionInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'App info'**
+  String get aboutSectionInfo;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get aboutVersion;
+
+  /// No description provided for @aboutBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Build'**
+  String get aboutBuild;
+
+  /// No description provided for @aboutFramework.
+  ///
+  /// In en, this message translates to:
+  /// **'Framework'**
+  String get aboutFramework;
+
+  /// No description provided for @aboutSectionCapabilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Capabilities'**
+  String get aboutSectionCapabilities;
+
+  /// No description provided for @aboutCapChat.
+  ///
+  /// In en, this message translates to:
+  /// **'AI chat'**
+  String get aboutCapChat;
+
+  /// No description provided for @aboutCapImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image generation'**
+  String get aboutCapImage;
+
+  /// No description provided for @aboutCapVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video generation'**
+  String get aboutCapVideo;
+
+  /// No description provided for @aboutCapWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Web search'**
+  String get aboutCapWeb;
+
+  /// No description provided for @aboutCapMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory system'**
+  String get aboutCapMemory;
+
+  /// No description provided for @aboutCapNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Note management'**
+  String get aboutCapNotes;
+
+  /// No description provided for @aboutSectionLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source'**
+  String get aboutSectionLicense;
+
+  /// No description provided for @aboutViewLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'View open-source licenses'**
+  String get aboutViewLicenses;
+
+  /// No description provided for @ackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledgements'**
+  String get ackTitle;
+
+  /// No description provided for @ackSapiens.
+  ///
+  /// In en, this message translates to:
+  /// **'Sapiens AI is the parent company of Agnes AI. It builds advanced multimodal AI models and infrastructure to power the next generation of intelligent, creative and interactive products.'**
+  String get ackSapiens;
+
+  /// No description provided for @ackSlogan.
+  ///
+  /// In en, this message translates to:
+  /// **'World-class AI for everyone.'**
+  String get ackSlogan;
+
+  /// No description provided for @ackMission.
+  ///
+  /// In en, this message translates to:
+  /// **'Through Agnes AI we want to lower the barrier to high-quality AI, so developers, creators, startups and enterprises can bring advanced AI into their products and businesses more simply, reliably and affordably.'**
+  String get ackMission;
+
+  /// No description provided for @ackBelief.
+  ///
+  /// In en, this message translates to:
+  /// **'We believe world-class AI should not belong to a few large institutions, but be a foundation every developer can use, every product can integrate, and every user can benefit from.'**
+  String get ackBelief;
+
+  /// No description provided for @ackAgnesSlogan.
+  ///
+  /// In en, this message translates to:
+  /// **'Agnes AI — world-class AI for everyone.'**
+  String get ackAgnesSlogan;
+
+  /// No description provided for @ackMediaCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Image and video generation in this project is powered by large models made freely available by Agnes AI.'**
+  String get ackMediaCredit;
+
+  /// No description provided for @ackThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you, Sapiens AI, for opening world-class AI to everyone.'**
+  String get ackThanks;
+
+  /// No description provided for @speechTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech service'**
+  String get speechTitle;
+
+  /// No description provided for @speechSample.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a speech synthesis test to preview the current voice service.'**
+  String get speechSample;
+
+  /// No description provided for @speechSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech service settings saved'**
+  String get speechSaved;
+
+  /// No description provided for @speechSectionVendor.
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor'**
+  String get speechSectionVendor;
+
+  /// No description provided for @speechStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop reading'**
+  String get speechStop;
+
+  /// No description provided for @speechSaveConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Save settings'**
+  String get speechSaveConfig;
+
+  /// No description provided for @speechPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get speechPreview;
+
+  /// No description provided for @speechModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get speechModel;
+
+  /// No description provided for @speechModelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'gpt-4o-mini-tts, etc.'**
+  String get speechModelHint;
+
+  /// No description provided for @speechVoiceIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank for the vendor default (e.g. alloy)'**
+  String get speechVoiceIdHint;
+
+  /// No description provided for @speechReadVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading voice'**
+  String get speechReadVoice;
+
+  /// No description provided for @speechDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get speechDefault;
+
+  /// No description provided for @speechInstallVoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Install voice packs'**
+  String get speechInstallVoices;
+
+  /// No description provided for @speechSystemSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'System settings'**
+  String get speechSystemSettings;
+
+  /// No description provided for @speechRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech rate'**
+  String get speechRate;
+
+  /// No description provided for @speechPitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch'**
+  String get speechPitch;
+
+  /// No description provided for @ttsOpenSettingsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open system speech settings. Please go to: System settings → Text-to-speech output'**
+  String get ttsOpenSettingsFailed;
+
+  /// No description provided for @ttsCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current selection'**
+  String get ttsCurrent;
+
+  /// No description provided for @ttsDefaultVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Default (follows system)'**
+  String get ttsDefaultVoice;
+
+  /// No description provided for @ttsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get ttsClear;
+
+  /// No description provided for @ttsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available voices'**
+  String get ttsAvailable;
+
+  /// No description provided for @ttsNoVoices.
+  ///
+  /// In en, this message translates to:
+  /// **'No TTS voices found. Tap the button below to install a voice pack in system settings.'**
+  String get ttsNoVoices;
+
+  /// No description provided for @ttsOpenSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Open system speech settings'**
+  String get ttsOpenSystem;
+
+  /// No description provided for @ttsOpenSystemSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Install / choose more language voice packs in the system'**
+  String get ttsOpenSystemSub;
+
+  /// No description provided for @ttsGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go'**
+  String get ttsGo;
+
+  /// No description provided for @ttsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: Android does not let apps download TTS voice data directly; voice packs are managed by the system \"Text-to-speech output\" (e.g. Google TTS engine). Pick an installed voice here, or use the button above to install more voices in the system.'**
+  String get ttsTip;
+
+  /// No description provided for @ttsChineseBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Chinese'**
+  String get ttsChineseBadge;
 }
 
 class _AppLocalizationsDelegate

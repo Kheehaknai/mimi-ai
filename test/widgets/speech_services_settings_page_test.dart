@@ -9,6 +9,8 @@ import 'package:personal_agent_app/services/tts_service_config.dart';
 import 'package:personal_agent_app/widgets/speech_services_settings_page.dart';
 import 'package:personal_agent_app/l10n/app_localizations.dart';
 
+final _l = lookupAppLocalizations(const Locale('th'));
+
 /// 与 tts_settings_test 一致：mock path_provider 通道，避免 Windows 下挂起。
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -44,9 +46,9 @@ locale: const Locale('th'),
 
   testWidgets('默认 system：显示朗读语音/安装语音包，不显示 HTTP 配置', (tester) async {
     await pumpPage(tester);
-    expect(find.text('语音服务'), findsOneWidget);
-    expect(find.text('朗读语音'), findsOneWidget);
-    expect(find.text('安装语音包'), findsOneWidget);
+    expect(find.text(_l.speechTitle), findsOneWidget);
+    expect(find.text(_l.speechReadVoice), findsOneWidget);
+    expect(find.text(_l.speechInstallVoices), findsOneWidget);
     expect(find.text('Base URL'), findsNothing);
   });
 
