@@ -79,20 +79,17 @@ class AgentStorage {
     return seeds;
   }
 
-  static const _searchTools = [
-    'searxng_search',
-    'tavily_search',
-    'web_fetch',
-    'tool_search',
-    'defer_execute_tool',
-  ];
+  /// Search tools for sub-agents. `tool_search` / `defer_execute_tool` are
+  /// deliberately NOT here: `defer_execute_tool` calls the registry without a
+  /// second readOnly check, so only the coordinator gets them.
+  static const _searchTools = ['searxng_search', 'tavily_search', 'web_fetch'];
 
   static const Map<String, _SeedInfo> _seedInfo = {
     'serve': _SeedInfo(
       role:
           'ผู้ประสานงานหลัก ต้อนรับ ซักถามความต้องการ ส่งงานให้ทีม และสรุปผลให้ผู้ใช้',
       avatar: 'เ',
-      tools: _searchTools,
+      tools: [..._searchTools, 'tool_search', 'defer_execute_tool'],
     ),
     'pm': _SeedInfo(
       role: 'แตกคำขอเป็นงานย่อย กำหนดลำดับและเกณฑ์ความสำเร็จ',
