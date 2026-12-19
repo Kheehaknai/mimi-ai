@@ -8,6 +8,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../core/service_locator.dart';
 import '../core/studio_roster.dart';
 import '../services/agent_activity_hub.dart';
+import 'office_characters.dart';
 import 'office_crowd.dart';
 import 'office_game.dart';
 import 'office_layout.dart';
@@ -31,12 +32,18 @@ class OfficeScreen extends StatefulWidget {
 
 class _OfficeScreenState extends State<OfficeScreen> {
   ui.Image? _background;
+  OfficeCharacterPainter? _characters;
 
   @override
   void initState() {
     super.initState();
     loadOfficeBackground(rootBundle).then((img) {
       if (mounted && img != null) setState(() => _background = img);
+    });
+    ImageCharacterPainter.load(rootBundle).then((images) {
+      if (mounted && images != null) {
+        setState(() => _characters = ImageCharacterPainter(images));
+      }
     });
   }
 
@@ -57,7 +64,7 @@ class _OfficeScreenState extends State<OfficeScreen> {
           if (showMockWhenEmpty && snap.tasks.isEmpty && h.agentStatus.isEmpty) {
             snap = OfficeSnapshot.mock();
           }
-          return OfficeView(snapshot: snap, background: _background);
+          return OfficeView(snapshot: snap, background: _background, characters: _characters);
         },
       ),
     );
@@ -90,6 +97,9 @@ class OfficeView extends StatefulWidget {
   /// Decoded office picture (null = plain background).
   final ui.Image? background;
 
+  /// Character artwork; null = the code-drawn fallback.
+  final OfficeCharacterPainter? characters;
+
   /// Tests only: draw seat anchors / clip lines / tap areas.
   final bool debugSeats;
 
@@ -98,6 +108,9 @@ class OfficeView extends StatefulWidget {
 
   /// Tests only: a seeded crowd advanced by hand.
   final OfficeCrowd? crowd;
+
+  /// Zoom buttons on screen (tests turn them off for clean pictures).
+  final bool showControls;
 
   /// Starting zoom (1 = whole picture) and picture point at the view center.
   final double initialZoom;
@@ -110,9 +123,11 @@ class OfficeView extends StatefulWidget {
     this.fontFamilyFallback,
     this.animate = true,
     this.background,
+    this.characters,
     this.debugSeats = false,
     this.debugPaths = false,
     this.crowd,
+    this.showControls = true,
     this.initialZoom = 1,
     this.initialCenter,
   });
@@ -143,6 +158,7 @@ class _OfficeViewState extends State<OfficeView> {
         fontFamilyFallback: widget.fontFamilyFallback,
         animate: widget.animate,
         background: widget.background,
+        characters: widget.characters ?? const CodeCharacterPainter(),
         debugSeats: widget.debugSeats,
         debugPaths: widget.debugPaths,
         crowd: widget.crowd,
@@ -156,6 +172,7 @@ class _OfficeViewState extends State<OfficeView> {
   void didUpdateWidget(OfficeView old) {
     super.didUpdateWidget(old);
     _game?.background = widget.background;
+    _game?.characters = widget.characters ?? const CodeCharacterPainter();
     _game?.setData(widget.snapshot, OfficeStrings.of(context));
   }
 
@@ -276,11 +293,12 @@ class _OfficeViewState extends State<OfficeView> {
                           );
                           if (spec != null) _openDetails(spec);
                         },
-                        child: GameWidget(game: _game!),
+                        child: ClipRect(child: GameWidget(game: _game!)),
                       ),
                     ),
                   ),
-                  Positioned(
+                  if (widget.showControls)
+                    Positioned(
                     right: 8,
                     bottom: 8,
                     child: Column(

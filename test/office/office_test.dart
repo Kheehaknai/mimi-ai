@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_agent_app/core/studio_roster.dart';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
+import 'package:personal_agent_app/office/office_characters.dart';
 import 'package:personal_agent_app/office/office_crowd.dart';
 import 'package:personal_agent_app/office/office_layout.dart';
 import 'package:personal_agent_app/office/office_screen.dart';
@@ -40,6 +42,7 @@ OfficeSnapshot _allStatuses() => OfficeSnapshot(
 
 void main() {
   setUpAll(loadGoldenFonts);
+  characterCloseUps();
 
   void phone(WidgetTester tester) {
     tester.view.physicalSize = const Size(400, 480);
@@ -63,8 +66,9 @@ void main() {
         expect(s.tap.left, greaterThanOrEqualTo(0), reason: s.agent);
         expect(s.tap.right, lessThanOrEqualTo(1), reason: s.agent);
         expect(s.tap.bottom, lessThanOrEqualTo(1), reason: s.agent);
-        final headTop = s.anchor.dy - s.width * OfficeLayout.imageW / OfficeLayout.imageH;
+        final headTop = (s.sitFeet.dy - s.sizePx) / OfficeLayout.imageH;
         expect(headTop, greaterThan(0), reason: '${s.agent} head inside picture');
+        expect(s.sizePx, closeTo(OfficeLayout.figureSize * OfficeLayout.imageW, 1e-9), reason: s.agent);
       }
     });
 
@@ -196,6 +200,7 @@ void main() {
     testWidgets('300 animated frames stay far below a 60 fps budget', (tester) async {
       phone(tester);
       final bg = await tester.runAsync(loadOfficeBg);
+      final characters = await tester.runAsync(loadCharacterPainter);
       final calm = OfficeSnapshot(
         tasks: const [],
         statusByKey: {
@@ -210,6 +215,7 @@ void main() {
           body: OfficeView(
             snapshot: calm,
             background: bg,
+            characters: characters,
             crowd: OfficeCrowd(random: math.Random(2), minCalm: 1, maxCalm: 2),
           ),
         ),
@@ -244,9 +250,11 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final bg = await tester.runAsync(loadOfficeBg);
+      final characters = await tester.runAsync(loadCharacterPainter);
       await tester.pumpWidget(testApp(
         Scaffold(
           body: OfficeView(
+            characters: characters,
             snapshot: snap,
             animate: false,
             background: bg,
@@ -366,6 +374,192 @@ void main() {
       await expectLater(
         find.byType(OfficeView),
         matchesGoldenFile('goldens/office_mock_en.png'),
+      );
+    }, skip: !goldenFontsAvailable);
+  });
+}
+
+/// Close-up frames of the character artwork (seat, statuses, walking, doors).
+/// Kept in its own file section so the goldens are easy to find.
+void characterCloseUps() {
+  const cellW = 240.0, cellH = 300.0;
+
+  Widget cell(
+    OfficeSnapshot snap, {
+    required OfficeCharacterPainter? characters,
+    required ui.Image? bg,
+    required Offset center,
+    double zoom = 5,
+    OfficeCrowd? crowd,
+  }) =>
+      SizedBox(
+        width: cellW,
+        height: cellH,
+        child: OfficeView(
+          snapshot: snap,
+          animate: false,
+          background: bg,
+          characters: characters,
+          crowd: crowd,
+          showControls: false,
+          initialZoom: zoom,
+          initialCenter: center,
+          fontFamily: 'TestLatin',
+          fontFamilyFallback: const ['TestThai'],
+        ),
+      );
+
+  group('character close-ups', () {
+    testWidgets('one seat, six statuses (dev) + unknown', (tester) async {
+      tester.view.physicalSize = const Size(cellW * 4, cellH * 2);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final bg = await tester.runAsync(loadOfficeBg);
+      final characters = await tester.runAsync(loadCharacterPainter);
+      final statuses = <AgentStatus?>[
+        AgentStatus.idle,
+        AgentStatus.thinking,
+        AgentStatus.replied,
+        AgentStatus.error,
+        AgentStatus.timeout,
+        AgentStatus.cancelled,
+        null,
+      ];
+      await tester.pumpWidget(testApp(
+        Scaffold(
+          body: Wrap(
+            children: [
+              for (final s in statuses)
+                cell(
+                  OfficeSnapshot(
+                    tasks: const [],
+                    statusByKey: {if (s != null) 'dev': s},
+                  ),
+                  characters: characters,
+                  bg: bg,
+                  center: const Offset(307, 235),
+                ),
+            ],
+          ),
+        ),
+        locale: const Locale('th'),
+        fonts: true,
+      ));
+      await tester.pump();
+      await tester.pump();
+      await expectLater(
+        find.byType(Scaffold),
+        matchesGoldenFile('goldens/characters_statuses.png'),
+      );
+    }, skip: !goldenFontsAvailable);
+
+    testWidgets('walking in four beats (feet alternate), hall', (tester) async {
+      tester.view.physicalSize = const Size(cellW * 4, cellH);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final bg = await tester.runAsync(loadOfficeBg);
+      final characters = await tester.runAsync(loadCharacterPainter);
+      final snap = OfficeSnapshot(
+        tasks: [
+          TaskRecord(
+            id: 't',
+            groupId: 'g',
+            agentId: 'u-qa',
+            agentName: StudioRoster.qa.name,
+            brief: 'b',
+            state: TaskState.running,
+            createdAt: DateTime(2026),
+          ),
+        ],
+        statusByKey: {'serve': AgentStatus.replied, 'qa': AgentStatus.thinking},
+      );
+      OfficeCrowd walker(double phase) {
+        final c = OfficeCrowd(random: math.Random(1))..sync(snap);
+        for (var i = 0; i < 24; i++) {
+          c.update(0.05); // 1.2 s of walking
+        }
+        c.actor('serve').walkPhase = phase;
+        return c;
+      }
+
+      final crowds = [0.0, math.pi / 2, math.pi, 3 * math.pi / 2].map(walker).toList();
+      final at = crowds.first.actor('serve').pos;
+      expect(crowds.first.actor('serve').mode, ActorMode.delivering);
+      await tester.pumpWidget(testApp(
+        Scaffold(
+          body: Row(
+            children: [
+              for (final c in crowds)
+                cell(snap,
+                    characters: characters,
+                    bg: bg,
+                    crowd: c,
+                    center: at.translate(0, -25)),
+            ],
+          ),
+        ),
+        locale: const Locale('th'),
+        fonts: true,
+      ));
+      await tester.pump();
+      await tester.pump();
+      await expectLater(
+        find.byType(Scaffold),
+        matchesGoldenFile('goldens/characters_walk_4beats.png'),
+      );
+    }, skip: !goldenFontsAvailable);
+
+    testWidgets('standing next to a door and a chair (scale check)', (tester) async {
+      tester.view.physicalSize = const Size(cellW * 2, cellH);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final bg = await tester.runAsync(loadOfficeBg);
+      final characters = await tester.runAsync(loadCharacterPainter);
+      final snap = OfficeSnapshot(
+        tasks: [
+          TaskRecord(
+            id: 't',
+            groupId: 'g',
+            agentId: 'u-dev',
+            agentName: StudioRoster.dev.name,
+            brief: 'b',
+            state: TaskState.running,
+            createdAt: DateTime(2026),
+          ),
+        ],
+        statusByKey: {'serve': AgentStatus.replied, 'dev': AgentStatus.thinking},
+      );
+      final c = OfficeCrowd(random: math.Random(1))..sync(snap);
+      // walk the coordinator until she is at the door of the production room
+      for (var i = 0; i < 20 * 3; i++) {
+        c.update(0.05);
+      }
+      await tester.pumpWidget(testApp(
+        Scaffold(
+          body: Row(
+            children: [
+              cell(snap,
+                  characters: characters,
+                  bg: bg,
+                  crowd: c,
+                  zoom: 4,
+                  center: c.actor('serve').pos.translate(0, -40)),
+              cell(snap,
+                  characters: characters,
+                  bg: bg,
+                  zoom: 4,
+                  center: const Offset(370, 255)),
+            ],
+          ),
+        ),
+        locale: const Locale('th'),
+        fonts: true,
+      ));
+      await tester.pump();
+      await tester.pump();
+      await expectLater(
+        find.byType(Scaffold),
+        matchesGoldenFile('goldens/characters_scale_check.png'),
       );
     }, skip: !goldenFontsAvailable);
   });

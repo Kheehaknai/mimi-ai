@@ -16,6 +16,17 @@ class OfficeLayout {
   static const double imageH = 1278;
   static const Size imageSize = Size(imageW, imageH);
 
+  /// Height of a standing figure (feet to top of head) as a fraction of the
+  /// picture width. About 1.4 × the height of an office chair in the picture
+  /// (a chair is ~56 px, the picture 1230 px wide); 0.06 gives 1.3 ×, but the
+  /// characters were hard to read. The one place to rescale
+  /// every character.
+  static const double figureSize = 0.065;
+
+  /// Share of the figure that shows above the desk / chair when sitting; the
+  /// rest is cut by the clip line.
+  static const double sitVisible = 0.62;
+
   /// Seats, in the order shown by the debug overlay (1..10).
   static const List<SeatSpec> seats = [
     // Front office: the reception desk in the middle of the building.
@@ -23,7 +34,6 @@ class OfficeLayout {
       agent: 'serve',
       screen: Rect.fromLTRB(683 / imageW, 497 / imageH, 727 / imageW, 535 / imageH),
       anchor: Offset(655 / imageW, 552 / imageH),
-      width: 0.072,
       clipY: 548 / imageH,
       tap: Rect.fromLTRB(585 / imageW, 440 / imageH, 830 / imageW, 610 / imageH),
     ),
@@ -32,7 +42,6 @@ class OfficeLayout {
       agent: 'pm',
       screen: Rect.fromLTRB(613 / imageW, 772 / imageH, 657 / imageW, 805 / imageH),
       anchor: Offset(633 / imageW, 868 / imageH),
-      width: 0.062,
       clipY: 862 / imageH,
       tap: Rect.fromLTRB(540 / imageW, 760 / imageH, 730 / imageW, 900 / imageH),
     ),
@@ -41,7 +50,6 @@ class OfficeLayout {
       agent: 'food',
       screen: Rect.fromLTRB(158 / imageW, 805 / imageH, 192 / imageW, 832 / imageH),
       anchor: Offset(170 / imageW, 902 / imageH),
-      width: 0.05,
       clipY: 896 / imageH,
       tap: Rect.fromLTRB(120 / imageW, 800 / imageH, 212 / imageW, 925 / imageH),
     ),
@@ -49,7 +57,6 @@ class OfficeLayout {
       agent: 'travel',
       screen: Rect.fromLTRB(225 / imageW, 805 / imageH, 257 / imageW, 832 / imageH),
       anchor: Offset(255 / imageW, 902 / imageH),
-      width: 0.05,
       clipY: 896 / imageH,
       tap: Rect.fromLTRB(214 / imageW, 800 / imageH, 330 / imageW, 925 / imageH),
     ),
@@ -58,7 +65,6 @@ class OfficeLayout {
       agent: 'fortune',
       screen: Rect.fromLTRB(1002 / imageW, 812 / imageH, 1035 / imageW, 836 / imageH),
       anchor: Offset(996 / imageW, 896 / imageH),
-      width: 0.05,
       clipY: 890 / imageH,
       tap: Rect.fromLTRB(950 / imageW, 800 / imageH, 1034 / imageW, 925 / imageH),
     ),
@@ -66,7 +72,6 @@ class OfficeLayout {
       agent: 'tcas',
       screen: Rect.fromLTRB(1002 / imageW, 812 / imageH, 1035 / imageW, 836 / imageH),
       anchor: Offset(1072 / imageW, 896 / imageH),
-      width: 0.05,
       clipY: 890 / imageH,
       tap: Rect.fromLTRB(1036 / imageW, 800 / imageH, 1130 / imageW, 925 / imageH),
     ),
@@ -75,7 +80,6 @@ class OfficeLayout {
       agent: 'dev',
       screen: Rect.fromLTRB(283 / imageW, 182 / imageH, 330 / imageW, 212 / imageH),
       anchor: Offset(307 / imageW, 268 / imageH),
-      width: 0.062,
       clipY: 262 / imageH,
       tap: Rect.fromLTRB(250 / imageW, 170 / imageH, 365 / imageW, 295 / imageH),
     ),
@@ -83,14 +87,12 @@ class OfficeLayout {
       agent: 'graphic',
       screen: Rect.fromLTRB(410 / imageW, 182 / imageH, 455 / imageW, 212 / imageH),
       anchor: Offset(433 / imageW, 268 / imageH),
-      width: 0.062,
       clipY: 262 / imageH,
       tap: Rect.fromLTRB(375 / imageW, 170 / imageH, 490 / imageW, 295 / imageH),
     ),
     SeatSpec(
       agent: 'video',
       anchor: Offset(385 / imageW, 505 / imageH),
-      width: 0.07,
       clipY: 500 / imageH,
       tap: Rect.fromLTRB(215 / imageW, 410 / imageH, 420 / imageW, 530 / imageH),
     ),
@@ -99,7 +101,6 @@ class OfficeLayout {
       agent: 'qa',
       screen: Rect.fromLTRB(893 / imageW, 178 / imageH, 935 / imageW, 208 / imageH),
       anchor: Offset(908 / imageW, 268 / imageH),
-      width: 0.062,
       clipY: 262 / imageH,
       tap: Rect.fromLTRB(830 / imageW, 170 / imageH, 990 / imageW, 295 / imageH),
     ),
@@ -132,14 +133,15 @@ class SeatSpec {
   /// `StudioAgentSpec.key`.
   final String agent;
 
-  /// Bottom-center of the character sprite, as picture fractions.
+  /// Where the character sits (x = middle of the chair, y = the chair seat),
+  /// as picture fractions.
   final Offset anchor;
-
-  /// Sprite width as a fraction of the picture width (sprite is square).
-  final double width;
 
   /// Everything below this y fraction is cut (hidden behind desk or chair).
   final double clipY;
+
+  /// Size multiplier on [OfficeLayout.figureSize] for this seat.
+  final double scale;
 
   /// Tap area, picture fractions.
   final Rect tap;
@@ -151,11 +153,21 @@ class SeatSpec {
   const SeatSpec({
     required this.agent,
     required this.anchor,
-    required this.width,
     required this.clipY,
     required this.tap,
     this.screen,
+    this.scale = 1,
   });
+
+  /// Figure height in picture pixels.
+  double get sizePx => OfficeLayout.figureSize * scale * OfficeLayout.imageW;
+
+  /// Where the sitting figure's feet would be (below the clip line, so only
+  /// [OfficeLayout.sitVisible] of the figure shows), in picture pixels.
+  Offset get sitFeet => Offset(
+        anchor.dx * OfficeLayout.imageW,
+        clipY * OfficeLayout.imageH + (1 - OfficeLayout.sitVisible) * sizePx,
+      );
 }
 
 class RoomLabel {

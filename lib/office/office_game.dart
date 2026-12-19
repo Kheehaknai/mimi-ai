@@ -29,7 +29,7 @@ class OfficeGame extends FlameGame {
   OfficeStrings strings;
   final String? fontFamily;
   final List<String>? fontFamilyFallback;
-  final OfficeCharacterPainter characters;
+  OfficeCharacterPainter characters;
 
   /// Who is where (sitting, strolling, delivering). Tests may inject a seeded
   /// crowd and advance it by hand.
@@ -216,15 +216,15 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     final spec = _spec(seat);
     final status = g.snapshot.statusByKey[spec.key];
     final color = OfficePalette.agent(status);
-    final w = seat.width * OfficeLayout.imageW;
+    final w = seat.sizePx;
     final ax = seat.anchor.dx * OfficeLayout.imageW;
-    final ay = seat.anchor.dy * OfficeLayout.imageH;
     final clipY = seat.clipY * OfficeLayout.imageH;
+    final feetY = seat.sitFeet.dy;
     final t = g.clock + _offset(seat);
 
     // Soft status glow on the floor under the character.
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(ax, clipY), width: w * 1.15, height: w * 0.32),
+      Rect.fromCenter(center: Offset(ax, clipY), width: w * 0.9, height: w * 0.26),
       Paint()..color = color.withValues(alpha: status == null ? 0.18 : 0.38),
     );
 
@@ -236,7 +236,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
       final phase = t % period;
       if (phase < 0.7) rot = math.sin(phase / 0.7 * math.pi) * 0.04;
       if (status == AgentStatus.thinking) {
-        dy = -math.sin(g.clock * 4 + _offset(seat)).abs() * w * 0.04;
+        dy = -math.sin(g.clock * 4 + _offset(seat)).abs() * w * 0.03;
       } else if (status == AgentStatus.error) {
         dx = math.sin(g.clock * 30) * w * 0.012;
       }
@@ -246,7 +246,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
       dy += w * 0.04;
     }
 
-    _beginLook(canvas, status, Rect.fromLTWH(ax - w, ay - w * 1.5, w * 2, w * 2));
+    _beginLook(canvas, status, Rect.fromLTWH(ax - w, feetY - w * 1.5, w * 2, w * 2));
     canvas.clipRect(Rect.fromLTRB(-1e5, -1e5, 1e5, clipY));
     canvas
       ..translate(ax + dx, clipY + dy)
@@ -257,7 +257,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
       canvas,
       spec.key,
       status,
-      Rect.fromLTWH(ax - w / 2, ay - w, w, w),
+      Rect.fromLTWH(ax - w / 2, feetY - w, w, w),
       CharacterPose.sitting,
     );
     canvas.restore();
@@ -268,23 +268,22 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     final spec = _spec(seat);
     final actor = g.crowd.actor(seat.agent);
     final status = g.snapshot.statusByKey[spec.key];
-    final w = seat.width * OfficeLayout.imageW;
-    final legs = w * g.characters.legsFraction;
+    final w = seat.sizePx;
     final walking = actor.walking;
     final phase = actor.walkPhase;
 
     final bob = walking ? math.sin(phase).abs() : 0.0;
-    final tilt = walking ? math.sin(phase) * 0.07 : 0.0;
+    final tilt = walking ? math.sin(phase) * 0.09 : 0.0;
     final sy = walking
-        ? 1 + 0.04 * math.sin(phase * 2)
+        ? 1 + 0.045 * math.sin(phase * 2)
         : 1 + 0.012 * math.sin((g.clock + _offset(seat)) * 1.8);
 
     // Shadow under the feet (shrinks a little while the body is up).
     canvas.drawOval(
       Rect.fromCenter(
         center: actor.pos,
-        width: w * (0.7 - 0.08 * bob),
-        height: w * 0.16,
+        width: w * (0.62 - 0.08 * bob),
+        height: w * 0.14,
       ),
       Paint()..color = OfficePalette.shadow,
     );
@@ -292,18 +291,21 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     _beginLook(
       canvas,
       status,
-      Rect.fromCenter(center: actor.pos.translate(0, -w * 0.6), width: w * 2, height: w * 2.4),
+      Rect.fromCenter(center: actor.pos.translate(0, -w * 0.5), width: w * 2, height: w * 2),
     );
+    // The figure always faces the viewer (no mirroring), so things it holds
+    // stay in the right hand.
     canvas
-      ..translate(actor.pos.dx, actor.pos.dy - bob * w * 0.06)
+      ..translate(actor.pos.dx, actor.pos.dy - bob * w * 0.07)
       ..rotate(tilt)
-      ..scale(actor.facingLeft ? -1 : 1, sy);
+      ..scale(1, sy);
     g.characters.paint(
       canvas,
       spec.key,
       status,
-      Rect.fromLTWH(-w / 2, -w - legs, w, w),
+      Rect.fromLTWH(-w / 2, -w, w, w),
       CharacterPose.standing,
+      walkPhase: walking ? phase : null,
     );
     canvas.restore();
   }
@@ -338,13 +340,12 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     final actor = g.crowd.actor(seat.agent);
     final status = g.snapshot.statusByKey[spec.key];
     final color = OfficePalette.agent(status);
-    final w = seat.width * OfficeLayout.imageW;
-    final legs = w * g.characters.legsFraction;
+    final w = seat.sizePx;
 
     // Head top and feet depend on whether the agent sits or stands.
     final headTopImg = actor.sitting
-        ? Offset(seat.anchor.dx * OfficeLayout.imageW, seat.anchor.dy * OfficeLayout.imageH - w)
-        : actor.pos.translate(0, -w - legs);
+        ? Offset(seat.sitFeet.dx, seat.sitFeet.dy - w)
+        : actor.pos.translate(0, -w);
     final feetImg = actor.sitting
         ? Offset(seat.anchor.dx * OfficeLayout.imageW, seat.clipY * OfficeLayout.imageH)
         : actor.pos;
@@ -462,7 +463,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
       final ax = s.anchor.dx * OfficeLayout.imageW;
       final ay = s.anchor.dy * OfficeLayout.imageH;
       final cy = s.clipY * OfficeLayout.imageH;
-      final w = s.width * OfficeLayout.imageW;
+      final w = s.sizePx;
       canvas.drawLine(Offset(ax - w / 2, cy), Offset(ax + w / 2, cy), clipPaint);
       canvas.drawCircle(Offset(ax, ay), 4, Paint()..color = OfficePalette.debugTap);
       final tp = TextPaint(

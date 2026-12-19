@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:personal_agent_app/office/office_characters.dart';
 
 /// Flutter's test font (Ahem) draws every glyph as a square, so the golden
 /// tests load fonts already installed on the Windows dev machine (no download,
@@ -49,4 +50,16 @@ Future<ui.Image> loadOfficeBg() async {
   final bytes = File('assets/office/office_bg.png').readAsBytesSync();
   final codec = await ui.instantiateImageCodec(bytes);
   return (await codec.getNextFrame()).image;
+}
+
+/// The ten character pictures straight from disk (same reason as
+/// [loadOfficeBg]). Call inside `tester.runAsync`.
+Future<OfficeCharacterPainter> loadCharacterPainter() async {
+  final out = <String, ui.Image>{};
+  for (final k in ImageCharacterPainter.keys) {
+    final bytes = File('assets/office/characters/$k.png').readAsBytesSync();
+    final codec = await ui.instantiateImageCodec(bytes);
+    out[k] = (await codec.getNextFrame()).image;
+  }
+  return ImageCharacterPainter(out);
 }
