@@ -5,6 +5,7 @@ import 'package:personal_agent_app/core/service_locator.dart';
 import 'package:personal_agent_app/models/agent.dart';
 import 'package:personal_agent_app/models/agent_group.dart';
 import 'package:personal_agent_app/models/chat_message.dart';
+import 'package:personal_agent_app/services/agent_activity_hub.dart';
 import 'package:personal_agent_app/services/agent_group_storage.dart';
 import 'package:personal_agent_app/services/agent_runner.dart';
 import 'package:personal_agent_app/services/agent_storage.dart';
@@ -143,7 +144,23 @@ class GroupChatController extends ChangeNotifier {
 
   /// dispose 后不再通知，避免 ChangeNotifier 断言崩溃。
   void _notify() {
+    _reportToHub();
     if (!_disposed) notifyListeners();
+  }
+
+  /// App-wide activity hub (Task Monitor / Office). Null in tests that do not register it.
+  AgentActivityHub? get _hub => getIt.isRegistered<AgentActivityHub>()
+      ? getIt<AgentActivityHub>()
+      : null;
+
+  /// Publishes the real agent statuses, also after the screen is closed
+  /// (runs continue in the background).
+  void _reportToHub() {
+    _hub?.reportStatuses(
+      groupId: groupId,
+      coordinatorId: _members.where((a) => a.isCoordinator).firstOrNull?.id,
+      statuses: Map.of(_agentStatus),
+    );
   }
 
   @override
@@ -489,6 +506,15 @@ class GroupChatController extends ChangeNotifier {
     }
     _dispatchCount++;
     _activeDispatches.add(DispatchRecord(agentName, brief));
+    final taskId = _hub?.startTask(
+      id: '${DateTime.now().microsecondsSinceEpoch}-$_dispatchCount',
+      groupId: groupId,
+      agentId: child.id,
+      agentName: child.name,
+      brief: brief,
+    );
+    ChildOutcome? childOutcome;
+    String? childResult;
     // 注册可取消的子任务句柄：供「停止」在派活执行期间中断它。
     // 该子 Agent 作为协调者可调度的「任务」，出错/超时/被终止时把结果回灌协调者。
     final childAbort = Completer<void>();
@@ -515,16 +541,35 @@ class GroupChatController extends ChangeNotifier {
           child,
           isolatedContext: isolated,
           abortSignal: childAbort,
-          onFinish: (o) => _applyOutcome(child.id, o),
+          onFinish: (o) {
+            childOutcome = o;
+            _applyOutcome(child.id, o);
+          },
         );
         final text = result.text;
+        childResult = text;
         _agentStatus[child.id] = AgentStatus.replied;
         _notify();
         return text;
       });
       return childText.isNotEmpty ? childText : '(The sub-agent returned no text.)';
+    } catch (_) {
+      childOutcome ??= ChildOutcome.error;
+      rethrow;
     } finally {
       _activeChildRuns.remove(child.id);
+      if (taskId != null) {
+        _hub?.finishTask(
+          taskId,
+          state: switch (childOutcome) {
+            ChildOutcome.error => TaskState.error,
+            ChildOutcome.timeout => TaskState.timeout,
+            ChildOutcome.cancelled => TaskState.cancelled,
+            ChildOutcome.ok || null => TaskState.done,
+          },
+          result: childResult,
+        );
+      }
     }
   }
 

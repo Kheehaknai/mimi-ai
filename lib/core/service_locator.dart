@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import '../services/foreground_service.dart';
+import '../services/agent_activity_hub.dart';
 import '../services/agent_group_storage.dart';
 import '../services/agent_storage.dart';
 import '../services/chat_storage.dart';
@@ -51,7 +52,8 @@ Future<void> configureDependencies() async {
     ..registerSingleton<SecureStorage>(SecureStorage())
     ..registerSingleton<ThemeService>(ThemeService())
     ..registerSingleton<VirtualFileSystem>(VirtualFileSystem())
-    ..registerSingleton<SkillRegistry>(SkillRegistry());
+    ..registerSingleton<SkillRegistry>(SkillRegistry())
+    ..registerSingleton<AgentActivityHub>(AgentActivityHub());
 
   // 注册内置能力插件（核心工具 + Skill + MCP）。初始化副作用（加载技能、
   // 连接 MCP）由 PluginRegistry.instance.init() 在 main 中执行。

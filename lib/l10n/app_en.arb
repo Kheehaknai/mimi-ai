@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "appTitle": "MIMI AI",
+  "@appTitle": {
+    "description": "Application name shown in the title bar and launcher."
+  }
+}
