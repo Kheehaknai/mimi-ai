@@ -21,7 +21,7 @@ void main() {
       // 末尾追加一条当前时间消息
       final last = history.last;
       expect(last['role'], 'system');
-      expect(last['content'], contains('当前时间：'));
+      expect(last['content'], contains('Current time: '));
       expect(last['content'], contains('2026'));
       expect(last['content'], contains('13:44'));
     });

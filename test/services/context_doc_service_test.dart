@@ -66,6 +66,16 @@ void main() {
         expect(ContextDocService.isProfileContentComplete(partial), isFalse);
       });
 
+      test('English template placeholder → false', () {
+        const tpl = '# USER.md\n- Call the user: (not set yet)\n- Tone & style: (not set yet)';
+        expect(ContextDocService.isProfileContentComplete(tpl), isFalse);
+      });
+
+      test('English name filled → true', () {
+        const filled = '# USER.md\n- Call the user: Alex\n- Tone & style: friendly';
+        expect(ContextDocService.isProfileContentComplete(filled), isTrue);
+      });
+
       test('昵称带前导空格也算填实', () {
         const filled = '# USER.md\n- 怎么称呼： 小张';
         expect(ContextDocService.isProfileContentComplete(filled), isTrue);
@@ -75,8 +85,8 @@ void main() {
     group('read', () {
       test('returns knowledge placeholder for knowledge doc', () async {
         final content = await service.read(ContextDoc.knowledge);
-        expect(content, contains('知识库'));
-        expect(content, contains('8 个文件'));
+        expect(content, contains('knowledge base'));
+        expect(content, contains('8 files'));
       });
     });
 
@@ -130,7 +140,7 @@ void main() {
       test('read for knowledge returns placeholder', () async {
         final result = await service.read(ContextDoc.knowledge);
         expect(result, isNotEmpty);
-        expect(result, contains('知识库'));
+        expect(result, contains('knowledge base'));
       });
     });
 

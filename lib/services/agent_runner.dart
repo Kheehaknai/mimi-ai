@@ -40,7 +40,7 @@ class AgentRunner {
     for (final m in msgs) {
       if (m.isUser) {
         // 用户消息：保持 user 角色
-        history.add({'role': 'user', 'content': m.text, 'name': '群主'});
+        history.add({'role': 'user', 'content': m.text, 'name': 'User'});
       } else if (m.speakerLabel == selfLabel) {
         // 自己的消息：保持 assistant 角色
         history.add({
@@ -52,7 +52,7 @@ class AgentRunner {
         // 其他 Agent 的消息：转为 system 角色（作为上下文），不混淆身份
         history.add({
           'role': 'system',
-          'content': '[${m.speakerLabel}的发言] ${m.text}',
+          'content': '[Message from ${m.speakerLabel}] ${m.text}',
         });
       }
     }
@@ -61,7 +61,7 @@ class AgentRunner {
     if (now != null) {
       history.add({
         'role': 'user',
-        'content': '当前时间：${PromptBuilder.currentTimeContext(now)}',
+        'content': 'Current time: ${PromptBuilder.currentTimeContext(now)}',
       });
     }
     return history;
@@ -138,13 +138,13 @@ class AgentRunner {
         if (m.isStreaming) continue;
         String label;
         if (m.isUser) {
-          label = '你';
+          label = 'User';
         } else {
           final sid = m.speakerId ?? '';
           if (sid == agent.id) {
             label = agent.name;
           } else {
-            label = speakerNames[sid] ?? '其他成员';
+            label = speakerNames[sid] ?? 'Another member';
           }
         }
         final content = m.isUser ? m.text : m.cleanText;
@@ -168,7 +168,7 @@ class AgentRunner {
       );
       yield* ai.sendMessageStream(messages);
     } catch (e) {
-      yield ErrorEvent('[系统错误: $e]');
+      yield ErrorEvent('[System error: $e]');
     }
   }
 }

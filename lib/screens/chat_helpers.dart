@@ -236,7 +236,7 @@ List<Map<String, dynamic>> buildMessageHistory({
         msg['content'] = [
           {
             'type': 'text',
-            'text': userText.isEmpty ? '请基于这张图片帮我生成图片或视频' : userText,
+            'text': userText.isEmpty ? 'Please generate an image or video based on this picture.' : userText,
           },
           {
             'type': 'image_url',
@@ -249,13 +249,13 @@ List<Map<String, dynamic>> buildMessageHistory({
         try {
           final fileContent = File(attachmentPath).readAsStringSync();
           final truncated = fileContent.length > 8000
-              ? '${fileContent.substring(0, 8000)}\n\n...(内容过长，已截断)'
+              ? '${fileContent.substring(0, 8000)}\n\n...(content too long, truncated)'
               : fileContent;
           msg['content'] = [
             {
               'type': 'text',
               'text':
-                  '${userText.isEmpty ? '请分析这个文档' : userText}\n\n文档文件名: $attachmentName\n文件大小: $pendingFileSize bytes\n\n--- 文档内容 ---\n$truncated',
+                  '${userText.isEmpty ? 'Please analyze this document.' : userText}\n\nFile name: $attachmentName\nFile size: $pendingFileSize bytes\n\n--- Document content ---\n$truncated',
             },
           ];
         } catch (_) {
@@ -264,7 +264,7 @@ List<Map<String, dynamic>> buildMessageHistory({
             {
               'type': 'text',
               'text':
-                  '${userText.isEmpty ? '请分析这个文档' : userText}\n\n文档文件名: $attachmentName\n文件大小: $pendingFileSize bytes',
+                  '${userText.isEmpty ? 'Please analyze this document.' : userText}\n\nFile name: $attachmentName\nFile size: $pendingFileSize bytes',
             },
             {
               'type': 'image_url',
@@ -280,7 +280,7 @@ List<Map<String, dynamic>> buildMessageHistory({
           {
             'type': 'text',
             'text':
-                '${userText.isEmpty ? '请分析这个文档' : userText}\n\n文档文件名: $attachmentName\n文件大小: $pendingFileSize bytes',
+                '${userText.isEmpty ? 'Please analyze this document.' : userText}\n\nFile name: $attachmentName\nFile size: $pendingFileSize bytes',
           },
           {
             'type': 'image_url',
@@ -306,7 +306,7 @@ List<Map<String, dynamic>> buildMessageHistory({
   if (now != null) {
     history.add({
       'role': 'system',
-      'content': '当前时间：${PromptBuilder.currentTimeContext(now)}',
+      'content': 'Current time: ${PromptBuilder.currentTimeContext(now)}',
     });
   }
 

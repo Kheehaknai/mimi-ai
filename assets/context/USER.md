@@ -1,22 +1,23 @@
 # USER.md
-记录你的信息、喜好、习惯等
+Information, preferences and habits of the user
 
 ---
 
-## 关于用户
-认识你正在帮助的这个人。边认识边更新。
+## About the user
+Get to know the person you are helping. Update this as you learn more.
 
-- 姓名：
-- 怎么称呼：（待用户首次指定）
-- 语气风格：（待用户首次指定）
-- 身份：
-- 所在地：
-- 备注：
+- Name:
+- Call the user: (not set yet)
+- Call me: (not set yet)
+- Tone & style: (not set yet)
+- Role:
+- Location:
+- Notes:
 
-## 更多了解
+## More about them
 
-（ta 在乎什么？在做什么项目？什么事会烦到 ta？什么事会逗 ta 笑？慢慢把这部分攒起来。）
+(What do they care about? What projects are they working on? What annoys them? What makes them laugh? Build this up over time.)
 
 ---
 
-知道得越多，帮助得越到位。但要记得——你在认识一个人，不是在建档案。
+The more you know, the better you can help. But remember: you are getting to know a person, not filling in a file.

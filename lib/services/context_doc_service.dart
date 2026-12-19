@@ -26,6 +26,9 @@ enum DocState { notStarted, inProgress, completed }
 class ContextDocService {
   ContextDocService();
 
+  /// Placeholder used in the English USER.md template for fields not set yet.
+  static const String _placeholder = '(not set yet)';
+
   final Map<ContextDoc, String> _cache = {};
 
   /// 记录每个文档最后一次被 read() 的时间戳，用于 write() 前置校验。
@@ -79,8 +82,8 @@ class ContextDocService {
   Future<String> read(ContextDoc doc) async {
     // knowledge 不是单个文件，由 readKnowledge 按需读取
     if (doc == ContextDoc.knowledge) {
-      return '知识库包含 8 个文件（00_ai_era_correction.md ~ 07_new_gaokao_subject_selection.md），'
-          '请通过 Agent 对话中的 context_doc_read 工具按需查阅，或直接查看 assets/knowledge/ 目录。';
+      return 'The knowledge base contains 8 files (00_ai_era_correction.md ~ 07_new_gaokao_subject_selection.md). '
+          'Read them on demand with the context_doc_read tool, or see the assets/knowledge/ directory.';
     }
     final cached = _cache[doc];
     if (cached != null) return cached;
@@ -162,11 +165,14 @@ class ContextDocService {
     // 新逻辑优先：有 frontmatter completed 即通过
     if (content.contains('state: completed')) return true;
     // 旧哨兵兜底（迁移期保留）
-    if (content.contains('（待用户首次指定）')) return false;
+    if (content.contains('（待用户首次指定）') || content.contains(_placeholder)) {
+      return false;
+    }
     final fallback = _fallbackContent(ContextDoc.user);
     if (content.trim() == fallback.trim()) return false;
-    final nameFilled =
-        RegExp(r'怎么称呼：\s*(?!（待用户首次指定）)\S').hasMatch(content);
+    final nameFilled = RegExp(
+      r'(?:怎么称呼：|Call the user\s*:)\s*(?!（待用户首次指定）|\(not set yet\))\S',
+    ).hasMatch(content);
     return nameFilled;
   }
 
@@ -174,12 +180,12 @@ class ContextDocService {
   Future<String> readKnowledge(String filename) async {
     // 清理文件名防注入
     final safe = filename.replaceAll(RegExp(r'[^a-zA-Z0-9_\-\.]'), '');
-    if (safe.isEmpty) throw ArgumentError('无效的文件名: $filename');
+    if (safe.isEmpty) throw ArgumentError('Invalid file name: $filename');
 
     try {
       return await rootBundle.loadString('assets/knowledge/$safe');
     } catch (_) {
-      throw ArgumentError('知识库文件不存在: $safe。可用列表见 prompt。');
+      throw ArgumentError('Knowledge file not found: $safe. See the prompt for the available list.');
     }
   }
 
@@ -197,8 +203,8 @@ class ContextDocService {
     _requireRead(doc);
     if (doc == ContextDoc.agent && !reviewed) {
       throw ContextDocReviewRequiredException(
-        '修改 AGENT.md 前需要确认：请检查本次写入不会覆盖 SOUL.md 中的人格设定。'
-        '确认后请再次调用并设置 reviewed=true。',
+        'Confirmation required before changing AGENT.md: check that this write does not override the persona in SOUL.md. '
+        'After checking, call again with reviewed=true.',
       );
     }
 
@@ -216,15 +222,15 @@ class ContextDocService {
     bool reviewed = false,
   }) async {
     if (doc == ContextDoc.knowledge) {
-      throw ArgumentError('knowledge 文档只读，不支持 append');
+      throw ArgumentError('The knowledge documents are read-only; append is not supported.');
     }
     if (doc == ContextDoc.soul) {
-      throw ArgumentError('SOUL.md 不支持 append，请由用户直接编辑或使用 update 覆盖写入');
+      throw ArgumentError('SOUL.md does not support append; let the user edit it or overwrite it with update.');
     }
     if (doc == ContextDoc.agent && !reviewed) {
       throw ContextDocReviewRequiredException(
-        '修改 AGENT.md 前需要确认：请检查本次追加不会覆盖 SOUL.md 中的人格设定。'
-        '确认后请再次调用并设置 reviewed=true。',
+        'Confirmation required before changing AGENT.md: check that this append does not override the persona in SOUL.md. '
+        'After checking, call again with reviewed=true.',
       );
     }
 
@@ -241,68 +247,99 @@ class ContextDocService {
   }
 
   static String _fallbackContent(ContextDoc doc) {
+    // Same content as assets/context/*.md, used when the asset bundle is unavailable.
     switch (doc) {
       case ContextDoc.soul:
         return '# SOUL.md\n'
-            'AI 说话、做事的专属风格\n\n'
-            '---\n\n'
-            '## 你的人设\n'
-            '在对话中把它补齐，让它变成你的设定。\n\n'
-            '- 名称：你的 AI 助手\n'
-            '- 角色：用户的个人 AI 助手\n'
-            '- 风格：简洁直接，结果导向\n'
-            '- 语气：专业但不刻板，乐于助人\n'
-            '- 特殊要求：不要自称"AI"\n\n'
-            '---\n\n'
-            '这不只是配置项。这是你开始搞清楚"你是谁"的起点。\n';
+            'The personal speaking and working style of your assistant\n'
+            '\n'
+            '---\n'
+            '\n'
+            '## Your persona\n'
+            'Complete this during conversations so it becomes your own identity.\n'
+            '\n'
+            '- Name: MIMI\n'
+            '- Role: the user\'s personal AI assistant and coordinator of the MIMI agent team\n'
+            '- Style: concise and direct, results-oriented\n'
+            '- Tone: friendly and professional, happy to help\n'
+            '- Special requirements: reply in the user\'s language (Thai or English)\n'
+            '\n'
+            '---\n'
+            '\n'
+            'This is not just a configuration file. It is where you start to figure out who you are.\n';
       case ContextDoc.user:
         return '# USER.md\n'
-            '记录你的信息、喜好、习惯等\n\n'
-            '---\n\n'
-            '## 关于用户\n'
-            '认识你正在帮助的这个人。边认识边更新。\n\n'
-            '- 姓名：\n'
-            '- 怎么称呼：（待用户首次指定）\n'
-            '- 怎么叫我：（待用户首次指定）\n'
-            '- 身份：\n'
-            '- 所在地：\n'
-            '- 备注：\n\n'
-            '## 更多了解\n\n'
-            '（ta 在乎什么？在做什么项目？什么事会烦到 ta？什么事会逗 ta 笑？慢慢把这部分攒起来。）\n\n'
-            '---\n\n'
-            '知道得越多，帮助得越到位。但要记得——你在认识一个人，不是在建档案。\n';
+            'Information, preferences and habits of the user\n'
+            '\n'
+            '---\n'
+            '\n'
+            '## About the user\n'
+            'Get to know the person you are helping. Update this as you learn more.\n'
+            '\n'
+            '- Name:\n'
+            '- Call the user: (not set yet)\n'
+            '- Call me: (not set yet)\n'
+            '- Tone & style: (not set yet)\n'
+            '- Role:\n'
+            '- Location:\n'
+            '- Notes:\n'
+            '\n'
+            '## More about them\n'
+            '\n'
+            '(What do they care about? What projects are they working on? What annoys them? What makes them laugh? Build this up over time.)\n'
+            '\n'
+            '---\n'
+            '\n'
+            'The more you know, the better you can help. But remember: you are getting to know a person, not filling in a file.\n';
       case ContextDoc.agent:
         return '# AGENT.md\n'
-            '任务中积累的经验和技巧\n\n'
-            '---\n\n'
-            '## 场景规范（针对具体任务场景的操作规则）\n\n'
-            '### {任务场景名}\n\n'
-            '- {经验证的方法/模式}\n'
-            '  说明：特定场景下的行为准则。\n\n'
-            '## 通用规范（跨场景的通用规则）\n\n'
-            '### 通用工具技巧\n\n'
-            '- {跨场景的工具使用技巧}\n'
-            '  说明：不限于某个场景的通用操作规范。\n';
+            'Experience and techniques gathered while doing tasks\n'
+            '\n'
+            '---\n'
+            '\n'
+            '## Scenario guidelines (rules for specific task scenarios)\n'
+            '\n'
+            '### {Scenario name}\n'
+            '\n'
+            '- {Verified method / pattern}\n'
+            '  Note: a behaviour guideline for a specific scenario.\n'
+            '\n'
+            '## General guidelines (rules across scenarios)\n'
+            '\n'
+            '### General tool tips\n'
+            '\n'
+            '- {Tool usage tip that applies across scenarios}\n'
+            '  Note: general practices not limited to one scenario.\n';
       case ContextDoc.memory:
-        return '# MEMORY\n\n'
-            '跨场景长期记忆。\n\n'
-            '> 写入原则：只能记录用户明确说出来的事实，禁止推断、脑补，禁止写入用户未确认的分析或建议。\n'
-            '> 以下均为空模板，内容由模型在对话中逐步记录，禁止预填默认值。\n\n'
-            '## 长期稳定区\n\n'
-            '不易变化、持久有效，优先保留。\n\n'
-            '### 重要结论与决策\n\n'
-            '- [{日期}] {结论及理由}\n'
-            '- 说明：用户做出的重大决策和最终结论。一旦记录很少变动，除非用户推翻。\n\n'
-            '## 时效性区\n\n'
-            '随时间变化，定期更新或淘汰，超限时优先删除。\n\n'
-            '### 进行中的项目\n\n'
-            '- {项目名}（{日期}）\n'
-            '  - 目标：{值}\n'
-            '  - 进展：{值}\n'
-            '  - 待办：{值}\n'
-            '- 说明：活跃项目的当前状态。项目完成或长期无更新时应归档或删除。\n';
+        return '# MEMORY\n'
+            '\n'
+            'Long-term memory across sessions.\n'
+            '\n'
+            '> Writing principle: only record facts the user explicitly stated. Do not infer or invent, and do not record analysis or suggestions the user has not confirmed.\n'
+            '> Everything below is an empty template. The assistant fills it in gradually during conversations; do not pre-fill default values.\n'
+            '\n'
+            '## Long-term stable section\n'
+            '\n'
+            'Rarely changes, stays valid; keep these first.\n'
+            '\n'
+            '### Important conclusions and decisions\n'
+            '\n'
+            '- [{date}] {conclusion and reason}\n'
+            '- Note: major decisions and final conclusions made by the user. Rarely changes unless the user overturns it.\n'
+            '\n'
+            '## Time-sensitive section\n'
+            '\n'
+            'Changes over time; update or remove regularly, delete these first when space runs out.\n'
+            '\n'
+            '### Ongoing projects\n'
+            '\n'
+            '- {project name} ({date})\n'
+            '  - Goal: {value}\n'
+            '  - Progress: {value}\n'
+            '  - To do: {value}\n'
+            '- Note: current status of active projects. Archive or delete when a project is finished or inactive for a long time.\n';
       case ContextDoc.knowledge:
-        return ''; // 知识库文件不通过 _fallbackContent 兜底
+        return ''; // knowledge files have no fallback
     }
   }
 
@@ -321,8 +358,8 @@ class ContextDocNotReadException implements Exception {
 
   @override
   String toString() =>
-      '硬约束：修改 ${doc.fileName} 前必须先调用 context_doc_read 读取当前内容。'
-      '请先 read 再 write，避免盲目覆盖已有数据。';
+      'Hard rule: call context_doc_read to read the current content before changing ${doc.fileName}. '
+      'Read first, then write, so existing data is not overwritten blindly.';
 }
 
 /// AGENT.md 写入前的审核拦截异常。

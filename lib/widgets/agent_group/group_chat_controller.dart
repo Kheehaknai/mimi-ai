@@ -476,16 +476,16 @@ class GroupChatController extends ChangeNotifier {
   /// 用串行锁保证多个委派逐个执行，状态更新可预测；用 _dispatchCount 上限防失控。
   Future<String> _onDelegateTask(String agentName, String brief) async {
     if (_stopped) {
-      return '派活已停止（用户点击了停止）。请停止委派并汇总已有结果。';
+      return 'Delegation stopped (the user pressed Stop). Stop delegating and summarize the results you already have.';
     }
     if (_dispatchCount >= _maxDelegates) {
-      return '已达到本次对话的最大委派数量（$_maxDelegates），请停止委派子 Agent，直接汇总已有结果。';
+      return 'The maximum number of delegations for this conversation ($_maxDelegates) has been reached. Stop delegating to sub-agents and summarize the results you already have.';
     }
     final child = _byName[agentName];
     if (child == null) {
-      final known = _members.map((a) => a.name).join('、');
-      return '派活失败：找不到名为「$agentName」的子 Agent。已知成员：$known。'
-          '请使用准确的群内名字。';
+      final known = _members.map((a) => a.name).join(', ');
+      return 'Delegation failed: no sub-agent named "$agentName". Known members: $known. '
+          'Use the exact member name.';
     }
     _dispatchCount++;
     _activeDispatches.add(DispatchRecord(agentName, brief));
@@ -522,7 +522,7 @@ class GroupChatController extends ChangeNotifier {
         _notify();
         return text;
       });
-      return childText.isNotEmpty ? childText : '（子 Agent 无文本输出）';
+      return childText.isNotEmpty ? childText : '(The sub-agent returned no text.)';
     } finally {
       _activeChildRuns.remove(child.id);
     }
@@ -624,7 +624,11 @@ class GroupChatController extends ChangeNotifier {
     if (!hasQ) return false;
     if (t.endsWith('？') || t.endsWith('?')) return true;
     return RegExp(
-      r'(你想|请问|多少|几天|预算|偏好|打算|告诉我|需要|可以|是否|哪|什么|怎么|吗)',
+      // Chinese (legacy), English and Thai question wording.
+      r'(你想|请问|多少|几天|预算|偏好|打算|告诉我|需要|可以|是否|哪|什么|怎么|吗'
+      r'|\b(?:what|which|how|when|where|who|would you|could you|do you|can you|please tell)\b'
+      r'|ไหม|มั้ย|อะไร|อย่างไร|ยังไง|เท่าไหร่|เท่าไร|กี่|ที่ไหน|เมื่อไหร่|หรือเปล่า|รึเปล่า|ช่วยบอก)',
+      caseSensitive: false,
     ).hasMatch(t);
   }
 

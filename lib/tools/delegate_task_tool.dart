@@ -22,15 +22,15 @@ class DelegateTaskTool extends AgentTool {
 
   @override
   String get description =>
-      '把一项子任务分派给指定子 Agent 执行。'
-      '当需要某位子 Agent 的专业能力时，调用本工具并附上自包含的任务简报。'
-      '子 Agent 会在隔离上下文中只看到用户原始需求与本简报，因此简报必须写清：'
-      '要它做什么、期望产出什么、有何约束。'
-      '注意：不要在自然语言里用 @名字 来派活——@ 只是普通提及，不会触发任何执行；'
-      '真正的派活只能通过本工具。'
-      '如需多位子 Agent 协作，依次多次调用本工具即可。'
-      '所有需要的子 Agent 都回答完毕后，停止调用本工具，用一两句话做简短收尾'
-      '（告诉用户任务已完成、点一下要点），不要复述子 Agent 已经给出的内容。';
+      'Delegate a subtask to a specific sub-agent. '
+      'When you need a sub-agent\'s expertise, call this tool with a self-contained task brief. '
+      'The sub-agent works in an isolated context and only sees the user\'s original request and this brief, '
+      'so the brief must state what to do, the expected output, and any constraints. '
+      'Note: do not delegate by writing @name in natural language — @ is only a mention and triggers nothing; '
+      'delegation happens only through this tool. '
+      'For several sub-agents, call this tool several times in sequence. '
+      'When all needed sub-agents have answered, stop calling this tool and finish with one or two sentences '
+      '(tell the user the task is done and highlight the key point) without repeating what the sub-agents said.';
 
   @override
   Map<String, dynamic> get parameters => {
@@ -38,12 +38,12 @@ class DelegateTaskTool extends AgentTool {
     'properties': {
       'agent': {
         'type': 'string',
-        'description': '要派活的子 Agent 的群内名字（精确匹配，如「美食推荐官」）。',
+        'description': 'Exact team name of the sub-agent to delegate to (e.g. "Research Agent").',
       },
       'brief': {
         'type': 'string',
-        'description': '自包含的任务简报：写清要子 Agent 做什么、期望产出、约束条件。'
-            '子 Agent 看不到完整群历史，简报必须让它无需追问即可开工。',
+        'description': 'Self-contained task brief: what the sub-agent should do, the expected output, and constraints. '
+            'The sub-agent cannot see the full team history, so the brief must let it start without asking questions.',
       },
     },
     'required': ['agent', 'brief'],
@@ -57,15 +57,15 @@ class DelegateTaskTool extends AgentTool {
     final agentName = (args['agent'] as String?)?.trim() ?? '';
     final brief = (args['brief'] as String?)?.trim() ?? '';
     if (agentName.isEmpty) {
-      return '派活失败：缺少 agent 参数（子 Agent 名字）。';
+      return 'Delegation failed: missing "agent" parameter (sub-agent name).';
     }
     if (brief.isEmpty) {
-      return '派活失败：缺少 brief 参数（任务简报）。';
+      return 'Delegation failed: missing "brief" parameter (task brief).';
     }
     try {
       return await onDelegate(agentName, brief);
     } catch (e) {
-      return '派活执行出错：$e';
+      return 'Delegation error: $e';
     }
   }
 }

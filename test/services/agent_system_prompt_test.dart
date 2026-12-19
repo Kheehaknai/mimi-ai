@@ -14,7 +14,8 @@ void main() {
       );
       expect(prompt, contains('小智'));
       expect(prompt, contains('全能助手'));
-      expect(prompt, contains('一对一对话'));
+      expect(prompt, contains('one-on-one conversation'));
+      expect(prompt, contains('<language>'));
       expect(prompt, isNot(contains('delegate_task')));
     });
 
@@ -37,7 +38,8 @@ void main() {
       expect(prompt, contains('一个测试项目群'));
       expect(prompt, contains('子Bot'));
       expect(prompt, contains('delegate_task'));
-      expect(prompt, contains('协调者'));
+      expect(prompt, contains('Main Agent (coordinator)'));
+      expect(prompt, contains('<language>'));
     });
 
     test('群聊子 Agent：提示其为子 Agent，不可反向派活', () {
@@ -54,8 +56,8 @@ void main() {
         isGroupChat: true,
         groupName: '测试群',
       );
-      expect(prompt, contains('子 Agent'));
-      expect(prompt, isNot(contains('你是群聊的「主 Agent（协调者）')));
+      expect(prompt, contains('specialist sub-agent'));
+      expect(prompt, isNot(contains('You are the Main Agent (coordinator)')));
     });
 
     test('有 systemPrompt 时注入 <persona> 人设段落', () {

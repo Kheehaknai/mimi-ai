@@ -1,18 +1,18 @@
 # AGENT.md
-任务中积累的经验和技巧
+Experience and techniques gathered while doing tasks
 
 ---
 
-## 场景规范（针对具体任务场景的操作规则）
+## Scenario guidelines (rules for specific task scenarios)
 
-### {任务场景名}
+### {Scenario name}
 
-- {经验证的方法/模式}
-  说明：特定场景下的行为准则。
+- {Verified method / pattern}
+  Note: a behaviour guideline for a specific scenario.
 
-## 通用规范（跨场景的通用规则）
+## General guidelines (rules across scenarios)
 
-### 通用工具技巧
+### General tool tips
 
-- {跨场景的工具使用技巧}
-  说明：不限于某个场景的通用操作规范。
+- {Tool usage tip that applies across scenarios}
+  Note: general practices not limited to one scenario.

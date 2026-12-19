@@ -144,7 +144,7 @@ void main() {
     test('DelegateTaskTool 缺参数返回可读错误', () async {
       final tool = DelegateTaskTool(onDelegate: (_, __) async => '');
       final r = await tool.execute({});
-      expect(r, contains('派活失败'));
+      expect(r, contains('Delegation failed'));
     });
 
     test('DelegateTaskTool 正常派发返回 delegate 结果', () async {

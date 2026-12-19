@@ -18,8 +18,8 @@ void main() {
         userContext: '',
       );
       expect(p, contains('MEMORY.md'));
-      expect(p, contains('跨会话'));
-      expect(p, contains('不要自己脑补'));
+      expect(p, contains('across sessions'));
+      expect(p, contains('do not invent'));
     });
 
     test('包含 AGENT.md 维护指引（规则 12：任务经验沉淀，需 reviewed=true）', () {
@@ -41,20 +41,20 @@ void main() {
       );
       expect(p, contains('first_meeting'));
       expect(p, contains('context_doc_update'));
-      expect(p, contains('怎么称呼 ta'));
-      expect(p, contains('怎么叫你'));
-      expect(p, contains('语气风格'));
+      expect(p, contains('Call the user'));
+      expect(p, contains('what they want to call you'));
+      expect(p, contains('Tone & style'));
     });
 
     test('有 persona/user_profile 时注入 persona_constraints', () {
       final p = PromptBuilder.buildMainPrompt(
         soulContext: '# SOUL\n语气：可爱温柔',
-        userContext: '# USER\n怎么称呼：小张',
+        userContext: '# USER\nCall the user: Alex',
       );
       expect(p, contains('persona_constraints'));
-      expect(p, contains('你就是 <persona>'));
-      expect(p, contains('怎么称呼'));
-      expect(p, contains('怎么叫我'));
+      expect(p, contains('You are the character defined in <persona>'));
+      expect(p, contains('Call the user'));
+      expect(p, contains('Call me'));
     });
 
     test('空 persona/user_profile 时不注入人格一致性约束', () {
@@ -70,7 +70,7 @@ void main() {
         soulContext: '',
         userContext: '',
       );
-      expect(p, isNot(contains('当前时间')));
+      expect(p, isNot(contains('Current time')));
     });
 
     test('currentTimeContext 仍可用（供调用方注入用户消息）', () {
@@ -79,28 +79,43 @@ void main() {
       expect(s, contains('13:44'));
     });
 
-    test('<role> 使用默认名字（未指定怎么叫我时）', () {
+    test('<role> uses the default name MIMI when "Call me" is not set', () {
       final p = PromptBuilder.buildMainPrompt(
         soulContext: '',
         userContext: '',
       );
-      expect(p, contains('你是 你的 AI 助手，用户的个人 AI 助手'));
+      expect(p, contains('You are MIMI, the user\'s personal AI assistant'));
     });
 
     test('<role> 使用用户指定的 AI 名字', () {
       final p = PromptBuilder.buildMainPrompt(
         soulContext: '',
-        userContext: '- 怎么叫我：小辣椒\n- 怎么称呼：老大',
+        userContext: '- Call me: Nova\n- Call the user: Boss',
       );
-      expect(p, contains('你是 小辣椒，用户的个人 AI 助手'));
+      expect(p, contains('You are Nova, the user\'s personal AI assistant'));
     });
 
     test('<role> 占位符时使用默认名', () {
       final p = PromptBuilder.buildMainPrompt(
         soulContext: '',
-        userContext: '- 怎么叫我：（待用户首次指定）',
+        userContext: '- Call me: (not set yet)',
       );
-      expect(p, contains('你是 你的 AI 助手，用户的个人 AI 助手'));
+      expect(p, contains('You are MIMI, the user\'s personal AI assistant'));
+    });
+
+    test('<role> still reads the legacy Chinese "怎么叫我" field', () {
+      final p = PromptBuilder.buildMainPrompt(
+        soulContext: '',
+        userContext: '- 怎么叫我：小辣椒',
+      );
+      expect(p, contains('You are 小辣椒, the user\'s personal AI assistant'));
+    });
+
+    test('includes the Thai/English language rules', () {
+      final p = PromptBuilder.buildMainPrompt(soulContext: '', userContext: '');
+      expect(p, contains('<language>'));
+      expect(p, contains('Thai message → reply in Thai'));
+      expect(p, contains('English message → reply in English'));
     });
   });
 }
