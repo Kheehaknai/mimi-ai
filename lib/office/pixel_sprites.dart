@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import '../widgets/agent_group/group_chat_coordinator.dart' show AgentStatus;
+import 'office_palette.dart';
 
 /// Original pixel characters drawn from code (lane D). No image files.
 ///
@@ -19,25 +20,6 @@ class CharacterLook {
   });
 }
 
-/// Look per roster key (`StudioAgentSpec.key`).
-const Map<String, CharacterLook> characterLooks = {
-  'serve': CharacterLook(hair: Color(0xFF5D4037), skin: Color(0xFFF1C27D), shirt: Color(0xFFE91E63), longHair: true),
-  'pm': CharacterLook(hair: Color(0xFF263238), skin: Color(0xFFE0AC69), shirt: Color(0xFF3949AB)),
-  'food': CharacterLook(hair: Color(0xFF8D6E63), skin: Color(0xFFFFDBAC), shirt: Color(0xFFFF7043), longHair: true),
-  'travel': CharacterLook(hair: Color(0xFF4E342E), skin: Color(0xFFC68642), shirt: Color(0xFF26A69A)),
-  'fortune': CharacterLook(hair: Color(0xFF6A1B9A), skin: Color(0xFFF1C27D), shirt: Color(0xFF7E57C2), longHair: true),
-  'tcas': CharacterLook(hair: Color(0xFF212121), skin: Color(0xFFE0AC69), shirt: Color(0xFF1E88E5)),
-  'dev': CharacterLook(hair: Color(0xFF37474F), skin: Color(0xFFFFDBAC), shirt: Color(0xFF546E7A)),
-  'graphic': CharacterLook(hair: Color(0xFFE53935), skin: Color(0xFFF1C27D), shirt: Color(0xFFFDD835), longHair: true),
-  'video': CharacterLook(hair: Color(0xFF111111), skin: Color(0xFF8D5524), shirt: Color(0xFF8E24AA)),
-  'qa': CharacterLook(hair: Color(0xFF9E9E9E), skin: Color(0xFFE0AC69), shirt: Color(0xFF2E7D32)),
-};
-
-const CharacterLook _fallbackLook = CharacterLook(
-  hair: Color(0xFF424242),
-  skin: Color(0xFFE0AC69),
-  shirt: Color(0xFF757575),
-);
 
 const int spriteSize = 12;
 
@@ -117,7 +99,7 @@ void drawCharacter(
   required Offset origin,
   required double px,
 }) {
-  final look = characterLooks[key] ?? _fallbackLook;
+  final look = OfficePalette.characterLooks[key] ?? OfficePalette.fallbackLook;
   final g = _grid(look, status);
   final alpha = status == null ? 0.5 : 1.0;
   final paint = Paint();
@@ -127,8 +109,8 @@ void drawCharacter(
         'H' => look.hair,
         'S' => look.skin,
         'C' => look.shirt,
-        'E' => const Color(0xFF222222),
-        'D' => const Color(0xFF6D3F2A),
+        'E' => OfficePalette.spriteEye,
+        'D' => OfficePalette.spriteMouth,
         _ => null,
       };
       if (c == null) continue;
@@ -171,7 +153,7 @@ void drawBubble(
   required Color color,
   int phase = 3,
 }) {
-  final bg = Paint()..color = const Color(0xFFFFFFFF);
+  final bg = Paint()..color = OfficePalette.bubbleFill;
   final edge = Paint()..color = color;
   void cell(Paint p, int x, int y) => canvas.drawRect(
         Rect.fromLTWH(origin.dx + x * px, origin.dy + y * px, px + 0.01, px + 0.01),

@@ -1,5 +1,3 @@
-import 'dart:ui' show Color;
-
 import '../core/studio_roster.dart';
 import '../services/agent_activity_hub.dart';
 import '../widgets/agent_group/group_chat_coordinator.dart' show AgentStatus;
@@ -97,28 +95,4 @@ class OfficeSnapshot {
     }
     return null;
   }
-}
-
-/// Colors shared by both screens so the same state looks the same everywhere.
-class OfficeColors {
-  OfficeColors._();
-
-  static Color agent(AgentStatus? s) => switch (s) {
-        null => const Color(0xFF9E9E9E),
-        AgentStatus.idle => const Color(0xFF78909C),
-        AgentStatus.thinking => const Color(0xFF1E88E5),
-        AgentStatus.replied => const Color(0xFF43A047),
-        AgentStatus.error => const Color(0xFFE53935),
-        AgentStatus.timeout => const Color(0xFFFB8C00),
-        AgentStatus.cancelled => const Color(0xFF8E24AA),
-      };
-
-  static Color task(TaskState s) => switch (s) {
-        TaskState.queued => const Color(0xFF78909C),
-        TaskState.running => const Color(0xFF1E88E5),
-        TaskState.done => const Color(0xFF43A047),
-        TaskState.error => const Color(0xFFE53935),
-        TaskState.timeout => const Color(0xFFFB8C00),
-        TaskState.cancelled => const Color(0xFF8E24AA),
-      };
 }

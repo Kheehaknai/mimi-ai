@@ -10,6 +10,7 @@ import '../services/agent_activity_hub.dart';
 import 'office_decor.dart';
 import 'office_game.dart';
 import 'office_layout.dart';
+import 'office_palette.dart';
 import 'office_snapshot.dart';
 import 'office_strings.dart';
 
@@ -44,7 +45,12 @@ class _OfficeScreenState extends State<OfficeScreen> {
     final h = hub ?? getIt<AgentActivityHub>();
     final s = OfficeStrings.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(s.officeTitle)),
+      backgroundColor: OfficePalette.pageBackground,
+      appBar: AppBar(
+        title: Text(s.officeTitle),
+        backgroundColor: OfficePalette.appBarBackground,
+        foregroundColor: OfficePalette.appBarForeground,
+      ),
       body: ListenableBuilder(
         listenable: h,
         builder: (context, _) {
@@ -140,14 +146,14 @@ class _OfficeViewState extends State<OfficeView> {
                 if (snap.isMock)
                   Text(s.mockBadge,
                       style: const TextStyle(
-                          color: Color(0xFFFFB300), fontWeight: FontWeight.w700)),
+                          color: OfficePalette.mockBorder, fontWeight: FontWeight.w700)),
               ]),
               const SizedBox(height: 4),
               Text(s.groupName(spec.group)),
               const SizedBox(height: 8),
               Text(status == null ? s.statusUnknown : s.agentStatus(status),
                   style: TextStyle(
-                      color: OfficeColors.agent(status), fontWeight: FontWeight.w600)),
+                      color: OfficePalette.agent(status), fontWeight: FontWeight.w600)),
               const SizedBox(height: 12),
               if (task == null)
                 Text(s.nothingYet)
@@ -182,9 +188,9 @@ class _OfficeViewState extends State<OfficeView> {
         if (widget.snapshot.isMock)
           Container(
             width: double.infinity,
-            color: const Color(0xFFFFF3CD),
+            color: OfficePalette.mockFill,
             padding: const EdgeInsets.all(10),
-            child: Text(s.mockBanner, style: const TextStyle(color: Color(0xFF5F4B00))),
+            child: Text(s.mockBanner, style: const TextStyle(color: OfficePalette.mockText)),
           ),
         Expanded(
           child: LayoutBuilder(

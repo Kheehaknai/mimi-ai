@@ -4,6 +4,7 @@ import '../../core/service_locator.dart';
 import '../../core/studio_roster.dart';
 import '../../services/agent_activity_hub.dart';
 import '../../widgets/agent_group/group_chat_coordinator.dart' show AgentStatus;
+import '../office_palette.dart';
 import '../office_snapshot.dart';
 import '../office_strings.dart';
 
@@ -27,7 +28,12 @@ class TaskMonitorScreen extends StatelessWidget {
     final h = hub ?? getIt<AgentActivityHub>();
     final s = OfficeStrings.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(s.taskMonitorTitle)),
+      backgroundColor: OfficePalette.pageBackground,
+      appBar: AppBar(
+        title: Text(s.taskMonitorTitle),
+        backgroundColor: OfficePalette.appBarBackground,
+        foregroundColor: OfficePalette.appBarForeground,
+      ),
       body: ListenableBuilder(
         listenable: h,
         builder: (context, _) {
@@ -51,7 +57,11 @@ class TaskMonitorView extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = OfficeStrings.of(context);
     final tasks = snapshot.tasks.reversed.toList();
-    return ListView(
+    return ColoredBox(
+      color: OfficePalette.pageBackground,
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(color: OfficePalette.textPrimary),
+        child: ListView(
       padding: const EdgeInsets.all(12),
       children: [
         if (snapshot.isMock) _MockBanner(text: s.mockBanner),
@@ -74,6 +84,8 @@ class TaskMonitorView extends StatelessWidget {
         else
           for (final t in tasks) _TaskCard(task: t, s: s, mock: snapshot.isMock),
       ],
+        ),
+      ),
     );
   }
 }
@@ -87,16 +99,16 @@ class _MockBanner extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: const Color(0xFFFFF3CD),
-          border: Border.all(color: const Color(0xFFFFB300)),
+          color: OfficePalette.mockFill,
+          border: Border.all(color: OfficePalette.mockBorder),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
           children: [
-            const Icon(Icons.science_outlined, color: Color(0xFF8A6D00)),
+            const Icon(Icons.science_outlined, color: OfficePalette.mockBorder),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(text, style: const TextStyle(color: Color(0xFF5F4B00))),
+              child: Text(text, style: const TextStyle(color: OfficePalette.mockText)),
             ),
           ],
         ),
@@ -110,7 +122,13 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+        child: Text(
+          text,
+          style: Theme.of(context)
+              .textTheme
+              .titleMedium
+              ?.copyWith(color: OfficePalette.sectionHeader, fontWeight: FontWeight.w700),
+        ),
       );
 }
 
@@ -122,7 +140,7 @@ class _AgentChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = OfficeColors.agent(status);
+    final color = OfficePalette.agent(status);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -164,13 +182,20 @@ class _TaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = OfficeColors.task(task.state);
+    final color = OfficePalette.task(task.state);
     final failed = task.state == TaskState.error || task.state == TaskState.timeout;
     final start = task.startedAt;
     final end = task.finishedAt;
     final took = (start != null && end != null) ? end.difference(start) : null;
     final theme = Theme.of(context);
     return Card(
+      color: OfficePalette.cardBackground,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: const BorderSide(color: OfficePalette.cardBorder),
+      ),
       margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -184,7 +209,7 @@ class _TaskCard extends StatelessWidget {
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
                 ),
                 if (mock) ...[
-                  _Pill(text: s.mockBadge, color: const Color(0xFFFFB300)),
+                  _Pill(text: s.mockBadge, color: OfficePalette.mockBorder),
                   const SizedBox(width: 6),
                 ],
                 _Pill(text: s.taskState(task.state), color: color),
@@ -196,14 +221,14 @@ class _TaskCard extends StatelessWidget {
             Wrap(
               spacing: 12,
               children: [
-                if (start != null) Text('${s.started} ${_clock(start)}', style: theme.textTheme.bodySmall),
-                if (end != null) Text('${s.finished} ${_clock(end)}', style: theme.textTheme.bodySmall),
+                if (start != null) Text('${s.started} ${_clock(start)}', style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
+                if (end != null) Text('${s.finished} ${_clock(end)}', style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
                 if (took != null)
-                  Text('${s.duration} ${s.formatDuration(took)}', style: theme.textTheme.bodySmall),
+                  Text('${s.duration} ${s.formatDuration(took)}', style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
                 if (end == null && task.state == TaskState.running)
-                  Text(s.running, style: theme.textTheme.bodySmall),
+                  Text(s.running, style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
                 if (task.attempt > 1)
-                  Text('${s.attempt} ${task.attempt}', style: theme.textTheme.bodySmall),
+                  Text('${s.attempt} ${task.attempt}', style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
               ],
             ),
             if (task.resultPreview != null) ...[
@@ -212,7 +237,7 @@ class _TaskCard extends StatelessWidget {
                 '${failed ? s.errorLabel : s.result}: ${task.resultPreview}',
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: failed ? const Color(0xFFC62828) : null),
+                style: TextStyle(color: failed ? OfficePalette.failedText : OfficePalette.textPrimary),
               ),
             ],
           ],

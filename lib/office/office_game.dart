@@ -11,6 +11,7 @@ import '../services/agent_activity_hub.dart' show TaskState;
 import '../widgets/agent_group/group_chat_coordinator.dart' show AgentStatus;
 import 'office_decor.dart';
 import 'office_layout.dart';
+import 'office_palette.dart';
 import 'office_snapshot.dart';
 import 'office_strings.dart';
 import 'pixel_sprites.dart';
@@ -83,7 +84,7 @@ class OfficeGame extends FlameGame {
   }
 
   @override
-  Color backgroundColor() => const Color(0xFFECEFF1);
+  Color backgroundColor() => OfficePalette.sceneBackground;
 
   @override
   Future<void> onLoad() async {
@@ -165,16 +166,16 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     // Wall and floor strips + 2dPig decorations.
     canvas.drawRect(
       Rect.fromLTWH(0, 0, OfficeLayout.width, OfficeLayout.wallH),
-      Paint()..color = const Color(0xFFCFD8DC),
+      Paint()..color = OfficePalette.wall,
     );
     canvas.drawRect(
       Rect.fromLTWH(0, OfficeLayout.wallH - 3, OfficeLayout.width, 3),
-      Paint()..color = const Color(0xFF90A4AE),
+      Paint()..color = OfficePalette.wallEdge,
     );
     canvas.drawRect(
       Rect.fromLTWH(0, OfficeLayout.wallH + OfficeLayout.zonesH,
           OfficeLayout.width, OfficeLayout.floorH),
-      Paint()..color = const Color(0xFFD7CCC8),
+      Paint()..color = OfficePalette.floorStrip,
     );
     final sheet = g.sheet;
     if (sheet != null) OfficeDecor.paint(canvas, sheet);
@@ -184,15 +185,15 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
         Rect.fromLTWH(z.x, z.y, z.w, OfficeLayout.zoneH),
         const Radius.circular(6),
       );
-      canvas.drawRRect(r, Paint()..color = _zoneColor(z.group));
+      canvas.drawRRect(r, Paint()..color = OfficePalette.zone(z.group));
       canvas.drawRRect(
         r,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1
-          ..color = const Color(0x33000000),
+          ..color = OfficePalette.zoneOutline,
       );
-      TextPaint(style: style(9, const Color(0xFF37474F), bold: true)).render(
+      TextPaint(style: style(9, OfficePalette.zoneLabel, bold: true)).render(
         canvas,
         g.strings.groupName(z.group),
         Vector2(z.x + 6, z.y + 3),
@@ -208,7 +209,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     for (final spec in StudioRoster.all) {
       final o = OfficeLayout.slotOrigin(spec);
       final status = g.snapshot.statusByKey[spec.key];
-      final color = OfficeColors.agent(status);
+      final color = OfficePalette.agent(status);
 
       if (running.contains(spec.name)) {
         canvas.drawRRect(
@@ -219,7 +220,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.5
-            ..color = OfficeColors.task(TaskState.running),
+            ..color = OfficePalette.task(TaskState.running),
         );
       }
 
@@ -241,23 +242,23 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
       }
       canvas.drawRect(
         Rect.fromLTWH(o.dx + 8, o.dy + 52, 56, 8),
-        Paint()..color = const Color(0xFF8D6E63),
+        Paint()..color = OfficePalette.deskTop,
       );
       canvas.drawRect(
         Rect.fromLTWH(o.dx + 8, o.dy + 52, 56, 2),
-        Paint()..color = const Color(0xFFA1887F),
+        Paint()..color = OfficePalette.deskEdge,
       );
       // little monitor
       canvas.drawRect(
         Rect.fromLTWH(o.dx + 8, o.dy + 43, 11, 9),
-        Paint()..color = const Color(0xFF37474F),
+        Paint()..color = OfficePalette.monitorFrame,
       );
       canvas.drawRect(
         Rect.fromLTWH(o.dx + 9, o.dy + 44, 9, 6),
         Paint()..color = color.withValues(alpha: 0.85),
       );
 
-      TextPaint(style: style(8, const Color(0xFF263238))).render(
+      TextPaint(style: style(8, OfficePalette.nameLabel)).render(
         canvas,
         spec.name,
         Vector2(o.dx + OfficeLayout.slotW / 2, o.dy + 63),
@@ -276,32 +277,24 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
       if (w.dwelling) {
         var brief = w.brief.replaceAll('\n', ' ');
         if (brief.length > 24) brief = '${brief.substring(0, 24)}…';
-        final tp = TextPaint(style: style(7, const Color(0xFF263238)));
+        final tp = TextPaint(style: style(7, OfficePalette.briefTagText));
         final width = tp.getLineMetrics(brief).width + 8;
         final left = (w.pos.dx - 4).clamp(2.0, OfficeLayout.width - width - 2);
         final r = RRect.fromRectAndRadius(
           Rect.fromLTWH(left.toDouble(), w.pos.dy - 14, width, 11),
           const Radius.circular(3),
         );
-        canvas.drawRRect(r, Paint()..color = const Color(0xFFFFFFFF));
+        canvas.drawRRect(r, Paint()..color = OfficePalette.bubbleFill);
         canvas.drawRRect(
           r,
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = 0.8
-            ..color = OfficeColors.task(TaskState.running),
+            ..color = OfficePalette.task(TaskState.running),
         );
         tp.render(canvas, brief, Vector2(left + 4, w.pos.dy - 12.5));
       }
     }
     canvas.restore();
   }
-
-  static Color _zoneColor(StudioGroup g) => switch (g) {
-        StudioGroup.frontOffice => const Color(0xFFFFE0B2),
-        StudioGroup.management => const Color(0xFFC5CAE9),
-        StudioGroup.advisor => const Color(0xFFC8E6C9),
-        StudioGroup.production => const Color(0xFFB3E5FC),
-        StudioGroup.quality => const Color(0xFFE1BEE7),
-      };
 }
