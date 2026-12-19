@@ -26,7 +26,7 @@ class _AgentBottomNavState extends State<AgentBottomNav>
     _NavItem(
       icon: Icons.chat_bubble_outline,
       activeIcon: Icons.chat_bubble,
-      label: '消息',
+      label: 'Chats',
     ),
     _NavItem(
       icon: Icons.smart_toy_outlined,

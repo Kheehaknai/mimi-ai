@@ -14,6 +14,7 @@ import 'group_chat_input_bar.dart';
 import 'group_mention_sheet.dart';
 import '../chat_scroll_to_bottom_button.dart';
 import '../../screens/chat_scroll_mixin.dart';
+import '../../l10n/app_localizations.dart';
 
 /// 群聊主页
 ///
@@ -282,7 +283,7 @@ class _GroupChatScreenState extends State<GroupChatScreen>
         child: TextButton(
           onPressed: _loadEarlier,
           child: Text(
-            remaining > 0 ? '查看更早的消息（$remaining 条）' : '查看更早的消息',
+            remaining > 0 ? AppLocalizations.of(context).groupLoadEarlierCount(remaining) : AppLocalizations.of(context).groupLoadEarlier,
             style: TextStyle(
               fontSize: 13,
               color: AgentColors.of(context).textSecondary,
@@ -367,7 +368,7 @@ class _GroupChatScreenState extends State<GroupChatScreen>
                                 child: Padding(
                                   padding: const EdgeInsets.all(32),
                                   child: Text(
-                                    '直接发消息，系统会自动调度 Agent 回复\n也可以 @名字 指定 Agent 参与讨论',
+                                    AppLocalizations.of(context).groupEmptyHint,
                                     textAlign: TextAlign.center,
                                     style: TextStyle(color: nc.textSecondary),
                                   ),

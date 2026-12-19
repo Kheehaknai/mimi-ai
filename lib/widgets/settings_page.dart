@@ -5,12 +5,14 @@ import '../core/design_tokens.dart';
 import '../core/app_router.dart';
 import '../core/app_config.dart';
 import '../core/service_locator.dart';
+import '../l10n/locale_controller.dart';
 import '../services/log_service.dart';
 import '../services/theme_service.dart';
 import '../services/update_service.dart';
 import 'common_widgets.dart';
 import '../services/tts_service_config.dart';
 import '../services/tts_provider.dart';
+import '../l10n/app_localizations.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -35,15 +37,15 @@ class _SettingsPageState extends State<SettingsPage> {
 
   /// 当前语音服务厂商的中文/品牌名（设置入口 trailing 展示）。
   String _speechLabel(TtsProviderType t) => switch (t) {
-        TtsProviderType.system => '系统',
+        TtsProviderType.system => currentL10n().speechSystem,
         TtsProviderType.openai => 'OpenAI',
         TtsProviderType.minimax => 'MiniMax',
         TtsProviderType.siliconflow => 'SiliconFlow',
-        TtsProviderType.doubao => '豆包',
+        TtsProviderType.doubao => 'Doubao',
       };
 
   Future<void> _checkUpdate(BuildContext context, AgentColors nc) async {
-    _showLoadingDialog(context, nc, '正在检查更新...');
+    _showLoadingDialog(context, nc, currentL10n().updateChecking);
 
     final current = AppConfig.version;
     UpdateInfo? info;
@@ -55,8 +57,8 @@ class _SettingsPageState extends State<SettingsPage> {
         _showResult(
           context,
           nc,
-          '检查更新失败',
-          e.reason.isEmpty ? '请稍后重试' : e.reason,
+          currentL10n().updateCheckFailed,
+          e.reason.isEmpty ? currentL10n().updateRetryLater : e.reason,
         );
       }
       return;
@@ -66,7 +68,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
     if (info == null) {
       if (context.mounted) {
-        _showResult(context, nc, '已是最新版本', '当前 v$current');
+        _showResult(context, nc, currentL10n().updateUpToDate, currentL10n().updateCurrentVersion(current));
       }
       return;
     }
@@ -91,7 +93,7 @@ class _SettingsPageState extends State<SettingsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c),
-            child: const Text('确定'),
+            child: Text(currentL10n().commonOk),
           ),
         ],
       ),
@@ -143,7 +145,7 @@ class _SettingsPageState extends State<SettingsPage> {
             Icon(Icons.cloud_upload, color: nc.success, size: 24),
             const SizedBox(width: SpaceToken.sm),
             Text(
-              '发现新版本 v${info.version}',
+              currentL10n().updateNewVersion(info.version),
               style: TextStyle(color: nc.textPrimary, fontSize: FontToken.title),
             ),
           ],
@@ -154,7 +156,7 @@ class _SettingsPageState extends State<SettingsPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                '当前版本：${AppConfig.displayVersion}',
+                currentL10n().updateCurrentVersionLine(AppConfig.displayVersion),
                 style: TextStyle(color: nc.textSecondary, fontSize: FontToken.small),
               ),
               if (info.notes.isNotEmpty) ...[
@@ -170,7 +172,7 @@ class _SettingsPageState extends State<SettingsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c),
-            child: const Text('以后再说'),
+            child: Text(currentL10n().updateLater),
           ),
           if (info.apkUrl != null)
             TextButton(
@@ -178,12 +180,12 @@ class _SettingsPageState extends State<SettingsPage> {
                 Navigator.pop(c);
                 _downloadAndInstall(context, nc, info.apkUrl!);
               },
-              child: Text('立即更新', style: TextStyle(color: nc.success)),
+              child: Text(currentL10n().updateNow, style: TextStyle(color: nc.success)),
             )
           else
             TextButton(
               onPressed: () => Navigator.pop(c),
-              child: Text('暂无安装包', style: TextStyle(color: nc.textSecondary)),
+              child: Text(currentL10n().updateNoPackage, style: TextStyle(color: nc.textSecondary)),
             ),
         ],
       ),
@@ -196,7 +198,7 @@ class _SettingsPageState extends State<SettingsPage> {
     String apkUrl,
   ) async {
     String? downloadPath;
-    String downloadFailReason = '请检查网络后重试';
+    String downloadFailReason = currentL10n().updateCheckNetwork;
 
     // 下载进度（0.0 ~ 1.0）
     final progressNotifier = ValueNotifier<double?>(null); // null = 不确定模式
@@ -212,7 +214,7 @@ class _SettingsPageState extends State<SettingsPage> {
             return AlertDialog(
               backgroundColor: nc.bgSubtle,
               title: Text(
-                done ? '下载完成' : '正在下载更新...',
+                done ? currentL10n().updateDownloadDone : currentL10n().updateDownloading,
                 style: TextStyle(color: nc.textPrimary, fontSize: FontToken.title),
               ),
               content: Column(
@@ -226,10 +228,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   const SizedBox(height: SpaceToken.md),
                   Text(
                     done
-                        ? '准备安装...'
+                        ? currentL10n().updatePreparingInstall
                         : progress != null
                             ? '${(progress * 100).toStringAsFixed(0)}%'
-                            : '正在连接...',
+                            : currentL10n().updateConnecting,
                     style: TextStyle(color: nc.textSecondary, fontSize: FontToken.small),
                   ),
                 ],
@@ -248,7 +250,7 @@ class _SettingsPageState extends State<SettingsPage> {
         },
       );
     } on UpdateException catch (e) {
-      downloadFailReason = e.reason.isEmpty ? '请检查网络后重试' : e.reason;
+      downloadFailReason = e.reason.isEmpty ? currentL10n().updateCheckNetwork : e.reason;
     }
 
     progressNotifier.value = 1.0;
@@ -258,7 +260,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
     if (downloadPath == null) {
       if (context.mounted) {
-        _showResult(context, nc, '下载失败', downloadFailReason);
+        _showResult(context, nc, currentL10n().updateDownloadFailed, downloadFailReason);
       }
       return;
     }
@@ -266,7 +268,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final apkPath = downloadPath; // 此处已确认非空，用于类型提升
 
     if (context.mounted) {
-      _showLoadingDialog(context, nc, '正在安装...');
+      _showLoadingDialog(context, nc, currentL10n().updateInstalling);
     }
 
     final success = await UpdateService.installApk(apkPath);
@@ -274,7 +276,7 @@ class _SettingsPageState extends State<SettingsPage> {
     if (context.mounted) Navigator.pop(context);
 
     if (!success && context.mounted) {
-      _showResult(context, nc, '安装失败', '请手动安装或检查权限设置');
+      _showResult(context, nc, currentL10n().updateInstallFailed, currentL10n().updateInstallManually);
     }
   }
 
@@ -285,7 +287,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return Scaffold(
       backgroundColor: nc.bgSubtle,
       appBar: AppTopBar(
-        title: '设置',
+        title: AppLocalizations.of(context).settingsTitle,
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: nc.textPrimary),
           onPressed: () => Navigator.pop(context),
@@ -296,15 +298,19 @@ class _SettingsPageState extends State<SettingsPage> {
         padding: const EdgeInsets.symmetric(horizontal: SpaceToken.lg),
         children: [
           const SizedBox(height: SpaceToken.sm),
-          SectionHeader(title: '应用程序', nc: nc),
+          SectionHeader(title: AppLocalizations.of(context).settingsSectionApp, nc: nc),
           ElevatedCard(
             nc: nc,
             child: Column(
               children: [
                 _SettingItem(
                   icon: Icons.wb_sunny,
-                  label: '主题',
-                  trailing: getIt<ThemeService>().label,
+                  label: AppLocalizations.of(context).settingsTheme,
+                  trailing: switch (getIt<ThemeService>().mode) {
+                    ThemeMode.dark => AppLocalizations.of(context).themeDark,
+                    ThemeMode.system => AppLocalizations.of(context).themeSystem,
+                    ThemeMode.light => AppLocalizations.of(context).themeLight,
+                  },
                   onTap: () {
                     HapticFeedback.lightImpact();
                     final ts = getIt<ThemeService>();
@@ -332,9 +338,29 @@ class _SettingsPageState extends State<SettingsPage> {
                   endIndent: 0,
                 ),
                 _SettingItem(
+                  icon: Icons.language,
+                  label: AppLocalizations.of(context).settingsLanguage,
+                  trailing: switch (LocaleController.instance.language) {
+                    AppLanguage.thai => AppLocalizations.of(context).languageThai,
+                    AppLanguage.english => AppLocalizations.of(context).languageEnglish,
+                    AppLanguage.system => AppLocalizations.of(context).languageSystem,
+                  },
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    _showLanguagePicker(context, nc);
+                  },
+                ),
+                Divider(
+                  height: 0.5,
+                  thickness: 0.5,
+                  color: nc.divider,
+                  indent: SpaceToken.lg + 20 + SpaceToken.md,
+                  endIndent: 0,
+                ),
+                _SettingItem(
                   icon: Icons.layers,
-                  label: '模型',
-                  trailing: '管理',
+                  label: AppLocalizations.of(context).settingsModel,
+                  trailing: AppLocalizations.of(context).settingsManage,
                   onTap: () {
                     HapticFeedback.lightImpact();
                     AppRouter.toModelSettings(context);
@@ -349,7 +375,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 _SettingItem(
                   icon: Icons.delete,
-                  label: '图片缓存',
+                  label: AppLocalizations.of(context).settingsImageCache,
                   onTap: () {
                     HapticFeedback.lightImpact();
                     AppRouter.toImageCache(context);
@@ -359,12 +385,12 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           const SizedBox(height: SpaceToken.xl),
-          SectionHeader(title: '语音服务', nc: nc),
+          SectionHeader(title: AppLocalizations.of(context).settingsSectionSpeech, nc: nc),
           ElevatedCard(
             nc: nc,
             child: _SettingItem(
               icon: Icons.record_voice_over,
-              label: '语音服务',
+              label: AppLocalizations.of(context).settingsSpeechService,
               trailing: _speechLabel(TtsServiceConfig.instance.type),
               onTap: () {
                 HapticFeedback.lightImpact();
@@ -373,13 +399,13 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           const SizedBox(height: SpaceToken.xl),
-          SectionHeader(title: '调试', nc: nc),
+          SectionHeader(title: AppLocalizations.of(context).settingsSectionDebug, nc: nc),
           ElevatedCard(
             nc: nc,
             child: SwitchListTile(
-              title: Text('启用日志', style: TextStyle(fontSize: FontToken.body, color: nc.textPrimary)),
+              title: Text(AppLocalizations.of(context).settingsEnableLog, style: TextStyle(fontSize: FontToken.body, color: nc.textPrimary)),
               subtitle: Text(
-                '记录运行日志用于问题排查',
+                AppLocalizations.of(context).settingsEnableLogSubtitle,
                 style: TextStyle(fontSize: FontToken.small, color: nc.textSecondary),
               ),
               value: log.enabled,
@@ -392,14 +418,14 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           const SizedBox(height: SpaceToken.xl),
-          SectionHeader(title: '关于', nc: nc),
+          SectionHeader(title: AppLocalizations.of(context).settingsSectionAbout, nc: nc),
           ElevatedCard(
             nc: nc,
             child: Column(
               children: [
                 _SettingItem(
                   icon: Icons.system_update,
-                  label: '检查更新',
+                  label: AppLocalizations.of(context).settingsCheckUpdate,
                   trailing: AppConfig.displayVersion,
                   onTap: () => _checkUpdate(context, nc),
                 ),
@@ -412,8 +438,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 _SettingItem(
                   icon: Icons.article,
-                  label: '运行日志',
-                  trailing: log.enabled ? '已开启' : '已关闭',
+                  label: AppLocalizations.of(context).settingsRunLog,
+                  trailing: log.enabled ? AppLocalizations.of(context).settingsOn : AppLocalizations.of(context).settingsOff,
                   onTap: () {
                     HapticFeedback.lightImpact();
                     AppRouter.toLog(context);
@@ -428,8 +454,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 _SettingItem(
                   icon: Icons.analytics,
-                  label: 'Token 消耗',
-                  trailing: '按厂商/模型核算成本',
+                  label: AppLocalizations.of(context).settingsTokenUsage,
+                  trailing: AppLocalizations.of(context).settingsTokenUsageSubtitle,
                   onTap: () {
                     HapticFeedback.lightImpact();
                     AppRouter.toTokenUsage(context);
@@ -444,7 +470,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 _SettingItem(
                   icon: Icons.info_outline,
-                  label: '关于',
+                  label: AppLocalizations.of(context).settingsAbout,
                   onTap: () {
                     HapticFeedback.lightImpact();
                     AppRouter.toAbout(context);
@@ -459,7 +485,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 _SettingItem(
                   icon: Icons.favorite,
-                  label: '致谢',
+                  label: AppLocalizations.of(context).settingsAcknowledgements,
                   onTap: () {
                     HapticFeedback.lightImpact();
                     AppRouter.toAcknowledgement(context);
@@ -537,14 +563,14 @@ class _SettingItem extends StatelessWidget {
 // ── 聊天气泡颜色 ──
 
 const _bubbleColorOptions = <_ColorOption>[
-  _ColorOption('默认', null),
-  _ColorOption('石墨', Color(0xFF8E8E93)),
-  _ColorOption('靛蓝', Color(0xFF5856D6)),
-  _ColorOption('蓝绿', Color(0xFF5AC8FA)),
-  _ColorOption('绿色', Color(0xFF34C759)),
-  _ColorOption('橙色', Color(0xFFFF9500)),
-  _ColorOption('粉色', Color(0xFFFF2D55)),
-  _ColorOption('紫色', Color(0xFFAF52DE)),
+  _ColorOption('default', null),
+  _ColorOption('graphite', Color(0xFF8E8E93)),
+  _ColorOption('indigo', Color(0xFF5856D6)),
+  _ColorOption('teal', Color(0xFF5AC8FA)),
+  _ColorOption('green', Color(0xFF34C759)),
+  _ColorOption('orange', Color(0xFFFF9500)),
+  _ColorOption('pink', Color(0xFFFF2D55)),
+  _ColorOption('purple', Color(0xFFAF52DE)),
 ];
 
 class _ColorOption {
@@ -567,7 +593,7 @@ class _BubbleColorItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final ts = getIt<ThemeService>();
     final current = ts.userBubbleColor ?? nc.primary;
-    final label = ts.userBubbleColor == null ? '默认' : '';
+    final label = ts.userBubbleColor == null ? AppLocalizations.of(context).bubbleDefault : '';
     return Material(
       color: Colors.transparent,
       child: PressableScale(
@@ -580,7 +606,7 @@ class _BubbleColorItem extends StatelessWidget {
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
-                  '聊天气泡颜色',
+                  AppLocalizations.of(context).settingsBubbleColor,
                   style: TextStyle(fontSize: 15, color: nc.textPrimary),
                 ),
               ),
@@ -607,13 +633,61 @@ class _BubbleColorItem extends StatelessWidget {
   }
 }
 
+String _bubbleColorLabel(AppLocalizations l, String id) => switch (id) {
+      'default' => l.bubbleDefault,
+      'graphite' => l.bubbleGraphite,
+      'indigo' => l.bubbleIndigo,
+      'teal' => l.bubbleTeal,
+      'green' => l.bubbleGreen,
+      'orange' => l.bubbleOrange,
+      'pink' => l.bubblePink,
+      _ => l.bubblePurple,
+    };
+
+void _showLanguagePicker(BuildContext context, AgentColors nc) {
+  final l = AppLocalizations.of(context);
+  final controller = LocaleController.instance;
+  showDialog(
+    context: context,
+    builder: (ctx) => SimpleDialog(
+      backgroundColor: nc.bgSubtle,
+      title: Text(
+        l.settingsLanguage,
+        style: TextStyle(fontSize: FontToken.title, color: nc.textPrimary),
+      ),
+      children: [
+        for (final (lang, name) in [
+          (AppLanguage.thai, l.languageThai),
+          (AppLanguage.english, l.languageEnglish),
+          (AppLanguage.system, l.languageSystem),
+        ])
+          SimpleDialogOption(
+            onPressed: () {
+              controller.setLanguage(lang);
+              Navigator.pop(ctx);
+            },
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(name, style: TextStyle(color: nc.textPrimary)),
+                ),
+                if (controller.language == lang)
+                  Icon(Icons.check, size: 18, color: nc.primary),
+              ],
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
 void _showBubbleColorPicker(BuildContext context, AgentColors nc, ThemeService ts) {
   final selected = ts.userBubbleColor;
   showDialog(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(
-        '聊天气泡颜色',
+        AppLocalizations.of(ctx).settingsBubbleColor,
         style: TextStyle(fontSize: FontToken.title, color: nc.textPrimary),
       ),
       content: Wrap(
@@ -642,7 +716,7 @@ void _showBubbleColorPicker(BuildContext context, AgentColors nc, ThemeService t
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    o.label,
+                    _bubbleColorLabel(AppLocalizations.of(ctx), o.label),
                     style: TextStyle(
                       fontSize: 11,
                       color: nc.textSecondary,

@@ -3,6 +3,7 @@ import '../core/prompt_builder.dart';
 import '../models/chat_message.dart';
 import '../tools/tools.dart';
 import '../tools/plugin_registry.dart';
+import '../l10n/locale_controller.dart';
 
 /// 注册所有工具到 ToolRegistry（内置 + Skill + MCP）。
 ///
@@ -17,93 +18,94 @@ void registerAllTools(ToolRegistry registry) {
 String toolLabel(String name, {Map<String, dynamic>? arguments, bool detailed = false}) {
   switch (name) {
     case 'context_doc_read':
-      return '上下文文档 · 读${detailed && arguments?['doc'] != null ? ' ${_docLabel(arguments?['doc'] as String?)}' : ''}';
+      return '${currentL10n().toolLabelCtxRead}${detailed && arguments?['doc'] != null ? ' ${_docLabel(arguments?['doc'] as String?)}' : ''}';
     case 'context_doc_update':
-      return '上下文文档 · 写${detailed && arguments?['doc'] != null ? ' ${_docLabel(arguments?['doc'] as String?)}' : ''}';
+      return '${currentL10n().toolLabelCtxWrite}${detailed && arguments?['doc'] != null ? ' ${_docLabel(arguments?['doc'] as String?)}' : ''}';
     case 'weather':
-      return '查询天气';
+      return currentL10n().toolLabel62;
     case 'location':
-      return '获取位置';
+      return currentL10n().toolLabel00;
     case 'searxng_search':
-      return 'SearXNG搜索';
+      return currentL10n().toolLabel01;
     case 'tavily_search':
-      return 'Tavily搜索';
+      return currentL10n().toolLabel02;
     case 'deep_search':
-      return '深度搜索';
+      return currentL10n().toolLabel03;
     case 'web_fetch':
-      return '获取网页';
+      return currentL10n().toolLabel04;
     case 'reminder':
-      return '设置提醒';
+      return currentL10n().toolLabel05;
     case 'generate_image':
-      return '生成图片';
+      return currentL10n().toolLabel06;
     case 'generate_video':
-      return '生成视频';
+      return currentL10n().toolLabel07;
     case 'save_note':
-      return '保存笔记';
-    case 'notes_list':  return '查看笔记';
-    case 'notes_read':  return '读取笔记';
-    case 'notes_update':  return '更新笔记';
-    case 'notes_delete':  return '删除笔记';
+      return currentL10n().toolLabel08;
+    case 'notes_list':  return currentL10n().toolLabel09;
+    case 'notes_read':  return currentL10n().toolLabel10;
+    case 'notes_update':  return currentL10n().toolLabel11;
+    case 'notes_delete':  return currentL10n().toolLabel12;
     case 'create_rich_note':
-      return '图文笔记';
-    case 'calendar_query':  return '查看日历';
-    case 'calendar_add':    return '添加日历';
-    case 'calendar_delete': return '删除日历';
+      return currentL10n().toolLabel13;
+    case 'calendar_query':  return currentL10n().toolLabel14;
+    case 'calendar_add':    return currentL10n().toolLabel15;
+    case 'calendar_delete': return currentL10n().toolLabel16;
     case 'ai_daily':
-      return 'AI日报';
-    case 'fs_ls':    return '列出目录';
-    case 'fs_read':  return '读取文件';
-    case 'fs_write': return '写入文件';
-    case 'fs_mkdir': return '创建目录';
-    case 'fs_rm':    return '删除文件';
-    case 'fs_walk':  return '遍历目录';
-    case 'skill_list':          return '查看技能';
-    case 'skill_read':          return '读取技能';
-    case 'skill_read_cookbook': return '读取步骤';
-    case 'skill_create':        return '创建技能';
-    case 'skill_match':         return '匹配技能';
-    case 'plan_create':  return '任务计划 · 创建';
-    case 'plan_update':  return '任务计划 · 更新';
-    case 'plan_advance': return '任务计划 · 推进';
-    case 'plan_status':  return '任务计划 · 查看';
-    case 'plan_verify':  return '任务计划 · 校验';
-    case 'plan_clear':   return '任务计划 · 清除';
+      return currentL10n().toolLabel17;
+    case 'fs_ls':    return currentL10n().toolLabel18;
+    case 'fs_read':  return currentL10n().toolLabel19;
+    case 'fs_write': return currentL10n().toolLabel20;
+    case 'fs_mkdir': return currentL10n().toolLabel21;
+    case 'fs_rm':    return currentL10n().toolLabel22;
+    case 'fs_walk':  return currentL10n().toolLabel23;
+    case 'skill_list':          return currentL10n().toolLabel24;
+    case 'skill_read':          return currentL10n().toolLabel25;
+    case 'skill_read_cookbook': return currentL10n().toolLabel26;
+    case 'skill_create':        return currentL10n().toolLabel27;
+    case 'skill_match':         return currentL10n().toolLabel28;
+    case 'plan_create':  return currentL10n().toolLabel29;
+    case 'plan_update':  return currentL10n().toolLabel30;
+    case 'plan_advance': return currentL10n().toolLabel31;
+    case 'plan_status':  return currentL10n().toolLabel32;
+    case 'plan_verify':  return currentL10n().toolLabel33;
+    case 'plan_clear':   return currentL10n().toolLabel34;
     case 'tool_search':
-      return '发现工具';
+      return currentL10n().toolLabel35;
     case 'defer_execute_tool':
-      return '调用延迟工具';
+      return currentL10n().toolLabel36;
     case 'get_current_time':
-      return '获取时间';
+      return currentL10n().toolLabel37;
     case 'ask_user':
-      return '询问用户';
+      return currentL10n().toolLabel38;
     case 'delegate_task':
       final agent = arguments?['agent'] as String?;
-      final who = (agent != null && agent.isNotEmpty) ? '给「$agent」' : '';
-      return '派发任务$who';
+      return (agent != null && agent.isNotEmpty)
+          ? currentL10n().toolLabelDelegateTo(agent)
+          : currentL10n().toolLabelDelegate;
     // 浏览器工具 (23 个)
-    case 'browser_goto': return '浏览器导航';
-    case 'browser_snapshot': return '页面元素快照';
-    case 'browser_click': return '点击元素';
-    case 'browser_type': return '输入文本';
-    case 'browser_fill_form': return '批量填表';
-    case 'browser_evaluate': return '执行脚本';
-    case 'browser_back': return '浏览器后退';
-    case 'browser_close': return '关闭浏览器';
-    case 'browser_screenshot': return '浏览器截图';
-    case 'browser_get_text': return '读取页面文本';
-    case 'browser_get_readable': return '提取正文';
-    case 'browser_get_page_info': return '页面信息';
-    case 'browser_find_elements': return '查找元素';
-    case 'browser_scroll': return '滚动页面';
-    case 'browser_wait': return '等待加载';
-    case 'browser_search': return '搜索';
-    case 'browser_set_user_agent': return '设置UA';
-    case 'browser_set_viewport': return '设置视口';
-    case 'browser_get_cookies': return '读取Cookie';
-    case 'browser_set_cookies': return '设置Cookie';
-    case 'browser_hover': return '悬停元素';
-    case 'browser_get_backbone': return 'DOM骨架';
-    case 'browser_scroll_and_collect': return '滚动收集';
+    case 'browser_goto': return currentL10n().toolLabel39;
+    case 'browser_snapshot': return currentL10n().toolLabel40;
+    case 'browser_click': return currentL10n().toolLabel41;
+    case 'browser_type': return currentL10n().toolLabel42;
+    case 'browser_fill_form': return currentL10n().toolLabel43;
+    case 'browser_evaluate': return currentL10n().toolLabel44;
+    case 'browser_back': return currentL10n().toolLabel45;
+    case 'browser_close': return currentL10n().toolLabel46;
+    case 'browser_screenshot': return currentL10n().toolLabel47;
+    case 'browser_get_text': return currentL10n().toolLabel48;
+    case 'browser_get_readable': return currentL10n().toolLabel49;
+    case 'browser_get_page_info': return currentL10n().toolLabel50;
+    case 'browser_find_elements': return currentL10n().toolLabel51;
+    case 'browser_scroll': return currentL10n().toolLabel52;
+    case 'browser_wait': return currentL10n().toolLabel53;
+    case 'browser_search': return currentL10n().toolLabel54;
+    case 'browser_set_user_agent': return currentL10n().toolLabel55;
+    case 'browser_set_viewport': return currentL10n().toolLabel56;
+    case 'browser_get_cookies': return currentL10n().toolLabel57;
+    case 'browser_set_cookies': return currentL10n().toolLabel58;
+    case 'browser_hover': return currentL10n().toolLabel59;
+    case 'browser_get_backbone': return currentL10n().toolLabel60;
+    case 'browser_scroll_and_collect': return currentL10n().toolLabel61;
     default:
       return name;
   }
@@ -114,7 +116,7 @@ String _docLabel(String? doc) => switch (doc) {
   'user' => 'USER',
   'agent' => 'AGENT',
   'memory' => 'MEMORY',
-  'knowledge' => '知识库',
+  'knowledge' => currentL10n().docLabelKnowledge,
   _ => doc ?? '',
 };
 

@@ -4,6 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_agent_app/widgets/chat_input_bar.dart';
 import 'package:personal_agent_app/widgets/ai_settings.dart';
 import 'package:personal_agent_app/core/agent_colors.dart';
+import 'package:personal_agent_app/l10n/app_localizations.dart';
+import 'package:personal_agent_app/core/app_config.dart';
+
+final _l = lookupAppLocalizations(const Locale('th'));
 
 void main() {
   group('ChatInputBar', () {
@@ -30,6 +34,9 @@ void main() {
       String pendingFileType = '',
     }) {
       return MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(
           extensions: [
             AgentColors.light(),
@@ -63,17 +70,17 @@ void main() {
 
     testWidgets('shows default hint text', (tester) async {
       await tester.pumpWidget(buildTestWidget());
-      expect(find.text('给 DWeis 发消息'), findsOneWidget);
+      expect(find.text(_l.chatInputMessageTo(AppConfig.appName)), findsOneWidget);
     });
 
     testWidgets('shows compressing hint when compressing', (tester) async {
       await tester.pumpWidget(buildTestWidget(isCompressing: true));
-      expect(find.text('上下文压缩中...'), findsOneWidget);
+      expect(find.text(_l.chatInputCompressing), findsOneWidget);
     });
 
     testWidgets('shows awaiting reply hint', (tester) async {
       await tester.pumpWidget(buildTestWidget(isAwaitingReply: true));
-      expect(find.text('回复以继续…'), findsOneWidget);
+      expect(find.text(_l.chatInputReplyToContinue), findsOneWidget);
     });
 
     testWidgets('shows attachment hint when file pending', (tester) async {
@@ -81,7 +88,7 @@ void main() {
       await tester.pumpWidget(
         buildTestWidget(pendingFile: file, pendingFileType: 'document'),
       );
-      expect(find.text('添加描述（可选）'), findsOneWidget);
+      expect(find.text(_l.chatInputAddCaption), findsOneWidget);
     });
 
     testWidgets('disables text field when compressing', (tester) async {
@@ -100,7 +107,7 @@ void main() {
 
     testWidgets('displays disclaimer text', (tester) async {
       await tester.pumpWidget(buildTestWidget());
-      expect(find.text('大模型也会出错，请谨慎核对内容'), findsOneWidget);
+      expect(find.text(_l.chatAiDisclaimer), findsOneWidget);
     });
 
     testWidgets('updates text field content', (tester) async {
@@ -114,6 +121,9 @@ void main() {
 
     testWidgets('renders with different bottom safe values', (tester) async {
       await tester.pumpWidget(MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [AgentColors.light()]),
         home: Scaffold(
           body: ChatInputBar(
@@ -134,6 +144,9 @@ void main() {
 
     testWidgets('handles null onAttachment gracefully', (tester) async {
       await tester.pumpWidget(MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [AgentColors.light()]),
         home: Scaffold(
           body: ChatInputBar(
@@ -156,6 +169,9 @@ void main() {
 
     testWidgets('handles null onClearAttachment gracefully', (tester) async {
       await tester.pumpWidget(MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [AgentColors.light()]),
         home: Scaffold(
           body: ChatInputBar(
@@ -220,6 +236,9 @@ void main() {
       final focusNode = FocusNode();
       final settings = AISettings();
       await tester.pumpWidget(MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [AgentColors.light()]),
         home: Scaffold(
           body: ChatInputBar(
@@ -251,6 +270,9 @@ void main() {
       final settings = AISettings();
 
       await tester.pumpWidget(MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [AgentColors.light()]),
         home: Scaffold(
           body: ChatInputBar(
@@ -282,6 +304,9 @@ void main() {
       final settings = AISettings();
 
       await tester.pumpWidget(MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [AgentColors.light()]),
         home: Scaffold(
           body: ChatInputBar(
@@ -314,6 +339,9 @@ void main() {
       final settings = AISettings();
 
       await tester.pumpWidget(MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [AgentColors.light()]),
         home: Scaffold(
           body: ChatInputBar(
@@ -343,6 +371,9 @@ void main() {
       final settings = AISettings();
 
       await tester.pumpWidget(MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [AgentColors.light()]),
         home: Scaffold(
           body: ChatInputBar(
@@ -360,7 +391,7 @@ void main() {
       ));
 
       // When awaiting reply, hint text should change
-      expect(find.text('回复以继续…'), findsOneWidget);
+      expect(find.text(_l.chatInputReplyToContinue), findsOneWidget);
       
       controller.dispose();
       focusNode.dispose();

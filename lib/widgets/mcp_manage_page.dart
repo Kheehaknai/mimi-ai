@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import 'mcp_add_server_sheet.dart';
 import 'mcp_edit_server_sheet.dart';
 import '../core/agent_colors.dart';
@@ -47,19 +48,19 @@ class _McpManagePageState extends State<McpManagePage> {
   }
 
   /// 预置 MCP 服务器模板
-  static const _presetTemplates = [
+  static List<({String name, String url, String endpoint, String hint, Map<String, String> queryParams})> get _presetTemplates => [
     (
-      name: '麦当劳',
+      name: currentL10n().mcpPresetMcd,
       url: 'https://mcp.mcd.cn',
       endpoint: '/',
-      hint: '在 https://open.mcd.cn/mcp 申请 MCP Token',
+      hint: currentL10n().mcpPresetMcdHint,
       queryParams: <String, String>{},
     ),
     (
-      name: '瑞幸咖啡',
+      name: currentL10n().mcpPresetLuckin,
       url: 'https://gwmcp.lkcoffee.com',
       endpoint: '/order/user/mcp',
-      hint: '在瑞幸 AI 开放平台申请 MCP Token',
+      hint: currentL10n().mcpPresetLuckinHint,
       queryParams: <String, String>{},
     ),
   ];
@@ -89,7 +90,7 @@ class _McpManagePageState extends State<McpManagePage> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                '添加 MCP 服务器',
+                currentL10n().mcpAddTitle,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -149,9 +150,9 @@ class _McpManagePageState extends State<McpManagePage> {
                 ),
                 child: Icon(Icons.edit, size: 18, color: nc.textSecondary),
               ),
-              title: Text('手动添加', style: TextStyle(fontSize: 15, color: nc.textPrimary)),
+              title: Text(currentL10n().mcpManualAdd, style: TextStyle(fontSize: 15, color: nc.textPrimary)),
               subtitle: Text(
-                '自定义服务器信息',
+                currentL10n().mcpCustomInfo,
                 style: TextStyle(fontSize: 12, color: nc.textSecondary),
               ),
               trailing: Icon(Icons.chevron_right, size: 18, color: nc.textSecondary),
@@ -215,7 +216,7 @@ class _McpManagePageState extends State<McpManagePage> {
               ),
             ),
             const SizedBox(width: 16),
-            Text('正在测试连接...', style: TextStyle(color: nc.textPrimary)),
+            Text(currentL10n().mcpTesting, style: TextStyle(color: nc.textPrimary)),
           ],
         ),
       ),
@@ -236,14 +237,14 @@ class _McpManagePageState extends State<McpManagePage> {
           context: context,
           builder: (ctx) => AlertDialog(
             backgroundColor: nc.surface,
-            title: Text('连接成功', style: TextStyle(color: nc.textPrimary)),
+            title: Text(currentL10n().mcpConnected, style: TextStyle(color: nc.textPrimary)),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('已连接到 ${server.name}', style: TextStyle(color: nc.textSecondary)),
+                Text(currentL10n().mcpConnectedTo(server.name), style: TextStyle(color: nc.textSecondary)),
                 const SizedBox(height: 8),
-                Text('发现 ${tools.length} 个工具：', style: TextStyle(color: nc.textSecondary)),
+                Text(currentL10n().mcpToolsFound(tools.length), style: TextStyle(color: nc.textSecondary)),
                 const SizedBox(height: 4),
                 ...tools.map((t) => Text('• ${t.name}', style: TextStyle(fontSize: 12, color: nc.textPrimary))),
               ],
@@ -251,7 +252,7 @@ class _McpManagePageState extends State<McpManagePage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: Text('确定', style: TextStyle(color: nc.primary)),
+                child: Text(currentL10n().commonOk, style: TextStyle(color: nc.primary)),
               ),
             ],
           ),
@@ -266,12 +267,12 @@ class _McpManagePageState extends State<McpManagePage> {
           context: context,
           builder: (ctx) => AlertDialog(
             backgroundColor: nc.surface,
-            title: Text('连接失败', style: TextStyle(color: nc.textPrimary)),
+            title: Text(currentL10n().mcpConnectFailed, style: TextStyle(color: nc.textPrimary)),
             content: Text('$e', style: TextStyle(color: nc.textSecondary)),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: Text('确定', style: TextStyle(color: nc.primary)),
+                child: Text(currentL10n().commonOk, style: TextStyle(color: nc.primary)),
               ),
             ],
           ),
@@ -307,12 +308,12 @@ class _McpManagePageState extends State<McpManagePage> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: nc.surface,
-        title: Text('删除服务器', style: TextStyle(color: nc.textPrimary)),
-        content: Text('确定删除「${server.name}」？', style: TextStyle(color: nc.textSecondary)),
+        title: Text(currentL10n().mcpDeleteTitle, style: TextStyle(color: nc.textPrimary)),
+        content: Text(currentL10n().mcpDeleteConfirm(server.name), style: TextStyle(color: nc.textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('取消', style: TextStyle(color: nc.textSecondary)),
+            child: Text(currentL10n().commonCancel, style: TextStyle(color: nc.textSecondary)),
           ),
           TextButton(
             onPressed: () {
@@ -322,7 +323,7 @@ class _McpManagePageState extends State<McpManagePage> {
               });
               _saveAndSync();
             },
-            child: Text('删除', style: TextStyle(color: nc.error)),
+            child: Text(currentL10n().commonDelete, style: TextStyle(color: nc.error)),
           ),
         ],
       ),
@@ -349,12 +350,12 @@ class _McpManagePageState extends State<McpManagePage> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          '暂无 MCP 服务器',
+                          currentL10n().mcpEmptyTitle,
                           style: TextStyle(color: nc.textSecondary),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          '点击右下角 + 添加服务器',
+                          currentL10n().mcpEmptyHint,
                           style: TextStyle(fontSize: 12, color: nc.textDisabled),
                         ),
                       ],
@@ -443,7 +444,7 @@ class _McpServerCard extends StatelessWidget {
         : enabled
             ? nc.warning
             : nc.textDisabled;
-    final statusText = isConnected ? '已连接' : enabled ? '未连接' : '已禁用';
+    final statusText = isConnected ? currentL10n().mcpStatusConnected : enabled ? currentL10n().mcpStatusDisconnected : currentL10n().mcpStatusDisabled;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -559,7 +560,7 @@ class _McpServerCard extends StatelessWidget {
               children: [
                 _ActionChip(
                   icon: Icons.integration_instructions,
-                  label: '测试',
+                  label: currentL10n().mcpTest,
                   color: nc.textSecondary,
                   nc: nc,
                   onTap: onTest,
@@ -567,7 +568,7 @@ class _McpServerCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 _ActionChip(
                   icon: Icons.edit,
-                  label: '编辑',
+                  label: currentL10n().commonEdit,
                   color: nc.textSecondary,
                   nc: nc,
                   onTap: onEdit,
@@ -575,7 +576,7 @@ class _McpServerCard extends StatelessWidget {
                 const Spacer(),
                 _ActionChip(
                   icon: Icons.delete,
-                  label: '删除',
+                  label: currentL10n().commonDelete,
                   color: nc.error,
                   nc: nc,
                   onTap: onDelete,

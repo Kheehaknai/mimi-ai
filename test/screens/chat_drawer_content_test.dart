@@ -11,6 +11,7 @@ import 'package:personal_agent_app/services/storage/app_database.dart';
 import 'package:personal_agent_app/widgets/ai_settings.dart';
 import 'package:personal_agent_app/widgets/vendor_config.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:personal_agent_app/l10n/app_localizations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -45,6 +46,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [AgentColors.light()]),
         home: Scaffold(
           body: ChatDrawerContent(
@@ -69,6 +73,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [AgentColors.light()]),
         home: Scaffold(
           body: ChatDrawerContent(

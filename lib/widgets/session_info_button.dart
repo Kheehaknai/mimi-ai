@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import 'package:flutter/services.dart';
 import '../core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
@@ -75,10 +76,10 @@ class SessionInfoSheet {
               ? nc.warning
               : nc.success;
       final String statusText = ratio >= thresholdRatio
-          ? '接近压缩阈值，即将自动压缩'
+          ? currentL10n().sessionInfoNearThreshold
           : ratio >= 0.6
-              ? '占用较高，注意上下文长度'
-              : '占用正常';
+              ? currentL10n().sessionInfoHigh
+              : currentL10n().sessionInfoNormal;
       // <1000 显示精确值；1000~99999 显示一位小数（几百 token 变化也可见）；
       // ≥100K 用整数避免过长。
       String fmt(int n) {
@@ -104,7 +105,7 @@ class SessionInfoSheet {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Text(
-              '会话信息',
+              currentL10n().sessionInfoTitle,
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w600,
@@ -126,17 +127,18 @@ class SessionInfoSheet {
                 children: [
                   Row(
                     children: [
-                      Text(
-                        '上下文窗口占用',
+                      Expanded(child: Text(
+                        currentL10n().sessionInfoContextUsage,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: nc.textPrimary,
                         ),
-                      ),
-                      const Spacer(),
+                      )),
+                      const SizedBox(width: 8),
                       Text(
-                        '约 ${fmt(tokens)} / ${fmt(windowSize)}',
+                        currentL10n().sessionInfoApprox(fmt(tokens), fmt(windowSize)),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -158,7 +160,7 @@ class SessionInfoSheet {
                   Text(statusText, style: TextStyle(fontSize: 12, color: fill)),
                   const SizedBox(height: 4),
                   Text(
-                    '数值为估算值（非真实分词），占用约达 ${(thresholdRatio * 100).round()}% 时自动压缩',
+                    currentL10n().sessionInfoEstimateNote((thresholdRatio * 100).round()),
                     style: TextStyle(fontSize: 11, color: nc.textSecondary),
                   ),
                 ],
@@ -179,7 +181,7 @@ class SessionInfoSheet {
           _docTile(
             nc,
             Icons.article,
-            'AI 草稿纸',
+            currentL10n().scratchTitle,
             () => AppRouter.toScratchViewer(context),
           ),
           const SizedBox(height: 24),

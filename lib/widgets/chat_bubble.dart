@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import 'package:flutter/services.dart';
 import '../models/chat_message.dart';
 import '../core/agent_colors.dart';
@@ -13,6 +14,7 @@ import 'task_plan_panel.dart';
 import '../services/tts_service.dart';
 import '../services/theme_service.dart';
 import '../core/service_locator.dart';
+import '../l10n/app_localizations.dart';
 
 enum _BubbleAction { copy, speak, regenerate, delete }
 
@@ -106,7 +108,7 @@ class ChatBubble extends StatelessWidget {
     final text = msg.cleanText.isNotEmpty ? msg.cleanText : msg.text;
     Clipboard.setData(ClipboardData(text: text));
     HapticFeedback.lightImpact();
-    AppToast.show(context, '已复制');
+    AppToast.show(context, AppLocalizations.of(context).bubbleCopied);
   }
 
   void _showActionMenu(BuildContext context, Offset globalPos) async {
@@ -114,18 +116,18 @@ class ChatBubble extends StatelessWidget {
     final menuItems = <PopupMenuEntry<_BubbleAction>>[
       PopupMenuItem<_BubbleAction>(
         value: _BubbleAction.copy,
-        child: _menuRow(nc, Icons.content_copy, '复制', false),
+        child: _menuRow(nc, Icons.content_copy, AppLocalizations.of(context).bubbleCopy, false),
       ),
       PopupMenuItem<_BubbleAction>(
         value: _BubbleAction.speak,
-        child: _menuRow(nc, Icons.volume_up, '朗读', false),
+        child: _menuRow(nc, Icons.volume_up, AppLocalizations.of(context).bubbleSpeak, false),
       ),
     ];
     if (onRegenerate != null) {
       menuItems.add(
         PopupMenuItem<_BubbleAction>(
           value: _BubbleAction.regenerate,
-          child: _menuRow(nc, Icons.refresh, '重新生成', false),
+          child: _menuRow(nc, Icons.refresh, AppLocalizations.of(context).bubbleRegenerate, false),
         ),
       );
     }
@@ -133,7 +135,7 @@ class ChatBubble extends StatelessWidget {
       menuItems.add(
         PopupMenuItem<_BubbleAction>(
           value: _BubbleAction.delete,
-          child: _menuRow(nc, Icons.delete_outline, '删除', true),
+          child: _menuRow(nc, Icons.delete_outline, AppLocalizations.of(context).commonDelete, true),
         ),
       );
     }
@@ -163,7 +165,7 @@ class ChatBubble extends StatelessWidget {
           if (context.mounted) {
             AppToast.show(
               context,
-              '朗读失败：${res.error ?? '未知错误'}',
+              AppLocalizations.of(context).bubbleSpeakFailed(res.error ?? AppLocalizations.of(context).bubbleUnknownError),
               type: ToastType.error,
             );
           }
@@ -309,7 +311,7 @@ class ChatBubble extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '图片加载失败',
+                      currentL10n().bubbleImageLoadFailed,
                       style: TextStyle(fontSize: 12, color: nc.textSecondary),
                     ),
                   ],
@@ -368,7 +370,7 @@ class ChatBubble extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '文档附件',
+                  currentL10n().bubbleDocAttachment,
                   style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.7)),
                 ),
               ],
@@ -589,7 +591,7 @@ class _AIBubbleState extends State<_AIBubble> {
                           borderRadius: BorderRadius.circular(RadiusToken.r10),
                         ),
                         child: Text(
-                          '重试',
+                          currentL10n().commonRetry,
                           style: TextStyle(fontSize: 13, color: nc.error, fontWeight: FontWeight.w500),
                         ),
                       ),
@@ -616,7 +618,7 @@ class _AIBubbleState extends State<_AIBubble> {
 
     if (steps.isEmpty) {
       return ShimmerText(
-        text: '思考中',
+        text: AppLocalizations.of(context).bubbleThinking,
         style: TextStyle(
           fontSize: 13,
           color: nc.textSecondary,
@@ -698,7 +700,7 @@ class _AIBubbleState extends State<_AIBubble> {
           const SizedBox(width: 6),
           Flexible(
             child: Text(
-              '${step.label}（失败）',
+              currentL10n().bubbleStepFailed(step.label),
               style: TextStyle(
                 fontSize: 13,
                 color: nc.textSecondary,
@@ -787,7 +789,7 @@ class _AIBubbleState extends State<_AIBubble> {
               ),
               const SizedBox(height: 16),
               Text(
-                '思考与工具调用',
+                AppLocalizations.of(context).bubbleThinkingAndTools,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,

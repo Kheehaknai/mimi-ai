@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import 'package:flutter/services.dart';
 import '../core/agent_colors.dart';
 import '../core/design_tokens.dart';
@@ -18,9 +19,9 @@ class AboutView extends StatelessWidget {
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new, color: nc.textPrimary, size: 22),
           onPressed: () => Navigator.pop(context),
-          tooltip: '返回',
+          tooltip: currentL10n().commonBack,
         ),
-        title: '关于',
+        title: currentL10n().aboutTitle,
       ),
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -28,7 +29,7 @@ class AboutView extends StatelessWidget {
           const SizedBox(height: 40),
           Center(
             child: Text(
-              'DWeis',
+              AppConfig.appName,
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
@@ -39,62 +40,62 @@ class AboutView extends StatelessWidget {
           const SizedBox(height: 4),
           Center(
             child: Text(
-              '全能 AI 助手',
+              currentL10n().aboutTagline,
               style: TextStyle(fontSize: 15, color: nc.textSecondary),
             ),
           ),
           const SizedBox(height: 40),
-          SectionHeader(title: '应用信息', nc: nc),
+          SectionHeader(title: currentL10n().aboutSectionInfo, nc: nc),
           _RoundedCard(
             nc: nc,
             children: [
-              _InfoRow(label: '版本', value: AppConfig.version, nc: nc),
-              _InfoRow(label: '构建', value: '2024.01', nc: nc),
-              _InfoRow(label: '框架', value: 'Flutter', nc: nc),
+              _InfoRow(label: currentL10n().aboutVersion, value: AppConfig.version, nc: nc),
+              _InfoRow(label: currentL10n().aboutBuild, value: '2024.01', nc: nc),
+              _InfoRow(label: currentL10n().aboutFramework, value: 'Flutter', nc: nc),
             ],
           ),
           const SizedBox(height: SpaceToken.xl),
-          SectionHeader(title: '能力', nc: nc),
+          SectionHeader(title: currentL10n().aboutSectionCapabilities, nc: nc),
           _RoundedCard(
             nc: nc,
             children: [
               _CapabilityItem(
                 icon: Icons.chat_bubble_outline,
-                label: 'AI 对话',
+                label: currentL10n().aboutCapChat,
                 nc: nc,
               ),
               _CapabilityItem(
                 icon: Icons.image,
-                label: '图片生成',
+                label: currentL10n().aboutCapImage,
                 nc: nc,
               ),
               _CapabilityItem(
                 icon: Icons.videocam,
-                label: '视频生成',
+                label: currentL10n().aboutCapVideo,
                 nc: nc,
               ),
-              _CapabilityItem(icon: Icons.public, label: '网页搜索', nc: nc),
+              _CapabilityItem(icon: Icons.public, label: currentL10n().aboutCapWeb, nc: nc),
               _CapabilityItem(
                 icon: Icons.bookmark_border,
-                label: '记忆系统',
+                label: currentL10n().aboutCapMemory,
                 nc: nc,
               ),
-              _CapabilityItem(icon: Icons.note, label: '笔记管理', nc: nc),
+              _CapabilityItem(icon: Icons.note, label: currentL10n().aboutCapNotes, nc: nc),
             ],
           ),
           const SizedBox(height: SpaceToken.xl),
-          SectionHeader(title: '开源许可', nc: nc),
+          SectionHeader(title: currentL10n().aboutSectionLicense, nc: nc),
           _RoundedCard(
             nc: nc,
             children: [
               _SettingItem(
                 icon: Icons.description,
-                label: '查看开源许可',
+                label: currentL10n().aboutViewLicenses,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   showLicensePage(
                     context: context,
-                    applicationName: 'DWeis',
+                    applicationName: AppConfig.appName,
                     applicationVersion: AppConfig.version,
                   );
                 },

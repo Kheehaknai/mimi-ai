@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 import '../core/agent_colors.dart';
@@ -60,7 +61,7 @@ class _NotesPageState extends State<NotesPage> {
     return Scaffold(
       backgroundColor: nc.background,
       appBar: AppTopBar(
-        title: '笔记',
+        title: currentL10n().notesTitle,
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: nc.textPrimary),
           onPressed: () => Navigator.pop(context),
@@ -86,8 +87,8 @@ class _NotesPageState extends State<NotesPage> {
           : _notes.isEmpty
           ? StatePlaceholder.empty(
               icon: Icons.edit_note,
-              title: '还没有笔记',
-              subtitle: '点击右下角 + 创建，或在聊天中让 DWeis 帮你记录',
+              title: currentL10n().notesEmptyTitle,
+              subtitle: currentL10n().notesEmptySubtitle,
             )
           : ListView.builder(
               physics: const BouncingScrollPhysics(),
@@ -118,16 +119,16 @@ class _NotesPageState extends State<NotesPage> {
                         context: context,
                         builder: (ctx) => AlertDialog(
                           backgroundColor: nc.bgSubtle,
-                          title: Text('删除笔记', style: TextStyle(color: nc.textPrimary)),
-                          content: Text('确定删除「${note.title}」？', style: TextStyle(color: nc.textSecondary)),
+                          title: Text(currentL10n().notesDeleteTitle, style: TextStyle(color: nc.textPrimary)),
+                          content: Text(currentL10n().notesDeleteConfirm(note.title), style: TextStyle(color: nc.textSecondary)),
                           actions: [
                             TextButton(
                               onPressed: () => Navigator.pop(ctx, false),
-                              child: Text('取消', style: TextStyle(color: nc.textSecondary)),
+                              child: Text(currentL10n().commonCancel, style: TextStyle(color: nc.textSecondary)),
                             ),
                             TextButton(
                               onPressed: () => Navigator.pop(ctx, true),
-                              child: Text('删除', style: TextStyle(color: nc.error)),
+                              child: Text(currentL10n().commonDelete, style: TextStyle(color: nc.error)),
                             ),
                           ],
                         ),
@@ -236,7 +237,7 @@ class _NoteDetailState extends State<_NoteDetail> {
                 await NoteExportService.exportToWord(note);
               } catch (e) {
                 if (context.mounted) {
-                  AppToast.show(context, '导出失败: $e', type: ToastType.error);
+                  AppToast.show(context, currentL10n().notesExportFailed('$e'), type: ToastType.error);
                 }
               }
             },
@@ -250,8 +251,10 @@ class _NoteDetailState extends State<_NoteDetail> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${note.createdAt.year}/${note.createdAt.month.toString().padLeft(2, '0')}/${note.createdAt.day.toString().padLeft(2, '0')} '
-                '${note.createdAt.hour.toString().padLeft(2, '0')}:${note.createdAt.minute.toString().padLeft(2, '0')} 创建',
+                currentL10n().notesCreatedAt(
+                  '${note.createdAt.year}/${note.createdAt.month.toString().padLeft(2, '0')}/${note.createdAt.day.toString().padLeft(2, '0')}',
+                  '${note.createdAt.hour.toString().padLeft(2, '0')}:${note.createdAt.minute.toString().padLeft(2, '0')}',
+                ),
                 style: TextStyle(
                   fontSize: FontToken.caption,
                   color: nc.textSecondary.withValues(alpha: 0.5),
@@ -311,7 +314,7 @@ class _NoteEditorState extends State<_NoteEditor> {
     return Scaffold(
       backgroundColor: nc.background,
       appBar: AppTopBar(
-        title: isEditing ? '编辑笔记' : '新建笔记',
+        title: isEditing ? currentL10n().notesEditTitle : currentL10n().notesNewTitle,
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: nc.textPrimary),
           onPressed: () => _confirmDiscard(nc),
@@ -320,7 +323,7 @@ class _NoteEditorState extends State<_NoteEditor> {
           TextButton(
             onPressed: _save,
             child: Text(
-              '保存',
+              currentL10n().commonSave,
               style: TextStyle(
                 fontSize: FontToken.body,
                 color: nc.success,
@@ -353,7 +356,7 @@ class _NoteEditorState extends State<_NoteEditor> {
                     color: nc.textPrimary,
                   ),
                   decoration: InputDecoration(
-                    hintText: '标题',
+                    hintText: currentL10n().notesTitleHint,
                     hintStyle: TextStyle(
                       color: nc.textSecondary.withValues(alpha: 0.4),
                       fontSize: FontToken.headline,
@@ -384,7 +387,7 @@ class _NoteEditorState extends State<_NoteEditor> {
                     height: 1.6,
                   ),
                   decoration: InputDecoration(
-                    hintText: '开始写笔记…\n\n支持 Markdown 格式',
+                    hintText: currentL10n().notesBodyHint,
                     hintStyle: TextStyle(
                       color: nc.textSecondary.withValues(alpha: 0.4),
                       fontSize: FontToken.body,
@@ -413,7 +416,7 @@ class _NoteEditorState extends State<_NoteEditor> {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        '支持 Markdown 语法',
+                        currentL10n().notesMarkdownHint,
                         style: TextStyle(
                           fontSize: FontToken.caption,
                           color: nc.textSecondary.withValues(alpha: 0.45),
@@ -442,12 +445,12 @@ class _NoteEditorState extends State<_NoteEditor> {
     final now = DateTime.now();
     final note = widget.note != null
         ? (widget.note!
-            ..title = title.isEmpty ? '无标题' : title
+            ..title = title.isEmpty ? currentL10n().notesUntitled : title
             ..content = content
             ..updatedAt = now)
         : Note(
             id: const Uuid().v4(),
-            title: title.isEmpty ? '无标题' : title,
+            title: title.isEmpty ? currentL10n().notesUntitled : title,
             content: content,
             createdAt: now,
             updatedAt: now,
@@ -456,12 +459,12 @@ class _NoteEditorState extends State<_NoteEditor> {
     try {
       await widget.onSaved(note);
       if (mounted) {
-        AppToast.show(context, '已保存', type: ToastType.success);
+        AppToast.show(context, currentL10n().notesSaved, type: ToastType.success);
         Navigator.pop(context);
       }
     } catch (e) {
       if (mounted) {
-        AppToast.show(context, '保存失败: $e', type: ToastType.error);
+        AppToast.show(context, currentL10n().notesSaveFailed('$e'), type: ToastType.error);
       }
     }
   }
@@ -476,19 +479,19 @@ class _NoteEditorState extends State<_NoteEditor> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('放弃修改？'),
-        content: const Text('未保存的更改将丢失'),
+        title: Text(currentL10n().notesDiscardTitle),
+        content: Text(currentL10n().notesDiscardBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('取消'),
+            child: Text(currentL10n().commonCancel),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
               Navigator.pop(context);
             },
-            child: Text('放弃', style: TextStyle(color: nc.error)),
+            child: Text(currentL10n().notesDiscard, style: TextStyle(color: nc.error)),
           ),
         ],
       ),
@@ -562,10 +565,10 @@ class _NoteTile extends StatelessWidget {
   String _formatTime(DateTime dt) {
     final now = DateTime.now();
     final diff = now.difference(dt);
-    if (diff.inMinutes < 1) return '刚刚';
-    if (diff.inHours < 1) return '${diff.inMinutes}分钟前';
-    if (diff.inDays < 1) return '${diff.inHours}小时前';
-    if (diff.inDays < 7) return '${diff.inDays}天前';
+    if (diff.inMinutes < 1) return currentL10n().timeJustNow;
+    if (diff.inHours < 1) return currentL10n().timeMinutesAgo(diff.inMinutes);
+    if (diff.inDays < 1) return currentL10n().timeHoursAgo(diff.inHours);
+    if (diff.inDays < 7) return currentL10n().timeDaysAgo(diff.inDays);
     return '${dt.month}/${dt.day}';
   }
 }

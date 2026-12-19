@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import '../core/agent_colors.dart';
 import '../models/mcp_server.dart';
 
@@ -97,7 +98,7 @@ class _McpAddServerSheetState extends State<McpAddServerSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '添加 MCP 服务器',
+              currentL10n().mcpAddTitle,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -108,8 +109,8 @@ class _McpAddServerSheetState extends State<McpAddServerSheet> {
             TextField(
               controller: _nameCtrl,
               decoration: InputDecoration(
-                labelText: '名称',
-                hintText: '例如：GitHub MCP',
+                labelText: currentL10n().mcpFieldName,
+                hintText: currentL10n().mcpFieldNameHint,
                 labelStyle: TextStyle(color: nc.textSecondary),
               ),
             ),
@@ -117,7 +118,7 @@ class _McpAddServerSheetState extends State<McpAddServerSheet> {
             TextField(
               controller: _urlCtrl,
               decoration: InputDecoration(
-                labelText: '服务器 URL',
+                labelText: currentL10n().mcpFieldUrl,
                 hintText: 'https://mcp.example.com',
                 labelStyle: TextStyle(color: nc.textSecondary),
               ),
@@ -126,8 +127,8 @@ class _McpAddServerSheetState extends State<McpAddServerSheet> {
             TextField(
               controller: _endpointCtrl,
               decoration: InputDecoration(
-                labelText: '请求路径（默认 /）',
-                hintText: '/ 或 /mcp',
+                labelText: currentL10n().mcpFieldEndpoint,
+                hintText: currentL10n().mcpFieldEndpointHint,
                 labelStyle: TextStyle(color: nc.textSecondary),
               ),
             ),
@@ -135,7 +136,7 @@ class _McpAddServerSheetState extends State<McpAddServerSheet> {
             TextField(
               controller: _keyCtrl,
               decoration: InputDecoration(
-                labelText: 'API Key（可选）',
+                labelText: currentL10n().mcpFieldApiKey,
                 hintText: widget.tokenHint ?? 'MCP Token',
                 labelStyle: TextStyle(color: nc.textSecondary),
               ),
@@ -148,7 +149,7 @@ class _McpAddServerSheetState extends State<McpAddServerSheet> {
                 foregroundColor: Colors.white,
                 minimumSize: const Size(double.infinity, 48),
               ),
-              child: const Text('添加'),
+              child: Text(currentL10n().mcpAdd),
             ),
           ],
         ),

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:markdown/markdown.dart' as md;
@@ -39,7 +40,7 @@ Future<void> _launchSystemPlayer(
     });
   } catch (e) {
     if (context.mounted) {
-      AppToast.show(context, '无法打开系统播放器', type: ToastType.error);
+      AppToast.show(context, currentL10n().mediaPlayerOpenFailed, type: ToastType.error);
       AppRouter.push(context, _FullscreenVideo(filePath: filePath, heroTag: heroTag));
     }
   }
@@ -132,8 +133,8 @@ Widget _mediaWidget(String url, AgentColors nc, BuildContext context, int maxCac
                         color: const Color(0xAA000000),
                         borderRadius: BorderRadius.circular(RadiusToken.sm),
                       ),
-                      child: const Text(
-                        '视频',
+                      child: Text(
+                        currentL10n().mediaVideo,
                         style: TextStyle(fontSize: 11, color: Colors.white70),
                       ),
                     ),
@@ -180,7 +181,7 @@ Widget _mediaWidget(String url, AgentColors nc, BuildContext context, int maxCac
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            '加载失败',
+                            currentL10n().mediaLoadFailed,
                             style: TextStyle(
                               fontSize: 12,
                               color: nc.textSecondary,
@@ -216,7 +217,7 @@ Widget _mediaWidget(String url, AgentColors nc, BuildContext context, int maxCac
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              '加载中…',
+                              currentL10n().mediaLoading,
                               style: TextStyle(
                                 fontSize: 13,
                                 color: nc.textSecondary.withValues(alpha: 0.4),
@@ -245,7 +246,7 @@ Widget _mediaWidget(String url, AgentColors nc, BuildContext context, int maxCac
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            '加载失败',
+                            currentL10n().mediaLoadFailed,
                             style: TextStyle(
                               fontSize: 12,
                               color: nc.textSecondary,
@@ -432,7 +433,7 @@ class CodeBlockBuilder extends MarkdownElementBuilder {
                     Clipboard.setData(ClipboardData(text: code));
                     HapticFeedback.lightImpact();
                     if (context != null) {
-                      AppToast.show(context!, '已复制到剪贴板');
+                      AppToast.show(context!, currentL10n().mediaCopiedToClipboard);
                     }
                   },
                   child: Row(
@@ -441,7 +442,7 @@ class CodeBlockBuilder extends MarkdownElementBuilder {
                       Icon(Icons.content_copy, size: 13, color: nc.textSecondary),
                       const SizedBox(width: 4),
                       Text(
-                        '复制',
+                        currentL10n().bubbleCopy,
                         style: TextStyle(fontSize: 11, color: nc.textSecondary),
                       ),
                     ],
@@ -507,11 +508,11 @@ class _FullscreenImageState extends State<_FullscreenImage> {
         },
       );
       if (mounted) {
-        AppToast.show(context, '已保存到相册', type: ToastType.success);
+        AppToast.show(context, currentL10n().mediaSavedToGallery, type: ToastType.success);
       }
     } catch (e) {
       if (mounted) {
-        AppToast.show(context, '保存失败: $e', type: ToastType.error);
+        AppToast.show(context, currentL10n().mediaSaveFailed('$e'), type: ToastType.error);
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -540,13 +541,13 @@ class _FullscreenImageState extends State<_FullscreenImage> {
           ),
         );
       },
-      errorBuilder: (ctx, err, stack) => const Center(
+      errorBuilder: (ctx, err, stack) => Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.broken_image, size: 48, color: Colors.white38),
             SizedBox(height: 12),
-            Text('加载失败', style: TextStyle(color: Colors.white38)),
+            Text(currentL10n().mediaLoadFailed, style: TextStyle(color: Colors.white38)),
           ],
         ),
       ),
@@ -574,7 +575,7 @@ class _FullscreenImageState extends State<_FullscreenImage> {
                     ),
                   )
                 : const Icon(Icons.download),
-            tooltip: '保存',
+            tooltip: currentL10n().commonSave,
           ),
         ],
       ),
@@ -614,11 +615,11 @@ class _FullscreenVideoState extends State<_FullscreenVideo> {
         'name': 'dweis_video_${DateTime.now().millisecondsSinceEpoch}.mp4',
       });
       if (mounted) {
-        AppToast.show(context, '已保存到相册', type: ToastType.success);
+        AppToast.show(context, currentL10n().mediaSavedToGallery, type: ToastType.success);
       }
     } catch (e) {
       if (mounted) {
-        AppToast.show(context, '保存失败: $e', type: ToastType.error);
+        AppToast.show(context, currentL10n().mediaSaveFailed('$e'), type: ToastType.error);
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -646,7 +647,7 @@ class _FullscreenVideoState extends State<_FullscreenVideo> {
                     ),
                   )
                 : const Icon(Icons.download),
-            tooltip: '保存',
+            tooltip: currentL10n().commonSave,
           ),
         ],
       ),
@@ -679,8 +680,8 @@ class _FullscreenVideoState extends State<_FullscreenVideo> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        '点击用系统播放器播放',
+                      Text(
+                        currentL10n().mediaTapToPlay,
                         style: TextStyle(color: Colors.white70, fontSize: 15),
                       ),
                       const SizedBox(height: 8),
@@ -705,7 +706,7 @@ class _FullscreenVideoState extends State<_FullscreenVideo> {
                     });
                   } catch (e) {
                     if (mounted) {
-                      AppToast.show(context, '无法播放: $e', type: ToastType.error);
+                      AppToast.show(context, currentL10n().mediaPlayFailed('$e'), type: ToastType.error);
                     }
                   }
                 },
@@ -718,7 +719,7 @@ class _FullscreenVideoState extends State<_FullscreenVideo> {
                     color: Colors.white.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(RadiusToken.xl),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
@@ -728,7 +729,7 @@ class _FullscreenVideoState extends State<_FullscreenVideo> {
                       ),
                       SizedBox(width: 8),
                       Text(
-                        '用播放器打开',
+                        currentL10n().mediaOpenWithPlayer,
                         style: TextStyle(color: Colors.white, fontSize: 15),
                       ),
                     ],

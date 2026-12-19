@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import '../core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
 import 'common_widgets.dart';
@@ -15,9 +16,9 @@ class AcknowledgementView extends StatelessWidget {
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new, color: nc.textPrimary, size: 22),
           onPressed: () => Navigator.pop(context),
-          tooltip: '返回',
+          tooltip: currentL10n().commonBack,
         ),
-        title: '致谢',
+        title: currentL10n().ackTitle,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -49,7 +50,7 @@ class AcknowledgementView extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    'Sapiens AI 是 Agnes AI 的母公司，专注于研发先进的多模态 AI 模型与基础设施，致力于为下一代智能应用、创意应用和交互式产品提供强大的 AI 能力支持。',
+                    currentL10n().ackSapiens,
                     style: TextStyle(
                       fontSize: 15,
                       color: nc.textPrimary,
@@ -66,7 +67,7 @@ class AcknowledgementView extends StatelessWidget {
                     child: Column(
                       children: [
                         Text(
-                          '让世界级 AI 属于每一个人。',
+                          currentL10n().ackSlogan,
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w600,
@@ -77,7 +78,7 @@ class AcknowledgementView extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          '通过 Agnes AI，我们希望降低高质量 AI 技术的使用门槛，让开发者、创作者、创业团队和企业都能够以更简单、更稳定、更低成本的方式，将先进的 AI 能力接入自己的产品与业务中。',
+                          currentL10n().ackMission,
                           style: TextStyle(
                             fontSize: 15,
                             color: nc.textSecondary,
@@ -86,7 +87,7 @@ class AcknowledgementView extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          '我们相信，世界级 AI 不应该只属于少数大型机构，而应该成为每一位开发者都能使用、每一个产品都能集成、每一个用户都能受益的基础能力。',
+                          currentL10n().ackBelief,
                           style: TextStyle(
                             fontSize: 15,
                             color: nc.textSecondary,
@@ -95,7 +96,7 @@ class AcknowledgementView extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Agnes AI，让世界级 AI 属于每一个人。',
+                          currentL10n().ackAgnesSlogan,
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w600,
@@ -128,7 +129,7 @@ class AcknowledgementView extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    '本项目中的图片生成和视频生成功能，均由 Agnes AI 免费开放的大模型提供支持。',
+                    currentL10n().ackMediaCredit,
                     style: TextStyle(
                       fontSize: 15,
                       color: nc.textPrimary,
@@ -138,7 +139,7 @@ class AcknowledgementView extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '感谢 Sapiens AI 让世界级 AI 对每一个人开放。',
+                    currentL10n().ackThanks,
                     style: TextStyle(fontSize: 15, color: nc.textSecondary),
                     textAlign: TextAlign.center,
                   ),

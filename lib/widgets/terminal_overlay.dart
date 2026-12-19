@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import 'package:xterm/xterm.dart';
 import '../core/agent_colors.dart';
 import '../platform/terminal_channel.dart';
@@ -64,7 +65,7 @@ class _TerminalOverlayState extends State<TerminalOverlay> {
           }
         },
         onError: (e) {
-          if (mounted) setState(() => _error = '终端输出流异常: $e');
+          if (mounted) setState(() => _error = currentL10n().terminalStreamError('$e'));
         },
       );
       final ready = await _channel.ensureReady();
@@ -72,10 +73,11 @@ class _TerminalOverlayState extends State<TerminalOverlay> {
         // 环境未就绪（bash 未生成等）：明确提示并直接展示原生磁盘诊断，
         // 不再继续 start 以免卡在加载圈，也不再需要去翻运行日志。
         final diag = ready.diag.isNotEmpty ? '\n诊断: ${ready.diag}' : '';
+        final uiDiag = ready.diag.isNotEmpty ? currentL10n().terminalDiag(ready.diag) : '';
         log.e('Terminal', '环境未就绪：ensureReady 返回 false$diag');
         if (mounted) {
           setState(() {
-            _error = '终端环境未就绪（bash 未生成）。$diag';
+            _error = currentL10n().terminalNotReady(uiDiag);
             _busy = false;
           });
         }
@@ -127,10 +129,10 @@ class _TerminalOverlayState extends State<TerminalOverlay> {
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Icon(Icons.terminal, color: nc.primary, size: 20),
                   ),
-                  const Expanded(
+                  Expanded(
                     child: Center(
                       child: Text(
-                        '终端沙箱',
+                        currentL10n().terminalTitle,
                         style: TextStyle(color: Colors.white, fontSize: 14),
                       ),
                     ),
@@ -138,12 +140,12 @@ class _TerminalOverlayState extends State<TerminalOverlay> {
                   IconButton(
                     icon: const Icon(Icons.cleaning_services, color: Colors.white70, size: 20),
                     onPressed: _busy ? null : _clear,
-                    tooltip: '清空',
+                    tooltip: currentL10n().terminalClear,
                   ),
                   IconButton(
                     icon: const Icon(Icons.close, color: Colors.white),
                     onPressed: widget.onClose,
-                    tooltip: '关闭终端',
+                    tooltip: currentL10n().terminalClose,
                   ),
                 ],
               ),
@@ -185,7 +187,7 @@ class _TerminalOverlayState extends State<TerminalOverlay> {
                   Expanded(
                     child: Text(
                       _error.isEmpty
-                          ? '用户在沙箱内敲命令，或让 AI 用 terminal_run 工具自动执行'
+                          ? currentL10n().terminalHint
                           : _error,
                       style: TextStyle(
                         color: _error.isEmpty ? Colors.white54 : Colors.redAccent,

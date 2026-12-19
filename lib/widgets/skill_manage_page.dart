@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import '../core/agent_colors.dart';
 import '../core/design_tokens.dart';
 import '../core/service_locator.dart';
@@ -29,12 +30,12 @@ class SkillManagePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    '暂无 Skill',
+                    currentL10n().skillEmptyTitle,
                     style: TextStyle(color: nc.textSecondary),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '在对话中告诉 AI"帮我创建一个 Skill"即可',
+                    currentL10n().skillEmptyHint,
                     style: TextStyle(fontSize: 12, color: nc.textDisabled),
                   ),
                 ],
@@ -200,7 +201,7 @@ class _SkillDetailSheet extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            '已启用',
+                            currentL10n().skillEnabled,
                             style: TextStyle(
                               fontSize: 13,
                               color: nc.success,
@@ -213,7 +214,7 @@ class _SkillDetailSheet extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  '描述',
+                  currentL10n().skillDescription,
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
@@ -232,7 +233,7 @@ class _SkillDetailSheet extends StatelessWidget {
                 if (skill.keywords.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   Text(
-                    '触发关键词',
+                    currentL10n().skillTriggers,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w500,

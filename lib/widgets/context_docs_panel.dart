@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import '../core/agent_colors.dart';
 import 'common_widgets.dart';
@@ -16,11 +17,11 @@ class ContextDocViewerPage extends StatefulWidget {
 
   static String titleFor(ContextDoc doc) {
     return switch (doc) {
-      ContextDoc.soul => 'AI 人格',
-      ContextDoc.user => '用户资料',
-      ContextDoc.agent => '任务经验',
-      ContextDoc.memory => '长期记忆',
-      ContextDoc.knowledge => '知识库',
+      ContextDoc.soul => currentL10n().ctxDocSoul,
+      ContextDoc.user => currentL10n().ctxDocUser,
+      ContextDoc.agent => currentL10n().ctxDocAgent,
+      ContextDoc.memory => currentL10n().ctxDocMemory,
+      ContextDoc.knowledge => currentL10n().ctxDocKnowledge,
     };
   }
 
@@ -36,11 +37,11 @@ class ContextDocViewerPage extends StatefulWidget {
 
   static String subtitleFor(ContextDoc doc) {
     return switch (doc) {
-      ContextDoc.soul => 'AI 的人格与风格',
-      ContextDoc.user => '你的信息与偏好',
-      ContextDoc.agent => '任务经验与技巧',
-      ContextDoc.memory => '跨场景长期记忆',
-      ContextDoc.knowledge => '高考志愿知识库',
+      ContextDoc.soul => currentL10n().ctxDocSoulDesc,
+      ContextDoc.user => currentL10n().ctxDocUserDesc,
+      ContextDoc.agent => currentL10n().ctxDocAgentDesc,
+      ContextDoc.memory => currentL10n().ctxDocMemoryDesc,
+      ContextDoc.knowledge => currentL10n().ctxDocKnowledgeDesc,
     };
   }
 }
@@ -64,7 +65,7 @@ class _ContextDocViewerPageState extends State<ContextDocViewerPage> {
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new, color: colors.textPrimary, size: 22),
           onPressed: () => Navigator.of(context).pop(),
-          tooltip: '返回',
+          tooltip: currentL10n().commonBack,
         ),
         title: ContextDocViewerPage.titleFor(widget.doc),
       ),

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
 import '../../models/agent.dart';
+import '../../l10n/app_localizations.dart';
 
 /// 弹出 @ Agent 选择面板，选中后把 `@名字 ` 插入到输入框光标处。
 ///
@@ -55,7 +56,7 @@ void showGroupMentionSheet(
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                '选择要 @ 的 Agent',
+                AppLocalizations.of(context).groupMentionTitle,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,

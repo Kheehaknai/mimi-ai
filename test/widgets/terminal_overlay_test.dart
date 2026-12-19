@@ -5,6 +5,9 @@ import 'package:personal_agent_app/platform/terminal_channel.dart';
 import 'package:personal_agent_app/services/log_service.dart';
 import 'package:personal_agent_app/widgets/terminal_overlay.dart';
 import 'package:xterm/xterm.dart';
+import 'package:personal_agent_app/l10n/app_localizations.dart';
+
+final _l = lookupAppLocalizations(const Locale('th'));
 
 /// 仅供本测试使用的假通道。
 class _FakeChannel extends TerminalChannel {
@@ -68,6 +71,9 @@ void main() {
     var closed = false;
     await tester.pumpWidget(
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         home: Scaffold(
           body: TerminalOverlay(
             channel: _FakeChannel(),
@@ -78,7 +84,7 @@ void main() {
     );
 
     // 顶部标题与关闭按钮
-    expect(find.text('终端沙箱'), findsOneWidget);
+    expect(find.text(_l.terminalTitle), findsOneWidget);
     expect(find.byIcon(Icons.close), findsOneWidget);
 
     // 等待异步初始化完成（ensureReady/start + setState）
@@ -101,6 +107,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         home: Scaffold(
           body: TerminalOverlay(
             channel: _FailingChannel(),
@@ -131,6 +140,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         home: Scaffold(
           body: TerminalOverlay(
             channel: _NotReadyChannel(),
