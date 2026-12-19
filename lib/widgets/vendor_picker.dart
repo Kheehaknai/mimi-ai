@@ -5,6 +5,7 @@ import 'package:personal_agent_app/core/design_tokens.dart';
 import 'ai_settings.dart';
 import 'common_widgets.dart';
 import 'vendor_config.dart';
+import 'vendor_presets.dart';
 
 void showBackendPicker(BuildContext context, AISettings s, VoidCallback cb) {
   final nc = AgentColors.of(context);
@@ -129,6 +130,25 @@ class _AddVendorBody extends StatefulWidget {
 
 class _AddVendorBodyState extends State<_AddVendorBody> {
   String _protocol = 'openai';
+
+  /// MIMI AI: preset picked from the chips; fills name/URL and gives a model.
+  VendorPreset? _preset;
+
+  void _applyPreset(VendorPreset p) {
+    setState(() {
+      _preset = p;
+      _protocol = 'openai';
+      widget.nameCtrl.text = p.name;
+      widget.urlCtrl.text = p.baseUrl;
+    });
+  }
+
+  VendorPreset? get _matchingPreset {
+    final p = _preset;
+    if (p == null) return null;
+    return widget.nameCtrl.text.trim() == p.name ? p : null;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -147,6 +167,29 @@ class _AddVendorBodyState extends State<_AddVendorBody> {
               '添加 API 厂商',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: kVendorPresets
+                  .map(
+                    (p) => ChoiceChip(
+                      label: Text(p.name),
+                      selected: _preset?.name == p.name,
+                      onSelected: (_) => _applyPreset(p),
+                    ),
+                  )
+                  .toList(),
+            ),
+            if (_preset?.freeTierDataNotice == true) ...[
+              const SizedBox(height: 8),
+              // TODO(lane C): move to ARB.
+              const Text(
+                'ระดับฟรีของ Gemini อาจนำข้อมูลไปปรับปรุงบริการ ใช้ข้อมูลสมมติเท่านั้น / '
+                'Gemini free tier may use prompts to improve services; use made-up data only.',
+                style: TextStyle(fontSize: 12),
+              ),
+            ],
             const SizedBox(height: 16),
             TextField(
               controller: widget.nameCtrl,
@@ -158,6 +201,8 @@ class _AddVendorBodyState extends State<_AddVendorBody> {
             const SizedBox(height: 12),
             TextField(
               controller: widget.keyCtrl,
+              // MIMI AI: hide the key so it never shows in screenshots/demo clips.
+              obscureText: true,
               decoration: const InputDecoration(
                 labelText: 'API Key',
                 hintText: 'sk-...',
@@ -179,8 +224,12 @@ class _AddVendorBodyState extends State<_AddVendorBody> {
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: () {
-                final n = widget.nameCtrl.text.trim(),
-                    k = widget.keyCtrl.text.trim();
+                final preset = _matchingPreset;
+                final n = widget.nameCtrl.text.trim();
+                var k = widget.keyCtrl.text.trim();
+                if (k.isEmpty && preset != null && !preset.needsKey) {
+                  k = VendorPreset.placeholderKey;
+                }
                 if (n.isEmpty || k.isEmpty) return;
                 final u = widget.urlCtrl.text.trim().isNotEmpty
                     ? widget.urlCtrl.text.trim()
@@ -191,7 +240,7 @@ class _AddVendorBodyState extends State<_AddVendorBody> {
                     name: n,
                     apiKey: k,
                     baseUrl: u,
-                    model: '',
+                    model: preset?.model ?? '',
                     protocol: _protocol,
                   ),
                 );
@@ -257,6 +306,7 @@ class _EditVendorBodyState extends State<_EditVendorBody> {
     super.initState();
     _protocol = widget.vendor.protocol;
   }
+
   @override
   Widget build(BuildContext context) {
     final nc = AgentColors.of(context);
@@ -313,6 +363,7 @@ class _EditVendorBodyState extends State<_EditVendorBody> {
             ],
             TextField(
               controller: widget.keyCtrl,
+              obscureText: true,
               decoration: InputDecoration(
                 labelText: isBuiltIn ? 'Agnes API Key' : 'API Key',
                 labelStyle: TextStyle(color: nc.textSecondary),
@@ -462,10 +513,7 @@ class _AddVendorTile extends StatelessWidget {
 class _ProtocolSelector extends StatelessWidget {
   final String value;
   final ValueChanged<String> onChanged;
-  const _ProtocolSelector({
-    required this.value,
-    required this.onChanged,
-  });
+  const _ProtocolSelector({required this.value, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {

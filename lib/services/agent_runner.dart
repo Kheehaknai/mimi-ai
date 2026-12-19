@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../core/prompt_builder.dart';
 import '../models/agent.dart';
 import '../models/chat_message.dart';
 import '../tools/base_tool.dart';
+import '../tools/defer_execute_tool.dart';
 import '../tools/tool_registry.dart';
+import '../tools/tool_search_tool.dart';
 import '../widgets/ai_settings_sheet.dart' show VendorConfig;
 import 'agent_system_prompt.dart';
 import 'ai_service.dart';
@@ -69,6 +72,12 @@ class AgentRunner {
 
   final Map<String, ToolRegistry> _scopedCache = {};
 
+  @visibleForTesting
+  ToolRegistry scopedRegistryForTest(
+    Agent agent, {
+    List<AgentTool>? dispatchTools,
+  }) => _scopedRegistry(agent, dispatchTools: dispatchTools);
+
   ToolRegistry _scopedRegistry(Agent agent, {List<AgentTool>? dispatchTools}) {
     // 缓存键加入 dispatchTools 是否存在：协调者（带专属工具集）与子 Agent
     // （不带）即使 allowedToolNames 相同也不会共用同一份 registry。
@@ -82,6 +91,12 @@ class AgentRunner {
 
       for (final tool in baseRegistry.all) {
         if (!allowed.contains(tool.name)) continue;
+        // MIMI AI: the shared search/execute tools are bound to the app-wide
+        // registry and would bypass the read-only filter below; scoped copies
+        // are registered after the discoverable loop instead.
+        if (tool.name == 'tool_search' || tool.name == 'defer_execute_tool') {
+          continue;
+        }
         // Agent 群中非协调者 Agent 只能使用只读工具
         if (!agent.isCoordinator && !tool.readOnly) continue;
         // 禁用 AskUserTool（群聊中没有 onAsk 回调，会卡死）
@@ -97,6 +112,14 @@ class AgentRunner {
         // 禁用 AskUserTool
         if (tool.name == 'ask_user') continue;
         scoped.registerDiscoverable(tool);
+      }
+
+      // MIMI AI: search/execute only within this agent's filtered tools.
+      if (allowed.contains('tool_search') && baseRegistry.has('tool_search')) {
+        scoped.register(ToolSearchTool(registry: scoped));
+      }
+      if (allowed.contains('defer_execute_tool') && baseRegistry.has('defer_execute_tool')) {
+        scoped.register(DeferExecuteTool(registry: scoped));
       }
 
       // 协调者专属工具集（派活 + 终止子 Agent 等）：由控制器注入，子 Agent 不注册（调度权独占）。

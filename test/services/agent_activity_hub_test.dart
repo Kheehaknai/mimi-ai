@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_agent_app/services/agent_activity_hub.dart';
+import 'package:personal_agent_app/services/ai_service_base.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_chat_coordinator.dart';
 
 void main() {
@@ -29,7 +30,13 @@ void main() {
     });
 
     test('result preview is truncated', () {
-      hub.startTask(id: 't', groupId: 'g', agentId: 'a', agentName: 'n', brief: 'b');
+      hub.startTask(
+        id: 't',
+        groupId: 'g',
+        agentId: 'a',
+        agentName: 'n',
+        brief: 'b',
+      );
       hub.finishTask('t', state: TaskState.error, result: 'x' * 1000);
       expect(
         hub.tasks.single.resultPreview!.length,
@@ -46,6 +53,33 @@ void main() {
       expect(notified, 1);
       expect(hub.agentStatus['a'], AgentStatus.thinking);
       expect(hub.coordinatorId, 'c');
+    });
+
+    test('task records the AI requests made while it ran', () {
+      hub.startTask(
+        id: 'r',
+        groupId: 'g',
+        agentId: 'a',
+        agentName: 'n',
+        brief: 'b',
+      );
+      AiHttpClient.requestCount.value += 3;
+      hub.finishTask('r', state: TaskState.done);
+      expect(hub.tasks.single.requests, 3);
+    });
+
+    test('reportRun keeps run metrics', () {
+      hub.reportRun(
+        RunMetrics(
+          groupId: 'g',
+          requests: 7,
+          rateLimited: 1,
+          delegations: 3,
+          duration: const Duration(seconds: 42),
+        ),
+      );
+      expect(hub.runs.single.requests, 7);
+      expect(hub.runs.single.toString(), contains('requests=7'));
     });
 
     test('finishTask with unknown id is ignored', () {
