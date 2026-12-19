@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Apple Human Interface Guidelines 设计风格配色。
+/// MIMI AI 配色（抹茶绿 + 咖啡棕），由 ThemeData 的 extensions 注入。
 ///
 /// 浅色 / 深色模式，遵循 Apple 原生系统设计。
 /// v2 重设计：补充阴影层级（shadowSm/Md/Lg）、文字三档、按压填充、
@@ -80,56 +80,57 @@ class AgentColors extends ThemeExtension<AgentColors> {
     required this.shadowLg,
   }) : _background = background;
 
-  /// Apple HIG 浅色模式。
+  /// MIMI AI 浅色主题：抹茶绿 + 咖啡棕（配色由项目负责人指定）。
+  /// 对比度（WCAG）：textPrimary/背景 10.6:1、textSecondary 7.3:1、
+  /// 白字/primary 5.7:1、primary/背景 5.2:1。
   factory AgentColors.light() => const AgentColors._(
-    // iOS grouped 风：页面底用中性浅灰（RGB 均衡），白卡浮于其上。
-    background: Color(0xFFF2F2F2),
-    textPrimary: Color(0xFF1C1C1E),
-    textSecondary: Color(0x993C3C43),
-    textTertiary: Color(0x4D3C3C43),
-    textDisabled: Color(0x333C3C43),
+    background: Color(0xFFF6F6F1), // 奶油白
+    textPrimary: Color(0xFF582F0E), // 咖啡深棕
+    textSecondary: Color(0xFF6D4930), // 咖啡棕
+    textTertiary: Color(0xFF8B5E34), // 浅咖啡
+    textDisabled: Color(0xFFA28463), // 仅用于禁用/提示文字
     onPrimary: Color(0xFFFFFFFF),
-    surface: Color(0xFFFFFFFF),
-    surfaceSecondary: Color(0xFFF4F4F4),
-    bgSubtle: Color(0xFFF4F4F4),
-    primarySurface: Color(0xFFF4F4F4),
-    cardBackground: Color(0xFFF4F4F4),
-    fillTertiary: Color(0x143C3C43),
-    primary: Color(0xFF007AFF),
-    primaryHover: Color(0xFF0056CC),
-    brandSoft: Color(0xFFE6F1FB),
-    success: Color(0xFF34C759),
-    warning: Color(0xFFFF9500),
-    error: Color(0xFFFF3B30),
-    divider: Color(0x333C3C43),
+    surface: Color(0xFFFCFBF7),
+    surfaceSecondary: Color(0xFFEAE7E0),
+    bgSubtle: Color(0xFFEAE7E0),
+    primarySurface: Color(0xFFEAE7E0),
+    cardBackground: Color(0xFFF6F6F1),
+    fillTertiary: Color(0x14582F0E),
+    primary: Color(0xFF606C38), // 中绿
+    primaryHover: Color(0xFF373D20), // 深绿
+    brandSoft: Color(0x59ADC178), // 抹茶浅绿（半透明）
+    success: Color(0xFF4F7A2A),
+    warning: Color(0xFF9A6200),
+    error: Color(0xFFB3402A),
+    divider: Color(0x33582F0E),
     drawerScrim: Color(0x61000000),
-    shadowColor: Color(0x1A000000),
+    shadowColor: Color(0x1A582F0E),
     shadowSm: <BoxShadow>[],
     shadowMd: <BoxShadow>[],
     shadowLg: <BoxShadow>[],
   );
 
-  /// Apple HIG 深色模式。
+  /// MIMI AI 深色主题：深抹茶底 + 奶油文字。
   factory AgentColors.dark() => const AgentColors._(
-    background: Color(0xFF000000),
-    textPrimary: Color(0xFFF2F2F7),
-    textSecondary: Color(0x99EBEBF5),
-    textTertiary: Color(0x66EBEBF5),
-    textDisabled: Color(0x33EBEBF5),
+    background: Color(0xFF1D2013),
+    textPrimary: Color(0xFFF0ECE0),
+    textSecondary: Color(0xFFCBC3A6),
+    textTertiary: Color(0xFFA39B7E),
+    textDisabled: Color(0x66F0ECE0),
     onPrimary: Color(0xFFFFFFFF),
-    surface: Color(0xFF1C1C1C),
-    surfaceSecondary: Color(0xFF2C2C2C),
-    bgSubtle: Color(0xFF1C1C1C),
-    primarySurface: Color(0xFF2C2C2C),
-    cardBackground: Color(0xFF1C1C1C),
-    fillTertiary: Color(0x1FECECF5),
-    primary: Color(0xFF0A84FF),
-    primaryHover: Color(0xFF409CFF),
-    brandSoft: Color(0x2A0A84FF),
-    success: Color(0xFF30D158),
-    warning: Color(0xFFFF9F0A),
-    error: Color(0xFFFF453A),
-    divider: Color(0x33EBEBF5),
+    surface: Color(0xFF262B18),
+    surfaceSecondary: Color(0xFF32381F),
+    bgSubtle: Color(0xFF2A2F1B),
+    primarySurface: Color(0xFF353C22),
+    cardBackground: Color(0xFF262B18),
+    fillTertiary: Color(0x1FF0ECE0),
+    primary: Color(0xFF6B7A45),
+    primaryHover: Color(0xFF8FA05F),
+    brandSoft: Color(0x2AADC178),
+    success: Color(0xFF8FB35A),
+    warning: Color(0xFFE0B04A),
+    error: Color(0xFFE57A64),
+    divider: Color(0x33F0ECE0),
     drawerScrim: Color(0x61000000),
     shadowColor: Color(0x80000000),
     shadowSm: <BoxShadow>[],

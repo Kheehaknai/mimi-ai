@@ -3181,6 +3181,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit MCP server'**
   String get mcpEditTitle;
+
+  /// No description provided for @tabOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Office'**
+  String get tabOffice;
+
+  /// No description provided for @tabTeamTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Team tasks'**
+  String get tabTeamTasks;
+
+  /// No description provided for @tabChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get tabChat;
+
+  /// No description provided for @onboardingWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to MIMI AI'**
+  String get onboardingWelcome;
+
+  /// No description provided for @onboardingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal multi-agent assistant. Chat, search, take notes and set reminders.'**
+  String get onboardingSubtitle;
+
+  /// No description provided for @onboardingStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get onboardingStart;
+
+  /// No description provided for @onboardingLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up later'**
+  String get onboardingLater;
+
+  /// No description provided for @onboardingBackendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up AI'**
+  String get onboardingBackendTitle;
+
+  /// No description provided for @onboardingBackendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a provider and enter an API key'**
+  String get onboardingBackendHint;
+
+  /// No description provided for @onboardingFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get onboardingFinish;
+
+  /// No description provided for @vendorPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an AI provider'**
+  String get vendorPickTitle;
+
+  /// No description provided for @vendorDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete provider'**
+  String get vendorDeleteTitle;
+
+  /// No description provided for @vendorDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"?'**
+  String vendorDeleteConfirm(String name);
+
+  /// No description provided for @vendorAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add API provider'**
+  String get vendorAddTitle;
+
+  /// No description provided for @vendorEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit API provider'**
+  String get vendorEditTitle;
+
+  /// No description provided for @vendorConfigureAgnes.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure Agnes'**
+  String get vendorConfigureAgnes;
+
+  /// No description provided for @vendorAgnesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Agnes is built in and generates images and video'**
+  String get vendorAgnesDesc;
+
+  /// No description provided for @vendorName.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider name'**
+  String get vendorName;
+
+  /// No description provided for @vendorNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Gemini, OpenAI'**
+  String get vendorNameHint;
+
+  /// No description provided for @vendorBaseUrlOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Base URL (optional)'**
+  String get vendorBaseUrlOptional;
+
+  /// No description provided for @vendorBuiltIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Built in'**
+  String get vendorBuiltIn;
+
+  /// No description provided for @vendorModelNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'No model set'**
+  String get vendorModelNotSet;
+
+  /// No description provided for @vendorProtocol.
+  ///
+  /// In en, this message translates to:
+  /// **'API format'**
+  String get vendorProtocol;
+
+  /// No description provided for @vendorFormatOpenAI.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenAI format'**
+  String get vendorFormatOpenAI;
+
+  /// No description provided for @vendorFormatAnthropic.
+  ///
+  /// In en, this message translates to:
+  /// **'Anthropic format'**
+  String get vendorFormatAnthropic;
+
+  /// No description provided for @vendorAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add provider'**
+  String get vendorAddButton;
+
+  /// No description provided for @commonAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get commonAdd;
+
+  /// No description provided for @systemGroupLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} left the group'**
+  String systemGroupLeft(String name);
+
+  /// No description provided for @systemNoNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Check it and try again'**
+  String get systemNoNetwork;
+
+  /// No description provided for @systemConfigureBackendFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up AI in Settings first'**
+  String get systemConfigureBackendFirst;
+
+  /// No description provided for @systemAgentNoBackend.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has no AI backend available'**
+  String systemAgentNoBackend(String name);
+
+  /// No description provided for @stepToolDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool: {name}'**
+  String stepToolDetail(String name);
+
+  /// No description provided for @stepSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Succeeded'**
+  String get stepSucceeded;
+
+  /// No description provided for @stepTaskDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Task done'**
+  String get stepTaskDone;
 }
 
 class _AppLocalizationsDelegate

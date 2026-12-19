@@ -1702,4 +1702,115 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get mcpEditTitle => 'แก้ไขเซิร์ฟเวอร์ MCP';
+
+  @override
+  String get tabOffice => 'ออฟฟิศ';
+
+  @override
+  String get tabTeamTasks => 'งานของทีม';
+
+  @override
+  String get tabChat => 'แชท';
+
+  @override
+  String get onboardingWelcome => 'ยินดีต้อนรับสู่ MIMI AI';
+
+  @override
+  String get onboardingSubtitle =>
+      'ผู้ช่วยหลายเอเจนต์ส่วนตัวของคุณ คุย ค้นหา จดโน้ต และตั้งเตือนได้';
+
+  @override
+  String get onboardingStart => 'เริ่มตั้งค่า';
+
+  @override
+  String get onboardingLater => 'ตั้งค่าภายหลัง';
+
+  @override
+  String get onboardingBackendTitle => 'ตั้งค่า AI';
+
+  @override
+  String get onboardingBackendHint => 'เลือกผู้ให้บริการแล้วใส่ API Key';
+
+  @override
+  String get onboardingFinish => 'เสร็จสิ้น';
+
+  @override
+  String get vendorPickTitle => 'เลือกผู้ให้บริการ AI';
+
+  @override
+  String get vendorDeleteTitle => 'ลบผู้ให้บริการ';
+
+  @override
+  String vendorDeleteConfirm(String name) {
+    return 'ต้องการลบ \"$name\" ใช่ไหม';
+  }
+
+  @override
+  String get vendorAddTitle => 'เพิ่มผู้ให้บริการ API';
+
+  @override
+  String get vendorEditTitle => 'แก้ไขผู้ให้บริการ API';
+
+  @override
+  String get vendorConfigureAgnes => 'ตั้งค่า Agnes';
+
+  @override
+  String get vendorAgnesDesc => 'Agnes เป็นบริการในตัว สร้างรูปและวิดีโอ';
+
+  @override
+  String get vendorName => 'ชื่อผู้ให้บริการ';
+
+  @override
+  String get vendorNameHint => 'เช่น Gemini, OpenAI';
+
+  @override
+  String get vendorBaseUrlOptional => 'Base URL (ไม่บังคับ)';
+
+  @override
+  String get vendorBuiltIn => 'ในตัว';
+
+  @override
+  String get vendorModelNotSet => 'ยังไม่ได้ตั้งโมเดล';
+
+  @override
+  String get vendorProtocol => 'รูปแบบ API';
+
+  @override
+  String get vendorFormatOpenAI => 'รูปแบบ OpenAI';
+
+  @override
+  String get vendorFormatAnthropic => 'รูปแบบ Anthropic';
+
+  @override
+  String get vendorAddButton => 'เพิ่มผู้ให้บริการ';
+
+  @override
+  String get commonAdd => 'เพิ่ม';
+
+  @override
+  String systemGroupLeft(String name) {
+    return '$name ออกจากกลุ่ม';
+  }
+
+  @override
+  String get systemNoNetwork => 'ไม่มีอินเทอร์เน็ต ตรวจสอบแล้วลองใหม่';
+
+  @override
+  String get systemConfigureBackendFirst => 'ตั้งค่า AI ในเมนูตั้งค่าก่อน';
+
+  @override
+  String systemAgentNoBackend(String name) {
+    return '$name ยังไม่มี AI ที่ใช้ได้';
+  }
+
+  @override
+  String stepToolDetail(String name) {
+    return 'เครื่องมือ: $name';
+  }
+
+  @override
+  String get stepSucceeded => 'สำเร็จ';
+
+  @override
+  String get stepTaskDone => 'เสร็จงาน';
 }

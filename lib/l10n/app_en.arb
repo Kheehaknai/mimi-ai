@@ -933,5 +933,67 @@
   "mcpFieldEndpointHint": "/ or /mcp",
   "mcpFieldApiKey": "API Key (optional)",
   "mcpAdd": "Add",
-  "mcpEditTitle": "Edit MCP server"
+  "mcpEditTitle": "Edit MCP server",
+  "tabOffice": "Office",
+  "tabTeamTasks": "Team tasks",
+  "tabChat": "Chat",
+  "onboardingWelcome": "Welcome to MIMI AI",
+  "onboardingSubtitle": "Your personal multi-agent assistant. Chat, search, take notes and set reminders.",
+  "onboardingStart": "Get started",
+  "onboardingLater": "Set up later",
+  "onboardingBackendTitle": "Set up AI",
+  "onboardingBackendHint": "Choose a provider and enter an API key",
+  "onboardingFinish": "Finish",
+  "vendorPickTitle": "Choose an AI provider",
+  "vendorDeleteTitle": "Delete provider",
+  "vendorDeleteConfirm": "Delete \"{name}\"?",
+  "@vendorDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorAddTitle": "Add API provider",
+  "vendorEditTitle": "Edit API provider",
+  "vendorConfigureAgnes": "Configure Agnes",
+  "vendorAgnesDesc": "Agnes is built in and generates images and video",
+  "vendorName": "Provider name",
+  "vendorNameHint": "e.g. Gemini, OpenAI",
+  "vendorBaseUrlOptional": "Base URL (optional)",
+  "vendorBuiltIn": "Built in",
+  "vendorModelNotSet": "No model set",
+  "vendorProtocol": "API format",
+  "vendorFormatOpenAI": "OpenAI format",
+  "vendorFormatAnthropic": "Anthropic format",
+  "vendorAddButton": "Add provider",
+  "commonAdd": "Add",
+  "systemGroupLeft": "{name} left the group",
+  "@systemGroupLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "systemNoNetwork": "No internet connection. Check it and try again",
+  "systemConfigureBackendFirst": "Set up AI in Settings first",
+  "systemAgentNoBackend": "{name} has no AI backend available",
+  "@systemAgentNoBackend": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stepToolDetail": "Tool: {name}",
+  "@stepToolDetail": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stepSucceeded": "Succeeded",
+  "stepTaskDone": "Task done"
 }
