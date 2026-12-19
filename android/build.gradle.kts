@@ -9,7 +9,9 @@ allprojects {
 
 val newBuildDir: Directory =
     rootProject.layout.buildDirectory
-        .dir("../../build_terminal")
+        // MIMI AI: restored Flutter's default build dir. Upstream used "build_terminal"
+        // as a local workaround, which stops `flutter build`/`flutter run` from finding the APK.
+        .dir("../../build")
         .get()
 rootProject.layout.buildDirectory.value(newBuildDir)
 
