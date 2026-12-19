@@ -82,6 +82,25 @@ void main() {
       expect(hub.runs.single.toString(), contains('requests=7'));
     });
 
+    test('reportStatuses publishes agent names (uuid -> name)', () {
+      var notified = 0;
+      hub.addListener(() => notified++);
+      hub.reportStatuses(
+        groupId: 'g',
+        coordinatorId: 'c',
+        statuses: const {},
+        agentNames: const {'c': 'น้องเสิร์ฟใจ', 'q': 'หัวหน้า QA'},
+      );
+      expect(hub.agentNames['q'], 'หัวหน้า QA');
+      hub.reportStatuses(
+        groupId: 'g',
+        coordinatorId: 'c',
+        statuses: const {},
+        agentNames: const {'c': 'น้องเสิร์ฟใจ', 'q': 'หัวหน้า QA'},
+      );
+      expect(notified, 1, reason: 'same names must not notify again');
+    });
+
     test('finishTask with unknown id is ignored', () {
       hub.finishTask('missing', state: TaskState.done);
       expect(hub.tasks, isEmpty);

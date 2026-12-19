@@ -162,6 +162,7 @@ class GroupChatController extends ChangeNotifier {
       groupId: groupId,
       coordinatorId: _members.where((a) => a.isCoordinator).firstOrNull?.id,
       statuses: Map.of(_agentStatus),
+      agentNames: {for (final a in _members) a.id: a.name},
     );
   }
 
