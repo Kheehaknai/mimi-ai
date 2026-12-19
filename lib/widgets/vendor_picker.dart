@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../l10n/app_localizations.dart';
 import '../core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
 import 'ai_settings.dart';
@@ -33,7 +32,7 @@ void showBackendPicker(BuildContext context, AISettings s, VoidCallback cb) {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Text(
-              AppLocalizations.of(context).vendorPickTitle,
+              '选择 AI 厂商',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -59,16 +58,16 @@ void showBackendPicker(BuildContext context, AISettings s, VoidCallback cb) {
                 final ok = await showDialog<bool>(
                   context: context,
                   builder: (c) => AlertDialog(
-                    title: Text(AppLocalizations.of(context).vendorDeleteTitle),
-                    content: Text(AppLocalizations.of(context).vendorDeleteConfirm(v.name)),
+                    title: const Text('删除厂商'),
+                    content: Text('确定要删除「${v.name}」吗？'),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(c, false),
-                        child: Text(AppLocalizations.of(context).commonCancel),
+                        child: const Text('取消'),
                       ),
                       TextButton(
                         onPressed: () => Navigator.pop(c, true),
-                        child: Text(AppLocalizations.of(context).commonDelete),
+                        child: const Text('删除'),
                       ),
                     ],
                   ),
@@ -164,9 +163,9 @@ class _AddVendorBodyState extends State<_AddVendorBody> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              AppLocalizations.of(context).vendorAddTitle,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            const Text(
+              '添加 API 厂商',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
             Wrap(
@@ -184,17 +183,19 @@ class _AddVendorBodyState extends State<_AddVendorBody> {
             ),
             if (_preset?.freeTierDataNotice == true) ...[
               const SizedBox(height: 8),
-              Text(
-                AppLocalizations.of(context).privacyFreeTierNotice,
-                style: const TextStyle(fontSize: 12),
+              // TODO(lane C): move to ARB.
+              const Text(
+                'ระดับฟรีของ Gemini อาจนำข้อมูลไปปรับปรุงบริการ ใช้ข้อมูลสมมติเท่านั้น / '
+                'Gemini free tier may use prompts to improve services; use made-up data only.',
+                style: TextStyle(fontSize: 12),
               ),
             ],
             const SizedBox(height: 16),
             TextField(
               controller: widget.nameCtrl,
-              decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).vendorName,
-                hintText: AppLocalizations.of(context).vendorNameHint,
+              decoration: const InputDecoration(
+                labelText: '厂商名称',
+                hintText: '例如: DeepSeek, OpenAI',
               ),
             ),
             const SizedBox(height: 12),
@@ -210,8 +211,8 @@ class _AddVendorBodyState extends State<_AddVendorBody> {
             const SizedBox(height: 12),
             TextField(
               controller: widget.urlCtrl,
-              decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).vendorBaseUrlOptional,
+              decoration: const InputDecoration(
+                labelText: 'Base URL（可选）',
                 hintText: 'https://api.openai.com/v1',
               ),
             ),
@@ -246,7 +247,7 @@ class _AddVendorBodyState extends State<_AddVendorBody> {
                 widget.onChanged();
                 Navigator.of(context).pop();
               },
-              child: Text(AppLocalizations.of(context).commonAdd),
+              child: const Text('添加'),
             ),
           ],
         ),
@@ -323,7 +324,7 @@ class _EditVendorBodyState extends State<_EditVendorBody> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              isBuiltIn ? AppLocalizations.of(context).vendorConfigureAgnes : AppLocalizations.of(context).vendorEditTitle,
+              isBuiltIn ? '配置 Agnes' : '编辑 API 厂商',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -333,7 +334,7 @@ class _EditVendorBodyState extends State<_EditVendorBody> {
             const SizedBox(height: 16),
             if (isBuiltIn)
               Text(
-                AppLocalizations.of(context).vendorAgnesDesc,
+                'Agnes 是内置 AI 服务，提供图片和视频生成能力。',
                 style: TextStyle(fontSize: 13, color: nc.textSecondary),
               ),
             const SizedBox(height: 12),
@@ -341,7 +342,7 @@ class _EditVendorBodyState extends State<_EditVendorBody> {
               TextField(
                 controller: widget.nameCtrl,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).vendorName,
+                  labelText: '厂商名称',
                   labelStyle: TextStyle(color: nc.textSecondary),
                 ),
               ),
@@ -349,7 +350,7 @@ class _EditVendorBodyState extends State<_EditVendorBody> {
               TextField(
                 controller: widget.urlCtrl,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).vendorBaseUrlOptional,
+                  labelText: 'Base URL（可选）',
                   labelStyle: TextStyle(color: nc.textSecondary),
                 ),
               ),
@@ -392,7 +393,7 @@ class _EditVendorBodyState extends State<_EditVendorBody> {
                 widget.onChanged();
                 Navigator.of(context).pop();
               },
-              child: Text(AppLocalizations.of(context).commonSave),
+              child: const Text('保存'),
             ),
           ],
         ),
@@ -442,7 +443,7 @@ class _VendorTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(RadiusToken.sm),
               ),
               child: Text(
-                AppLocalizations.of(context).vendorBuiltIn,
+                '内置',
                 style: TextStyle(
                   fontSize: 10,
                   color: nc.success,
@@ -455,8 +456,8 @@ class _VendorTile extends StatelessWidget {
       ),
       subtitle: Text(
         vendor.isBuiltIn
-            ? (vendor.model.isNotEmpty ? vendor.model : AppLocalizations.of(context).vendorModelNotSet)
-            : '${vendor.model.isNotEmpty ? vendor.model : AppLocalizations.of(context).vendorModelNotSet} · ${vendor.protocol == 'anthropic' ? AppLocalizations.of(context).vendorFormatAnthropic : AppLocalizations.of(context).vendorFormatOpenAI}',
+            ? (vendor.model.isNotEmpty ? vendor.model : '未设置模型')
+            : '${vendor.model.isNotEmpty ? vendor.model : '未设置模型'} · ${vendor.protocol == 'anthropic' ? 'Anthropic 格式' : 'OpenAI 格式'}',
         style: TextStyle(fontSize: 12, color: nc.textSecondary),
       ),
       trailing: Row(
@@ -500,7 +501,7 @@ class _AddVendorTile extends StatelessWidget {
         size: 22,
       ),
       title: Text(
-        AppLocalizations.of(context).vendorAddButton,
+        '添加厂商',
         style: TextStyle(fontSize: 15, color: nc.textSecondary),
       ),
       onTap: onTap,
@@ -517,12 +518,12 @@ class _ProtocolSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SegmentedControl<String>(
-      title: AppLocalizations.of(context).vendorProtocol,
+      title: '接口协议',
       value: value,
       onChanged: onChanged,
-      options: [
-        (value: 'openai', label: AppLocalizations.of(context).vendorFormatOpenAI),
-        (value: 'anthropic', label: AppLocalizations.of(context).vendorFormatAnthropic),
+      options: const [
+        (value: 'openai', label: 'OpenAI 格式'),
+        (value: 'anthropic', label: 'Anthropic 格式'),
       ],
     );
   }
