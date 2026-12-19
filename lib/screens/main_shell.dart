@@ -10,6 +10,10 @@ import 'chat_screen.dart';
 /// Tabs of the main shell, in bottom-bar order.
 enum MainTab { office, teamTasks, chat }
 
+/// Tab shown when the app opens. Change this one constant to switch the
+/// start page (planned: [MainTab.office] in the final polish round).
+const MainTab kDefaultMainTab = MainTab.chat;
+
 /// MIMI AI home: three bottom tabs — Office, Team tasks (Task Monitor), Chat.
 ///
 /// The Office / Task Monitor screens belong to lane D and the Chat screen is
@@ -26,7 +30,7 @@ class MainShell extends StatefulWidget {
 
   const MainShell({
     super.key,
-    this.initialTab = MainTab.chat,
+    this.initialTab = kDefaultMainTab,
     this.officeBuilder,
     this.teamTasksBuilder,
     this.chatBuilder,
