@@ -4,6 +4,7 @@ import '../core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
 import '../core/service_locator.dart';
 import '../widgets/ai_settings_sheet.dart';
+import 'vendor_presets.dart';
 
 class OnboardingPage extends StatefulWidget {
   final VoidCallback onComplete;
@@ -17,48 +18,47 @@ class _OnboardingPageState extends State<OnboardingPage> {
   final _nameCtrl = TextEditingController();
   final _keyCtrl = TextEditingController();
   final _urlCtrl = TextEditingController();
-  String _selectedPreset = 'DeepSeek';
+  // MIMI AI: free providers first (Gemini, then local Ollama).
+  String _selectedPreset = kVendorPresets.first.name;
   int _step = 0;
 
-  final _presets = [
-    // MIMI AI: default model added; upstream left it empty, so no model was sent.
-    ('DeepSeek', 'https://api.deepseek.com/v1', 'deepseek-chat'),
-    ('OpenAI', 'https://api.openai.com/v1', 'gpt-4o'),
-    ('Agnes', 'https://apihub.agnes-ai.com/v1', 'agnes-2.0-flash'),
-  ];
+  VendorPreset get _preset => vendorPresetByName(_selectedPreset)!;
+
+  bool get _canComplete => !_preset.needsKey || _keyCtrl.text.trim().isNotEmpty;
 
   @override
   void initState() {
     super.initState();
     _keyCtrl.addListener(_onKeyChanged);
-    _applyPreset('DeepSeek');
+    _applyPreset(_selectedPreset);
   }
 
   void _onKeyChanged() => setState(() {});
 
   void _applyPreset(String name) {
-    final p = _presets.firstWhere((e) => e.$1 == name);
+    final p = vendorPresetByName(name)!;
     _selectedPreset = name;
-    _nameCtrl.text = p.$1;
-    _urlCtrl.text = p.$2;
+    _nameCtrl.text = p.name;
+    _urlCtrl.text = p.baseUrl;
     _keyCtrl.clear();
     setState(() {});
   }
 
   void _complete() {
-    final k = _keyCtrl.text.trim();
-    if (k.isEmpty) return;
+    if (!_canComplete) return;
+    final preset = _preset;
+    final typed = _keyCtrl.text.trim();
+    final k = typed.isNotEmpty ? typed : VendorPreset.placeholderKey;
     final settings = getIt<AISettings>();
-    final preset = _presets.firstWhere((e) => e.$1 == _selectedPreset);
     settings.addVendor(
       VendorConfig(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
-        name: preset.$1,
+        name: preset.name,
         apiKey: k,
         baseUrl: _urlCtrl.text.trim().isNotEmpty
             ? _urlCtrl.text.trim()
-            : preset.$2,
-        model: preset.$3,
+            : preset.baseUrl,
+        model: preset.model,
       ),
     );
     settings.selectVendor(settings.vendors.last.id);
@@ -151,11 +151,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
         children: [
           IconButton(
             onPressed: () => setState(() => _step = 0),
-            icon: Icon(
-              Icons.chevron_left,
-              size: 20,
-              color: nc.textPrimary,
-            ),
+            icon: Icon(Icons.chevron_left, size: 20, color: nc.textPrimary),
           ),
           const SizedBox(height: 8),
           Text(
@@ -175,12 +171,12 @@ class _OnboardingPageState extends State<OnboardingPage> {
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: _presets.map((p) {
-              final sel = _selectedPreset == p.$1;
+            children: kVendorPresets.map((p) {
+              final sel = _selectedPreset == p.name;
               return GestureDetector(
                 onTap: () {
                   HapticFeedback.lightImpact();
-                  _applyPreset(p.$1);
+                  _applyPreset(p.name);
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(
@@ -198,7 +194,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     ),
                   ),
                   child: Text(
-                    p.$1,
+                    p.name,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: sel ? FontWeight.w600 : FontWeight.w400,
@@ -214,8 +210,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
             controller: _keyCtrl,
             obscureText: true,
             decoration: InputDecoration(
-              labelText: 'API Key *',
-              hintText: 'sk-...',
+              labelText: _preset.needsKey ? 'API Key *' : 'API Key',
+              hintText: _preset.needsKey ? 'sk-...' : '(not needed)',
               labelStyle: TextStyle(color: nc.textSecondary),
             ),
           ),
@@ -227,9 +223,24 @@ class _OnboardingPageState extends State<OnboardingPage> {
               labelStyle: TextStyle(color: nc.textSecondary),
             ),
           ),
+          if (_preset.freeTierDataNotice) ...[
+            const SizedBox(height: 16),
+            // TODO(lane C): move to ARB when onboarding is handed over.
+            Text(
+              'ระดับฟรีของ Gemini อาจนำข้อมูลที่ส่งไปใช้ปรับปรุงบริการ '
+              'ระหว่างทดสอบ/demo ใช้ข้อมูลสมมติเท่านั้น\n'
+              'Gemini free tier may use your prompts to improve Google services. '
+              'Use made-up data only while testing.',
+              style: TextStyle(
+                fontSize: 13,
+                color: nc.textSecondary,
+                height: 1.4,
+              ),
+            ),
+          ],
           const SizedBox(height: 32),
           ElevatedButton(
-            onPressed: _keyCtrl.text.trim().isEmpty ? null : _complete,
+            onPressed: _canComplete ? _complete : null,
             style: ElevatedButton.styleFrom(
               minimumSize: const Size(double.infinity, 52),
             ),

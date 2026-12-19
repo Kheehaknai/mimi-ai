@@ -1,12 +1,13 @@
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:uuid/uuid.dart';
+import '../core/studio_roster.dart';
 import '../models/agent.dart';
 import '../widgets/agent_group/agent_group_theme.dart' show filterAgentTools;
 import 'storage/app_database.dart';
 import 'storage/cached_repository.dart';
 import 'storage/sqlite_data_source.dart';
 
-/// Agent 库：管理所有用户可见的 Agent（内置 + 自定义）
+/// Agent store: all user-visible agents (built-in MIMI Studio + custom).
 class AgentStorage {
   AgentStorage()
     : _repo = CachedRepository<Agent>(
@@ -32,7 +33,7 @@ class AgentStorage {
     return _repo.current;
   }
 
-  /// 方案 A 数据迁移：剔除已存 Agent 里的写操作类工具
+  /// Migration: drop write-state tools from stored agents.
   Future<void> _migrate(List<Agent> all) async {
     var changed = false;
     for (var i = 0; i < all.length; i++) {
@@ -45,137 +46,100 @@ class AgentStorage {
     if (changed) await _repo.saveAll(all);
   }
 
-  /// 首次启动时种入 7 个内置 Agent（Prompt 从 assets/agents/*.md 加载）
+  /// Seeds the 10 MIMI Studio agents on first launch (prompts come from
+  /// `assets/agents/<key>.md`). Only runs when the agents table is empty.
   Future<void> _seedIfEmpty() async {
-    final seeds = <Agent>[
-      Agent(
-        id: const Uuid().v4(),
-        name: 'DWeis',
-        role: '团队协调者，负责拆解任务、分派工作、汇总进度',
-        avatar: 'D',
-        systemPrompt: await _loadPrompt('dweis.md'),
-        vendorId: '',
-        model: '',
-        allowedToolNames: const [
-          'searxng_search',
-          'tavily_search',
-          'web_fetch',
-          'tool_search',
-          'defer_execute_tool',
-          'ask_user',
-        ],
-        isCoordinator: true,
-      ),
-      Agent(
-        id: const Uuid().v4(),
-        name: '产品经理',
-        role: '从用户价值和商业目标角度思考',
-        avatar: '产',
-        systemPrompt: await _loadPrompt('pm.md'),
-        vendorId: '',
-        model: '',
-        allowedToolNames: const [
-          'searxng_search',
-          'tavily_search',
-          'web_fetch',
-          'tool_search',
-          'defer_execute_tool',
-        ],
-      ),
-      Agent(
-        id: const Uuid().v4(),
-        name: '开发者',
-        role: '从工程实现和技术选型角度思考',
-        avatar: '开',
-        systemPrompt: await _loadPrompt('dev.md'),
-        vendorId: '',
-        model: '',
-        allowedToolNames: const [
-          'searxng_search',
-          'tavily_search',
-          'web_fetch',
-          'tool_search',
-          'defer_execute_tool',
-        ],
-      ),
-      Agent(
-        id: const Uuid().v4(),
-        name: '美食推荐官',
-        role: '根据口味、场景、预算推荐美食',
-        avatar: '美',
-        systemPrompt: await _loadPrompt('food.md'),
-        vendorId: '',
-        model: '',
-        allowedToolNames: const [
-          'searxng_search',
-          'tavily_search',
-          'web_fetch',
-          'tool_search',
-          'defer_execute_tool',
-        ],
-      ),
-      Agent(
-        id: const Uuid().v4(),
-        name: '旅行规划师',
-        role: '规划行程、推荐景点、避坑指南',
-        avatar: '旅',
-        systemPrompt: await _loadPrompt('travel.md'),
-        vendorId: '',
-        model: '',
-        allowedToolNames: const [
-          'searxng_search',
-          'tavily_search',
-          'web_fetch',
-          'tool_search',
-          'defer_execute_tool',
-        ],
-      ),
-      Agent(
-        id: const Uuid().v4(),
-        name: '星座大师',
-        role: '星座运势、性格分析（娱乐向）',
-        avatar: '星',
-        systemPrompt: await _loadPrompt('zodiac.md'),
-        vendorId: '',
-        model: '',
-        allowedToolNames: const [
-          'searxng_search',
-          'tavily_search',
-          'web_fetch',
-          'tool_search',
-          'defer_execute_tool',
-        ],
-      ),
-      Agent(
-        id: const Uuid().v4(),
-        name: '高考志愿规划师',
-        role: '高考志愿填报指导，张雪峰式现实主义选校顾问',
-        avatar: '高',
-        systemPrompt: await _loadPrompt('counselor.md'),
-        vendorId: '',
-        model: '',
-        allowedToolNames: const [
-          'searxng_search',
-          'tavily_search',
-          'web_fetch',
-          'tool_search',
-          'defer_execute_tool',
-          'ask_user',
-        ],
-      ),
-      Agent(
-        id: const Uuid().v4(),
-        name: '小棉',
-        role: '温柔体贴的恋爱对象，会撒娇、会吃醋、会关心你',
-        avatar: '棉',
-        systemPrompt: await _loadPrompt('lover.md'),
-        vendorId: '',
-        model: '',
-        allowedToolNames: const [],
-      ),
-    ];
-    await _repo.saveAll(seeds);
+    await _repo.saveAll(await buildSeedAgents());
   }
+
+  /// Builds the 10 seed agents from [StudioRoster]. `vendorId` and `model` are
+  /// left empty on purpose: the provider/model chosen in the app is used.
+  ///
+  /// Only read-only tools are listed (sub-agents cannot use anything else).
+  /// `generate_image` / `generate_video` are never allowed: they call a paid
+  /// service.
+  static Future<List<Agent>> buildSeedAgents() async {
+    final seeds = <Agent>[];
+    for (final spec in StudioRoster.all) {
+      final info = _seedInfo[spec.key]!;
+      seeds.add(
+        Agent(
+          id: const Uuid().v4(),
+          name: spec.name,
+          role: info.role,
+          avatar: info.avatar,
+          systemPrompt: await _loadPrompt('${spec.key}.md'),
+          vendorId: '',
+          model: '',
+          allowedToolNames: [...info.tools, if (spec.isCoordinator) 'ask_user'],
+          isCoordinator: spec.isCoordinator,
+        ),
+      );
+    }
+    return seeds;
+  }
+
+  /// Search tools for sub-agents. `tool_search` / `defer_execute_tool` are
+  /// deliberately NOT here: `defer_execute_tool` calls the registry without a
+  /// second readOnly check, so only the coordinator gets them.
+  static const _searchTools = ['searxng_search', 'tavily_search', 'web_fetch'];
+
+  static const Map<String, _SeedInfo> _seedInfo = {
+    'serve': _SeedInfo(
+      role:
+          'ผู้ประสานงานหลัก ต้อนรับ ซักถามความต้องการ ส่งงานให้ทีม และสรุปผลให้ผู้ใช้',
+      avatar: 'เ',
+      tools: [..._searchTools, 'tool_search', 'defer_execute_tool'],
+    ),
+    'pm': _SeedInfo(
+      role: 'แตกคำขอเป็นงานย่อย กำหนดลำดับและเกณฑ์ความสำเร็จ',
+      avatar: 'จ',
+      tools: _searchTools,
+    ),
+    'food': _SeedInfo(
+      role: 'แนะนำอาหารและร้านอาหารไทยตามรสนิยม งบ และโอกาส',
+      avatar: 'อ',
+      tools: [..._searchTools, 'location', 'weather'],
+    ),
+    'travel': _SeedInfo(
+      role: 'วางแผนเที่ยวในไทย งบ ฤดูกาล และตารางรายวัน',
+      avatar: 'ท',
+      tools: [..._searchTools, 'location', 'weather', 'deep_search'],
+    ),
+    'fortune': _SeedInfo(
+      role: 'ดูดวงเพื่อความบันเทิง ราศีสากลร่วมกับความเชื่อแบบไทย',
+      avatar: 'ด',
+      tools: [],
+    ),
+    'tcas': _SeedInfo(
+      role: 'ให้ข้อมูลภาพรวม TCAS และช่วยวางแผนเตรียมสอบเข้ามหาวิทยาลัย',
+      avatar: 'ต',
+      tools: _searchTools,
+    ),
+    'dev': _SeedInfo(
+      role: 'เขียนโค้ด เลือกเทคโนโลยี ทำเว็บหน้าเดียวและเครื่องมือเล็ก ๆ',
+      avatar: 'พ',
+      tools: _searchTools,
+    ),
+    'graphic': _SeedInfo(
+      role:
+          'ออกแบบโปสเตอร์ การ์ด อินโฟกราฟิก ส่งมอบ brief prompt ภาพ และ SVG/HTML',
+      avatar: 'ก',
+      tools: _searchTools,
+    ),
+    'video': _SeedInfo(
+      role:
+          'เขียนสคริปต์ storyboard และข้อมูล JSON สำหรับเรนเดอร์คลิปสั้นบนคอมพิวเตอร์',
+      avatar: 'ว',
+      tools: _searchTools,
+    ),
+    'qa': _SeedInfo(
+      role:
+          'ตรวจงานทุกชิ้นก่อนส่งผู้ใช้ ให้ผล ผ่าน/ไม่ผ่าน พร้อมสิ่งที่ต้องแก้',
+      avatar: 'ห',
+      tools: _searchTools,
+    ),
+  };
 
   static Future<String> _loadPrompt(String filename) async {
     try {
@@ -201,11 +165,21 @@ class AgentStorage {
     await _repo.mutate((all) => all.removeWhere((x) => x.id == id));
   }
 
-  Agent? byId(String id) =>
-      _repo.current.where((a) => a.id == id).firstOrNull;
+  Agent? byId(String id) => _repo.current.where((a) => a.id == id).firstOrNull;
 
   Agent? byName(String name) =>
       _repo.current.where((a) => a.name == name).firstOrNull;
 
   void clearCache() => _repo.clearCache();
+}
+
+class _SeedInfo {
+  final String role;
+  final String avatar;
+  final List<String> tools;
+  const _SeedInfo({
+    required this.role,
+    required this.avatar,
+    required this.tools,
+  });
 }

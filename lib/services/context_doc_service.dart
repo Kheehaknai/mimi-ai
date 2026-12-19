@@ -82,8 +82,8 @@ class ContextDocService {
   Future<String> read(ContextDoc doc) async {
     // knowledge 不是单个文件，由 readKnowledge 按需读取
     if (doc == ContextDoc.knowledge) {
-      return 'The knowledge base contains 8 files (00_ai_era_correction.md ~ 07_new_gaokao_subject_selection.md). '
-          'Read them on demand with the context_doc_read tool, or see the assets/knowledge/ directory.';
+      return 'The knowledge base contains 1 file: 00_tcas_overview.md (Thai university admission / TCAS overview, '
+          'not yet reviewed by the project owner). Read it on demand with the context_doc_read tool.';
     }
     final cached = _cache[doc];
     if (cached != null) return cached;

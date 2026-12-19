@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:math' as math;
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import '../services/performance_monitor.dart';
 import '../tools/tools.dart';
 import '../tools/tool_progress_bus.dart';
@@ -18,7 +21,7 @@ String friendlyError(DioException e) {
     case 404:
       return 'API 地址或模型不存在（404），请检查 URL 和模型名';
     case 429:
-      return '请求过于频繁或额度不足（429）';
+      return rateLimitMessage(e);
     case 500:
     case 502:
     case 503:
@@ -39,6 +42,70 @@ String friendlyError(DioException e) {
   return '请求失败${code != null ? ' ($code)' : ''}，请检查网络连接';
 }
 
+/// Server text of an error response (`error.message`), if any.
+String? errorMessageOf(DioException e) {
+  final raw = e.response?.data;
+  if (raw is List && raw.isNotEmpty) {
+    // Gemini sometimes wraps the error object in a one-item list.
+    final first = raw.first;
+    if (first is Map) {
+      final err = first['error'];
+      if (err is Map) return err['message']?.toString();
+    }
+  }
+  if (raw is Map) {
+    final err = raw['error'];
+    if (err is Map) return err['message']?.toString();
+    if (err is String) return err;
+  }
+  if (raw is String && raw.isNotEmpty) return raw;
+  return null;
+}
+
+/// True when a 429 is a daily quota (retrying today will not help).
+bool isDailyQuota429(String? serverMessage) {
+  if (serverMessage == null) return false;
+  final m = serverMessage.toLowerCase();
+  return m.contains('perday') || m.contains('per day') || m.contains('daily');
+}
+
+final _retryDelayPattern = RegExp(
+  r'retry(?:delay[\\"]*:\s*[\\"]*| in )([\d.]+)s',
+  caseSensitive: false,
+);
+
+/// Wait suggested by the server: `Retry-After` header, or Gemini's
+/// "Please retry in 37.5s." / `"retryDelay": "37s"`. Null if none.
+Duration? serverRetryDelay(DioException e) {
+  final header = e.response?.headers.value('retry-after');
+  final secs = header == null ? null : double.tryParse(header.trim());
+  if (secs != null) return Duration(milliseconds: (secs * 1000).round());
+  final data = e.response?.data;
+  final text = data is String ? data : jsonEncode(data ?? '');
+  final m = _retryDelayPattern.firstMatch(text);
+  final v = m == null ? null : double.tryParse(m.group(1)!);
+  return v == null ? null : Duration(milliseconds: (v * 1000).round());
+}
+
+/// Clear Thai + English text for a rate-limit failure shown in chat.
+String rateLimitMessage(DioException e) {
+  if (isDailyQuota429(errorMessageOf(e))) {
+    return 'โควตารายวันของโมเดลนี้หมดแล้ว (429) ลองใหม่พรุ่งนี้ หรือเปลี่ยนโมเดล/ผู้ให้บริการในหน้าตั้งค่า\n'
+        'Daily quota for this model is used up (429). Try again tomorrow or switch model/vendor in Settings.';
+  }
+  return 'ส่งคำขอถี่เกินโควตา (429) ระบบรอแล้วลองใหม่ ${AiHttpClient.max429Retries} ครั้งแล้วยังไม่ผ่าน กรุณารอสักครู่แล้วส่งใหม่\n'
+      'Too many requests (429). Retried ${AiHttpClient.max429Retries} times without success; please wait a minute and try again.';
+}
+
+/// A wait in progress because the provider returned 429 (for UI banners).
+@immutable
+class RateLimitWait {
+  final int attempt;
+  final int maxAttempts;
+  final Duration delay;
+  const RateLimitWait(this.attempt, this.maxAttempts, this.delay);
+}
+
 class AiResponse {
   final String text;
   final String reasoning;
@@ -56,7 +123,37 @@ class AiHttpClient {
     ),
   );
 
+  /// Retries for HTTP 429 (free tiers allow only a few requests per minute).
+  static const int max429Retries = 4;
+
+  /// Longest single wait before a retry.
+  static const Duration max429Delay = Duration(seconds: 60);
+
+  /// Total POST attempts to AI providers in this app session (retries included).
+  static final ValueNotifier<int> requestCount = ValueNotifier(0);
+
+  /// How many of those attempts got HTTP 429.
+  static final ValueNotifier<int> rateLimitedCount = ValueNotifier(0);
+
+  /// Non-null while waiting to retry after a 429. UI may show it.
+  static final ValueNotifier<RateLimitWait?> rateLimitWait = ValueNotifier(
+    null,
+  );
+
+  /// Test hook: replaces the real delay.
+  @visibleForTesting
+  static Future<void> Function(Duration) sleep = Future.delayed;
+
+  /// Backoff for the n-th 429 retry (0-based) when the server gives no hint:
+  /// 5s, 10s, 20s, 40s (capped by [max429Delay]).
+  static Duration backoff429(int retry) {
+    final s = 5 * (1 << retry);
+    return Duration(seconds: math.min(s, max429Delay.inSeconds));
+  }
+
   /// Retries a request on 429 / timeout / connection error with exponential backoff.
+  /// MIMI AI: 429 gets its own longer backoff (uses the server's suggested
+  /// delay when given) and is not retried when the daily quota is used up.
   static Future<Response> retryPost(
     String url, {
     required Map<String, String> headers,
@@ -65,8 +162,14 @@ class AiHttpClient {
     Duration? receiveTimeout,
     int maxRetries = 3,
   }) async {
-    for (var attempt = 0; attempt < maxRetries; attempt++) {
+    var retries429 = 0;
+    for (var attempt = 0; ; attempt++) {
       try {
+        requestCount.value++;
+        log.i(
+          'AiHttp',
+          'request #${requestCount.value} (attempt ${attempt + 1})',
+        );
         final resp = await sharedDio.post(
           url,
           options: Options(
@@ -78,20 +181,52 @@ class AiHttpClient {
         );
         return resp;
       } on DioException catch (e) {
-        final is429 = e.response?.statusCode == 429;
-        final isNetworkError = e.type == DioExceptionType.connectionTimeout ||
+        if (e.response?.statusCode == 429) {
+          rateLimitedCount.value++;
+          await _decodeStreamBody(e);
+          final server = errorMessageOf(e);
+          log.w('AiHttp', '429 #${rateLimitedCount.value}: ${server ?? '-'}');
+          if (isDailyQuota429(server) || retries429 >= max429Retries) rethrow;
+          var delay = serverRetryDelay(e) ?? backoff429(retries429);
+          if (delay > max429Delay) delay = max429Delay;
+          retries429++;
+          rateLimitWait.value = RateLimitWait(retries429, max429Retries, delay);
+          try {
+            await sleep(delay);
+          } finally {
+            rateLimitWait.value = null;
+          }
+          continue;
+        }
+        final isNetworkError =
+            e.type == DioExceptionType.connectionTimeout ||
             e.type == DioExceptionType.receiveTimeout ||
             e.type == DioExceptionType.connectionError;
-        final shouldRetry = attempt < maxRetries - 1 && (is429 || isNetworkError);
-        if (shouldRetry) {
-          final delay = Duration(seconds: (1 << attempt) + 1);
-          await Future.delayed(delay);
+        if (attempt < maxRetries - 1 && isNetworkError) {
+          await sleep(Duration(seconds: (1 << attempt) + 1));
           continue;
         }
         rethrow;
       }
     }
-    throw Exception('unreachable');
+  }
+
+  /// Streamed requests carry the error body as a byte stream; decode it so
+  /// the message (daily quota, retry delay) can be read.
+  static Future<void> _decodeStreamBody(DioException e) async {
+    final r = e.response;
+    final body = r?.data;
+    if (r == null || body is! ResponseBody) return;
+    try {
+      final text = await utf8.decodeStream(body.stream);
+      try {
+        r.data = jsonDecode(text);
+      } catch (_) {
+        r.data = text;
+      }
+    } catch (_) {
+      r.data = null;
+    }
   }
 }
 
