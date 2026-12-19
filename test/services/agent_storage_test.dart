@@ -1,0 +1,144 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+import 'package:personal_agent_app/core/studio_roster.dart';
+import 'package:personal_agent_app/models/agent.dart';
+import 'package:personal_agent_app/services/agent_group_storage.dart';
+import 'package:personal_agent_app/services/agent_storage.dart';
+import 'package:personal_agent_app/services/storage/app_database.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+final _cjk = RegExp(r'[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]');
+
+Future<void> _freshDb() async {
+  await AppDatabase.instance.close();
+  final path = p.join(
+    await databaseFactoryFfi.getDatabasesPath(),
+    'personal_agent_test.db',
+  );
+  await databaseFactoryFfi.deleteDatabase(path);
+  await AppDatabase.instance.initializeForTest(databaseFactoryFfi);
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  sqfliteFfiInit();
+
+  setUp(_freshDb);
+  tearDown(() => AppDatabase.instance.close());
+
+  group('AgentStorage seed', () {
+    test('seeds the 10 roster agents with exactly one coordinator', () async {
+      final agents = await AgentStorage().loadAll();
+      expect(agents, hasLength(10));
+      expect(
+        agents.map((a) => a.name).toSet(),
+        StudioRoster.all.map((s) => s.name).toSet(),
+      );
+      final coords = agents.where((a) => a.isCoordinator).toList();
+      expect(coords, hasLength(1));
+      expect(coords.single.name, StudioRoster.serve.name);
+    });
+
+    test('every seed has a Thai persona, empty vendor/model, no CJK', () async {
+      final agents = await AgentStorage().loadAll();
+      for (final a in agents) {
+        expect(a.systemPrompt.trim(), isNotEmpty, reason: a.name);
+        expect(a.systemPrompt, matches(RegExp(r'[\u0e00-\u0e7f]')));
+        expect(a.vendorId, isEmpty, reason: a.name);
+        expect(a.model, isEmpty, reason: a.name);
+        expect(
+          _cjk.hasMatch('${a.name}${a.role}${a.systemPrompt}'),
+          isFalse,
+          reason: a.name,
+        );
+      }
+    });
+
+    test(
+      'never grants paid tools; sub-agents get read-only tools only',
+      () async {
+        final agents = await AgentStorage().loadAll();
+        const forbidden = {
+          'generate_image',
+          'generate_video',
+          'terminal_run',
+          'save_note',
+          'reminder',
+          'calendar_add',
+          'calendar_delete',
+          'fs_write',
+          'fs_rm',
+        };
+        for (final a in agents) {
+          expect(
+            a.allowedToolNames.toSet().intersection(forbidden),
+            isEmpty,
+            reason: a.name,
+          );
+          if (!a.isCoordinator) {
+            expect(
+              a.allowedToolNames,
+              isNot(contains('ask_user')),
+              reason: a.name,
+            );
+          }
+        }
+      },
+    );
+
+    test('does not reseed when agents already exist', () async {
+      final first = await AgentStorage().loadAll();
+      final second = await AgentStorage().loadAll();
+      expect(second.map((a) => a.id).toSet(), first.map((a) => a.id).toSet());
+    });
+  });
+
+  group('AgentGroupStorage seed', () {
+    test('creates MIMI Studio with all 10 members', () async {
+      final agentStorage = AgentStorage();
+      final agents = await agentStorage.loadAll();
+      final groups = await AgentGroupStorage(
+        agentsProvider: agentStorage.loadAll,
+      ).loadAll();
+      expect(groups, hasLength(1));
+      expect(groups.single.name, StudioRoster.groupName);
+      expect(groups.single.agentIds.toSet(), agents.map((a) => a.id).toSet());
+      expect(groups.single.agentIds, hasLength(10));
+    });
+
+    test('concurrent loadAll seeds only one group', () async {
+      final agentStorage = AgentStorage();
+      final storage = AgentGroupStorage(agentsProvider: agentStorage.loadAll);
+      final results = await Future.wait([storage.loadAll(), storage.loadAll()]);
+      expect(results[0], hasLength(1));
+      expect(results[1], hasLength(1));
+    });
+
+    test('does not seed when the coordinator is missing', () {
+      final noCoord = [Agent(id: 'a', name: StudioRoster.pm.name)];
+      expect(AgentGroupStorage.buildStudioGroup(noCoord), isNull);
+    });
+  });
+
+  group('assets', () {
+    test('no Chinese characters in assets/agents or assets/knowledge', () {
+      for (final dir in ['assets/agents', 'assets/knowledge']) {
+        for (final f in Directory(dir).listSync().whereType<File>()) {
+          expect(_cjk.hasMatch(f.readAsStringSync()), isFalse, reason: f.path);
+        }
+      }
+    });
+
+    test('every roster key has an assets/agents/<key>.md file', () {
+      for (final s in StudioRoster.all) {
+        expect(
+          File('assets/agents/${s.key}.md').existsSync(),
+          isTrue,
+          reason: s.key,
+        );
+      }
+    });
+  });
+}
