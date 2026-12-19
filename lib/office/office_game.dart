@@ -11,6 +11,7 @@ import '../widgets/agent_group/group_chat_coordinator.dart' show AgentStatus;
 import 'office_characters.dart';
 import 'office_layout.dart';
 import 'office_palette.dart';
+import 'office_paths.dart';
 import 'office_snapshot.dart';
 import 'office_strings.dart';
 import 'pixel_sprites.dart' show drawBubble;
@@ -43,6 +44,9 @@ class OfficeGame extends FlameGame {
   /// Tests only: draw seat anchors, clip lines and tap areas with numbers.
   final bool debugSeats;
 
+  /// Tests only: draw obstacles, walkways and nodes.
+  final bool debugPaths;
+
   /// Name tags appear from this zoom; below it only bubbles are shown.
   static const double nameZoom = 1.6;
 
@@ -54,6 +58,7 @@ class OfficeGame extends FlameGame {
     this.animate = true,
     this.background,
     this.debugSeats = false,
+    this.debugPaths = false,
     this.characters = const CodeCharacterPainter(),
   });
 
@@ -112,6 +117,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
       _paintSeat(canvas, seat, running);
     }
     if (g.debugSeats) _paintDebug(canvas);
+    if (g.debugPaths) _paintDebugPaths(canvas);
     canvas.restore();
 
     // ── Screen space ──
@@ -313,6 +319,43 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
         ),
       );
       tp.render(canvas, '${i + 1} ${s.agent}', Vector2(tap.left + 2, tap.top + 2));
+    }
+  }
+
+  void _paintDebugPaths(Canvas canvas) {
+    final fill = Paint()..color = OfficePalette.debugObstacle;
+    final edge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = OfficePalette.debugObstacleEdge;
+    for (final r in OfficePaths.obstacles) {
+      canvas.drawRect(r, fill);
+      canvas.drawRect(r, edge);
+    }
+    for (final e in OfficePaths.edges) {
+      canvas.drawLine(
+        OfficePaths.position(e.$1)!,
+        OfficePaths.position(e.$2)!,
+        Paint()
+          ..strokeWidth = 5
+          ..color = OfficePaths.isSitEdge(e)
+              ? OfficePalette.debugSitEdge
+              : OfficePalette.debugEdge,
+      );
+    }
+    final tp = TextPaint(
+      style: _style(15, OfficePalette.debugText).copyWith(
+        background: Paint()..color = OfficePalette.debugTextBack,
+      ),
+    );
+    final ids = <String>[
+      ...OfficePaths.nodes.keys,
+      for (final s in OfficeLayout.seats) 'seat_${s.agent}',
+    ];
+    for (final id in ids) {
+      final p = OfficePaths.position(id)!;
+      canvas.drawCircle(p, 7, Paint()..color = OfficePalette.debugNode);
+      tp.render(canvas, id, Vector2(p.dx + 8, p.dy - 8));
     }
   }
 }

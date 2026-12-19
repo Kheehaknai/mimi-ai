@@ -95,6 +95,9 @@ class OfficeView extends StatefulWidget {
   /// Tests only: draw seat anchors / clip lines / tap areas.
   final bool debugSeats;
 
+  /// Tests only: draw obstacles, walkways and nodes.
+  final bool debugPaths;
+
   /// Starting zoom (1 = whole picture) and picture point at the view center.
   final double initialZoom;
   final Offset? initialCenter;
@@ -107,6 +110,7 @@ class OfficeView extends StatefulWidget {
     this.animate = true,
     this.background,
     this.debugSeats = false,
+    this.debugPaths = false,
     this.initialZoom = 1,
     this.initialCenter,
   });
@@ -138,6 +142,7 @@ class _OfficeViewState extends State<OfficeView> {
         animate: widget.animate,
         background: widget.background,
         debugSeats: widget.debugSeats,
+        debugPaths: widget.debugPaths,
       );
     } else {
       g.setData(widget.snapshot, s);

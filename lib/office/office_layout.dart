@@ -81,7 +81,7 @@ class OfficeLayout {
     ),
     SeatSpec(
       agent: 'video',
-      anchor: Offset(318 / imageW, 505 / imageH),
+      anchor: Offset(385 / imageW, 505 / imageH),
       width: 0.07,
       clipY: 500 / imageH,
       tap: Rect.fromLTRB(215 / imageW, 410 / imageH, 420 / imageW, 530 / imageH),

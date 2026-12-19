@@ -192,6 +192,7 @@ void main() {
       OfficeSnapshot snap, {
       Locale locale = const Locale('en'),
       bool debug = false,
+      bool paths = false,
       double zoom = 1,
       Offset? center,
       Size size = const Size(400, 480),
@@ -207,6 +208,7 @@ void main() {
             animate: false,
             background: bg,
             debugSeats: debug,
+            debugPaths: paths,
             initialZoom: zoom,
             initialCenter: center,
             fontFamily: 'TestLatin',
@@ -231,6 +233,19 @@ void main() {
       await expectLater(
         find.byType(OfficeView),
         matchesGoldenFile('goldens/office_seats_debug.png'),
+      );
+    }, skip: !goldenFontsAvailable);
+
+    testWidgets('walkways: obstacles, edges and nodes over the picture', (tester) async {
+      await pumpOffice(
+        tester,
+        OfficeSnapshot(tasks: const [], statusByKey: const {}),
+        paths: true,
+        size: const Size(OfficeLayout.imageW, OfficeLayout.imageH),
+      );
+      await expectLater(
+        find.byType(OfficeView),
+        matchesGoldenFile('goldens/office_paths_debug.png'),
       );
     }, skip: !goldenFontsAvailable);
 

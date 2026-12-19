@@ -51,6 +51,11 @@ class OfficePalette {
   // Layout debug overlay (golden tests only)
   static const debugTap = Color(0xFFD81B60);
   static const debugClip = Color(0xFF1565C0);
+  static const debugObstacle = Color(0x55D81B60);
+  static const debugObstacleEdge = Color(0xFFD81B60);
+  static const debugEdge = Color(0xFF00C853);
+  static const debugSitEdge = Color(0xFFFFD600);
+  static const debugNode = Color(0xFF00E5FF);
   static const debugText = Color(0xFFFFFFFF);
   static const debugTextBack = Color(0xCC000000);
 
