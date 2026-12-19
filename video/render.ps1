@@ -54,6 +54,7 @@ function Test-Node($value, $sch, [string]$path) {
         $len = $value.Length
         $hard = $sch.'x-hardMax'
         if ($hard -and $len -gt $hard) { $errors.Add("'$name' ยาว $len ตัวอักษร เกินที่ยอมรับ ($hard) กรุณาย่อข้อความ") }
+        elseif ($sch.pattern -and $value -notmatch $sch.pattern) { $warnings.Add("'$name' รูปแบบไม่ถูกต้อง ('$value') จะใช้ค่าเริ่มต้นแทน") }
         elseif ($sch.maxLength -and $len -gt $sch.maxLength) { $warnings.Add("'$name' ยาว $len ตัวอักษร (แนะนำไม่เกิน $($sch.maxLength)) ตัวอักษรอาจถูกย่อขนาดหรือตัดท้ายด้วย ...") }
     }
 }

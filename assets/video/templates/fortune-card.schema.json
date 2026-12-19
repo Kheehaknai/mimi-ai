@@ -25,7 +25,8 @@
       "type": "string",
       "description": "รหัสสี #RRGGBB (ไม่บังคับ ค่าเริ่มต้น #ADC178)",
       "maxLength": 7,
-      "x-hardMax": 7
+      "x-hardMax": 7,
+      "pattern": "^#[0-9a-fA-F]{6}$"
     },
     "prediction": {
       "type": "string",
