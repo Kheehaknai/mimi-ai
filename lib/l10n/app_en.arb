@@ -445,5 +445,76 @@
   "updateDownloadFailed": "Download failed",
   "updateInstalling": "Installing…",
   "updateInstallFailed": "Install failed",
-  "updateInstallManually": "Please install manually or check permission settings"
+  "updateInstallManually": "Please install manually or check permission settings",
+  "modelTitle": "Model",
+  "modelSectionChat": "Chat settings",
+  "modelVendor": "AI vendor",
+  "modelNotConfigured": "Not configured",
+  "modelChatModel": "Chat model",
+  "modelNotSet": "Not set",
+  "modelThinkingEffort": "Thinking effort",
+  "modelThinkingHint": "Controls reasoning depth; only applies to models that support reasoning",
+  "thinkingLow": "Low",
+  "thinkingMedium": "Medium",
+  "thinkingHigh": "High",
+  "thinkingLowDesc": "Fast responses, good for simple tasks",
+  "thinkingMediumDesc": "Balanced speed and depth (recommended)",
+  "thinkingHighDesc": "Deep thinking, good for complex reasoning",
+  "modelContextWindow": "Context window",
+  "modelContextWindowHint": "Sets the model context window size. Context is compressed automatically at about 80% usage (small windows reserve output space and compress earlier).",
+  "modelCustom": "Custom",
+  "modelCustomTokensHint": "Enter a custom token count",
+  "modelCustomContextTitle": "Custom context window",
+  "modelEnterTokens": "Enter token count",
+  "modelSectionVendorInfo": "Vendor info",
+  "modelVendorName": "Name",
+  "bubbleCopied": "Copied",
+  "bubbleCopy": "Copy",
+  "bubbleSpeak": "Read aloud",
+  "bubbleRegenerate": "Regenerate",
+  "bubbleSpeakFailed": "Read aloud failed: {error}",
+  "@bubbleSpeakFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bubbleUnknownError": "Unknown error",
+  "bubbleImageLoadFailed": "Image failed to load",
+  "bubbleDocAttachment": "Document attachment",
+  "bubbleThinking": "Thinking",
+  "bubbleStepFailed": "{label} (failed)",
+  "@bubbleStepFailed": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "bubbleThinkingAndTools": "Thinking and tool calls",
+  "mediaPlayerOpenFailed": "Unable to open the system player",
+  "mediaVideo": "Video",
+  "mediaLoadFailed": "Failed to load",
+  "mediaLoading": "Loading…",
+  "mediaCopiedToClipboard": "Copied to clipboard",
+  "mediaSavedToGallery": "Saved to gallery",
+  "mediaSaveFailed": "Save failed: {error}",
+  "@mediaSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaTapToPlay": "Tap to play with the system player",
+  "mediaPlayFailed": "Unable to play: {error}",
+  "@mediaPlayFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaOpenWithPlayer": "Open with player"
 }

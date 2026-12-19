@@ -8,6 +8,8 @@ import 'package:personal_agent_app/services/theme_service.dart';
 import 'package:personal_agent_app/widgets/chat_bubble.dart';
 import 'package:personal_agent_app/l10n/app_localizations.dart';
 
+final _l = lookupAppLocalizations(const Locale('th'));
+
 void main() {
   setUp(() {
     getIt.registerSingleton<ThemeService>(ThemeService());
@@ -58,9 +60,9 @@ locale: const Locale('th'),
       await tester.pumpWidget(build(msg, onRetry: () => retried = true));
 
       expect(find.text('网络异常'), findsOneWidget);
-      expect(find.text('重试'), findsOneWidget);
+      expect(find.text(_l.commonRetry), findsOneWidget);
 
-      await tester.tap(find.text('重试'));
+      await tester.tap(find.text(_l.commonRetry));
       await tester.pump();
       expect(retried, isTrue);
     });
@@ -72,8 +74,8 @@ locale: const Locale('th'),
       await tester.longPress(find.byType(ChatBubble));
       await tester.pumpAndSettle();
 
-      expect(find.text('复制'), findsOneWidget);
-      expect(find.text('删除'), findsNothing);
+      expect(find.text(_l.bubbleCopy), findsOneWidget);
+      expect(find.text(_l.commonDelete), findsNothing);
     });
 
     testWidgets('long-press menu offers regenerate + delete when callbacks provided', (tester) async {
@@ -85,9 +87,9 @@ locale: const Locale('th'),
       await tester.longPress(find.byType(ChatBubble));
       await tester.pumpAndSettle();
 
-      expect(find.text('复制'), findsOneWidget);
-      expect(find.text('重新生成'), findsOneWidget);
-      expect(find.text('删除'), findsOneWidget);
+      expect(find.text(_l.bubbleCopy), findsOneWidget);
+      expect(find.text(_l.bubbleRegenerate), findsOneWidget);
+      expect(find.text(_l.commonDelete), findsOneWidget);
     });
 
     testWidgets('流式期间也渲染富文本（粗体被解析，而非纯文本）', (tester) async {
@@ -109,7 +111,7 @@ locale: const Locale('th'),
       await tester.pumpWidget(build(msg));
       expect(find.byType(MarkdownBody), findsWidgets);
       // CodeBlockBuilder 渲染了「复制」按钮 → 证明代码块已富文本化
-      expect(find.text('复制'), findsWidgets);
+      expect(find.text(_l.bubbleCopy), findsWidgets);
       // 围栏标记本身不应以纯文本出现
       expect(find.text('```'), findsNothing);
     });

@@ -808,4 +808,143 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get updateInstallManually =>
       'Please install manually or check permission settings';
+
+  @override
+  String get modelTitle => 'Model';
+
+  @override
+  String get modelSectionChat => 'Chat settings';
+
+  @override
+  String get modelVendor => 'AI vendor';
+
+  @override
+  String get modelNotConfigured => 'Not configured';
+
+  @override
+  String get modelChatModel => 'Chat model';
+
+  @override
+  String get modelNotSet => 'Not set';
+
+  @override
+  String get modelThinkingEffort => 'Thinking effort';
+
+  @override
+  String get modelThinkingHint =>
+      'Controls reasoning depth; only applies to models that support reasoning';
+
+  @override
+  String get thinkingLow => 'Low';
+
+  @override
+  String get thinkingMedium => 'Medium';
+
+  @override
+  String get thinkingHigh => 'High';
+
+  @override
+  String get thinkingLowDesc => 'Fast responses, good for simple tasks';
+
+  @override
+  String get thinkingMediumDesc => 'Balanced speed and depth (recommended)';
+
+  @override
+  String get thinkingHighDesc => 'Deep thinking, good for complex reasoning';
+
+  @override
+  String get modelContextWindow => 'Context window';
+
+  @override
+  String get modelContextWindowHint =>
+      'Sets the model context window size. Context is compressed automatically at about 80% usage (small windows reserve output space and compress earlier).';
+
+  @override
+  String get modelCustom => 'Custom';
+
+  @override
+  String get modelCustomTokensHint => 'Enter a custom token count';
+
+  @override
+  String get modelCustomContextTitle => 'Custom context window';
+
+  @override
+  String get modelEnterTokens => 'Enter token count';
+
+  @override
+  String get modelSectionVendorInfo => 'Vendor info';
+
+  @override
+  String get modelVendorName => 'Name';
+
+  @override
+  String get bubbleCopied => 'Copied';
+
+  @override
+  String get bubbleCopy => 'Copy';
+
+  @override
+  String get bubbleSpeak => 'Read aloud';
+
+  @override
+  String get bubbleRegenerate => 'Regenerate';
+
+  @override
+  String bubbleSpeakFailed(String error) {
+    return 'Read aloud failed: $error';
+  }
+
+  @override
+  String get bubbleUnknownError => 'Unknown error';
+
+  @override
+  String get bubbleImageLoadFailed => 'Image failed to load';
+
+  @override
+  String get bubbleDocAttachment => 'Document attachment';
+
+  @override
+  String get bubbleThinking => 'Thinking';
+
+  @override
+  String bubbleStepFailed(String label) {
+    return '$label (failed)';
+  }
+
+  @override
+  String get bubbleThinkingAndTools => 'Thinking and tool calls';
+
+  @override
+  String get mediaPlayerOpenFailed => 'Unable to open the system player';
+
+  @override
+  String get mediaVideo => 'Video';
+
+  @override
+  String get mediaLoadFailed => 'Failed to load';
+
+  @override
+  String get mediaLoading => 'Loading…';
+
+  @override
+  String get mediaCopiedToClipboard => 'Copied to clipboard';
+
+  @override
+  String get mediaSavedToGallery => 'Saved to gallery';
+
+  @override
+  String mediaSaveFailed(String error) {
+    return 'Save failed: $error';
+  }
+
+  @override
+  String get mediaTapToPlay => 'Tap to play with the system player';
+
+  @override
+  String mediaPlayFailed(String error) {
+    return 'Unable to play: $error';
+  }
+
+  @override
+  String get mediaOpenWithPlayer => 'Open with player';
 }

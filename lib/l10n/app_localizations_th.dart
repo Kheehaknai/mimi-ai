@@ -804,4 +804,143 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get updateInstallManually =>
       'โปรดติดตั้งด้วยตนเองหรือตรวจสอบการอนุญาต';
+
+  @override
+  String get modelTitle => 'โมเดล';
+
+  @override
+  String get modelSectionChat => 'ตั้งค่าการสนทนา';
+
+  @override
+  String get modelVendor => 'ผู้ให้บริการ AI';
+
+  @override
+  String get modelNotConfigured => 'ยังไม่ได้ตั้งค่า';
+
+  @override
+  String get modelChatModel => 'โมเดลสนทนา';
+
+  @override
+  String get modelNotSet => 'ยังไม่ได้เลือก';
+
+  @override
+  String get modelThinkingEffort => 'ระดับการคิด';
+
+  @override
+  String get modelThinkingHint =>
+      'ควบคุมความลึกของการให้เหตุผล ใช้ได้เฉพาะโมเดลที่รองรับ';
+
+  @override
+  String get thinkingLow => 'ต่ำ';
+
+  @override
+  String get thinkingMedium => 'กลาง';
+
+  @override
+  String get thinkingHigh => 'สูง';
+
+  @override
+  String get thinkingLowDesc => 'ตอบเร็ว เหมาะกับงานง่าย';
+
+  @override
+  String get thinkingMediumDesc => 'สมดุลระหว่างความเร็วและความลึก (แนะนำ)';
+
+  @override
+  String get thinkingHighDesc => 'คิดเชิงลึก เหมาะกับงานที่ซับซ้อน';
+
+  @override
+  String get modelContextWindow => 'หน้าต่างบริบท';
+
+  @override
+  String get modelContextWindowHint =>
+      'กำหนดขนาดหน้าต่างบริบทของโมเดล ระบบจะบีบอัดบริบทอัตโนมัติเมื่อใช้ประมาณ 80% (หน้าต่างเล็กจะสำรองที่ให้ผลลัพธ์ จึงบีบอัดเร็วขึ้น)';
+
+  @override
+  String get modelCustom => 'กำหนดเอง';
+
+  @override
+  String get modelCustomTokensHint => 'ใส่จำนวน token ที่ต้องการ';
+
+  @override
+  String get modelCustomContextTitle => 'กำหนดหน้าต่างบริบทเอง';
+
+  @override
+  String get modelEnterTokens => 'ใส่จำนวน token';
+
+  @override
+  String get modelSectionVendorInfo => 'ข้อมูลผู้ให้บริการ';
+
+  @override
+  String get modelVendorName => 'ชื่อ';
+
+  @override
+  String get bubbleCopied => 'คัดลอกแล้ว';
+
+  @override
+  String get bubbleCopy => 'คัดลอก';
+
+  @override
+  String get bubbleSpeak => 'อ่านออกเสียง';
+
+  @override
+  String get bubbleRegenerate => 'สร้างใหม่';
+
+  @override
+  String bubbleSpeakFailed(String error) {
+    return 'อ่านออกเสียงไม่สำเร็จ: $error';
+  }
+
+  @override
+  String get bubbleUnknownError => 'ข้อผิดพลาดที่ไม่ทราบสาเหตุ';
+
+  @override
+  String get bubbleImageLoadFailed => 'โหลดรูปภาพไม่สำเร็จ';
+
+  @override
+  String get bubbleDocAttachment => 'เอกสารแนบ';
+
+  @override
+  String get bubbleThinking => 'กำลังคิด';
+
+  @override
+  String bubbleStepFailed(String label) {
+    return '$label (ล้มเหลว)';
+  }
+
+  @override
+  String get bubbleThinkingAndTools => 'การคิดและการเรียกใช้เครื่องมือ';
+
+  @override
+  String get mediaPlayerOpenFailed => 'เปิดเครื่องเล่นของระบบไม่ได้';
+
+  @override
+  String get mediaVideo => 'วิดีโอ';
+
+  @override
+  String get mediaLoadFailed => 'โหลดไม่สำเร็จ';
+
+  @override
+  String get mediaLoading => 'กำลังโหลด…';
+
+  @override
+  String get mediaCopiedToClipboard => 'คัดลอกไปยังคลิปบอร์ดแล้ว';
+
+  @override
+  String get mediaSavedToGallery => 'บันทึกลงแกลเลอรีแล้ว';
+
+  @override
+  String mediaSaveFailed(String error) {
+    return 'บันทึกไม่สำเร็จ: $error';
+  }
+
+  @override
+  String get mediaTapToPlay => 'แตะเพื่อเล่นด้วยเครื่องเล่นของระบบ';
+
+  @override
+  String mediaPlayFailed(String error) {
+    return 'เล่นไม่ได้: $error';
+  }
+
+  @override
+  String get mediaOpenWithPlayer => 'เปิดด้วยเครื่องเล่น';
 }

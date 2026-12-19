@@ -1549,6 +1549,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please install manually or check permission settings'**
   String get updateInstallManually;
+
+  /// No description provided for @modelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get modelTitle;
+
+  /// No description provided for @modelSectionChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat settings'**
+  String get modelSectionChat;
+
+  /// No description provided for @modelVendor.
+  ///
+  /// In en, this message translates to:
+  /// **'AI vendor'**
+  String get modelVendor;
+
+  /// No description provided for @modelNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not configured'**
+  String get modelNotConfigured;
+
+  /// No description provided for @modelChatModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat model'**
+  String get modelChatModel;
+
+  /// No description provided for @modelNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get modelNotSet;
+
+  /// No description provided for @modelThinkingEffort.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking effort'**
+  String get modelThinkingEffort;
+
+  /// No description provided for @modelThinkingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Controls reasoning depth; only applies to models that support reasoning'**
+  String get modelThinkingHint;
+
+  /// No description provided for @thinkingLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get thinkingLow;
+
+  /// No description provided for @thinkingMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get thinkingMedium;
+
+  /// No description provided for @thinkingHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get thinkingHigh;
+
+  /// No description provided for @thinkingLowDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast responses, good for simple tasks'**
+  String get thinkingLowDesc;
+
+  /// No description provided for @thinkingMediumDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced speed and depth (recommended)'**
+  String get thinkingMediumDesc;
+
+  /// No description provided for @thinkingHighDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep thinking, good for complex reasoning'**
+  String get thinkingHighDesc;
+
+  /// No description provided for @modelContextWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Context window'**
+  String get modelContextWindow;
+
+  /// No description provided for @modelContextWindowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets the model context window size. Context is compressed automatically at about 80% usage (small windows reserve output space and compress earlier).'**
+  String get modelContextWindowHint;
+
+  /// No description provided for @modelCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get modelCustom;
+
+  /// No description provided for @modelCustomTokensHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a custom token count'**
+  String get modelCustomTokensHint;
+
+  /// No description provided for @modelCustomContextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom context window'**
+  String get modelCustomContextTitle;
+
+  /// No description provided for @modelEnterTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter token count'**
+  String get modelEnterTokens;
+
+  /// No description provided for @modelSectionVendorInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor info'**
+  String get modelSectionVendorInfo;
+
+  /// No description provided for @modelVendorName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get modelVendorName;
+
+  /// No description provided for @bubbleCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get bubbleCopied;
+
+  /// No description provided for @bubbleCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get bubbleCopy;
+
+  /// No description provided for @bubbleSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud'**
+  String get bubbleSpeak;
+
+  /// No description provided for @bubbleRegenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate'**
+  String get bubbleRegenerate;
+
+  /// No description provided for @bubbleSpeakFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud failed: {error}'**
+  String bubbleSpeakFailed(String error);
+
+  /// No description provided for @bubbleUnknownError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown error'**
+  String get bubbleUnknownError;
+
+  /// No description provided for @bubbleImageLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Image failed to load'**
+  String get bubbleImageLoadFailed;
+
+  /// No description provided for @bubbleDocAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Document attachment'**
+  String get bubbleDocAttachment;
+
+  /// No description provided for @bubbleThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking'**
+  String get bubbleThinking;
+
+  /// No description provided for @bubbleStepFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} (failed)'**
+  String bubbleStepFailed(String label);
+
+  /// No description provided for @bubbleThinkingAndTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking and tool calls'**
+  String get bubbleThinkingAndTools;
+
+  /// No description provided for @mediaPlayerOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open the system player'**
+  String get mediaPlayerOpenFailed;
+
+  /// No description provided for @mediaVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get mediaVideo;
+
+  /// No description provided for @mediaLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load'**
+  String get mediaLoadFailed;
+
+  /// No description provided for @mediaLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get mediaLoading;
+
+  /// No description provided for @mediaCopiedToClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get mediaCopiedToClipboard;
+
+  /// No description provided for @mediaSavedToGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to gallery'**
+  String get mediaSavedToGallery;
+
+  /// No description provided for @mediaSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Save failed: {error}'**
+  String mediaSaveFailed(String error);
+
+  /// No description provided for @mediaTapToPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to play with the system player'**
+  String get mediaTapToPlay;
+
+  /// No description provided for @mediaPlayFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to play: {error}'**
+  String mediaPlayFailed(String error);
+
+  /// No description provided for @mediaOpenWithPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open with player'**
+  String get mediaOpenWithPlayer;
 }
 
 class _AppLocalizationsDelegate
