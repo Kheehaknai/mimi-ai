@@ -30,7 +30,10 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         ndk {
-            abiFilters += listOf("arm64-v8a")
+            // MIMI AI: x86_64 added so the app can run on the Windows Android emulator.
+            // The terminal sandbox native libs (operit_terminal) are arm64-only,
+            // so that one feature is unavailable on x86_64; everything else works.
+            abiFilters += listOf("arm64-v8a", "x86_64")
         }
     }
 
