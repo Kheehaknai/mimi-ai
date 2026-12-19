@@ -105,6 +105,7 @@ class AgentActivityHub extends ChangeNotifier {
 
   final List<TaskRecord> _tasks = [];
   final Map<String, AgentStatus> _agentStatus = {};
+  final Map<String, String> _agentNames = {};
   final Map<String, int> _requestsAtStart = {};
   final List<RunMetrics> _runs = [];
   String? _groupId;
@@ -115,6 +116,10 @@ class AgentActivityHub extends ChangeNotifier {
 
   /// agentId → current status, for the group that last reported.
   Map<String, AgentStatus> get agentStatus => Map.unmodifiable(_agentStatus);
+
+  /// agentId → team name for every member of the group that last reported
+  /// (also agents that have not received a task yet).
+  Map<String, String> get agentNames => Map.unmodifiable(_agentNames);
 
   /// Finished user-message runs, newest last (at most [maxTasks]).
   List<RunMetrics> get runs => List.unmodifiable(_runs);
@@ -128,17 +133,22 @@ class AgentActivityHub extends ChangeNotifier {
     required String groupId,
     required String? coordinatorId,
     required Map<String, AgentStatus> statuses,
+    Map<String, String> agentNames = const {},
   }) {
     final changed =
         _groupId != groupId ||
         _coordinatorId != coordinatorId ||
-        !mapEquals(_agentStatus, statuses);
+        !mapEquals(_agentStatus, statuses) ||
+        !mapEquals(_agentNames, agentNames);
     if (!changed) return;
     _groupId = groupId;
     _coordinatorId = coordinatorId;
     _agentStatus
       ..clear()
       ..addAll(statuses);
+    _agentNames
+      ..clear()
+      ..addAll(agentNames);
     notifyListeners();
   }
 
@@ -199,6 +209,7 @@ class AgentActivityHub extends ChangeNotifier {
   void clear() {
     _tasks.clear();
     _agentStatus.clear();
+    _agentNames.clear();
     _requestsAtStart.clear();
     _runs.clear();
     _groupId = null;

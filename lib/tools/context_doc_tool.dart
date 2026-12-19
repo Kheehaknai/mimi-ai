@@ -35,8 +35,8 @@ abstract class _ContextDocBase extends AgentTool {
     if (doc == ContextDoc.knowledge) {
       final filename = (args['filename'] as String?)?.trim();
       if (filename == null || filename.isEmpty) {
-        return '错误：读取 knowledge 文档需要提供 filename 参数。'
-            '可用文件：00_ai_era_correction.md ～ 07_new_gaokao_subject_selection.md';
+        return 'Error: reading a knowledge document needs the "filename" parameter. '
+            'Available file: 00_tcas_overview.md';
       }
       try {
         final content = await service.readKnowledge(filename);
@@ -138,7 +138,7 @@ class ContextDocReadTool extends _ContextDocBase {
       },
       'filename': {
         'type': 'string',
-        'description': '仅 knowledge 类型需要：知识库文件名，如 01_major_selection.md',
+        'description': 'Only for the knowledge type: knowledge file name, e.g. 00_tcas_overview.md',
       },
     },
     'required': ['doc'],
@@ -171,7 +171,7 @@ class ContextDocUpdateTool extends _ContextDocBase {
       },
       'filename': {
         'type': 'string',
-        'description': '仅 knowledge 类型需要：知识库文件名，如 01_major_selection.md',
+        'description': 'Only for the knowledge type: knowledge file name, e.g. 00_tcas_overview.md',
       },
       'content': {
         'type': 'string',
