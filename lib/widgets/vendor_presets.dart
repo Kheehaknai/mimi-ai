@@ -31,14 +31,16 @@ const List<VendorPreset> kVendorPresets = [
   VendorPreset(
     name: 'Gemini',
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
-    model: 'gemini-3.8-flash',
+    // Starting value only, editable in Settings > Model. Flash Lite has the
+    // highest free RPM (15). Id from Google's docs; confirm with GET /models.
+    model: 'gemini-3.5-flash-lite',
     freeTierDataNotice: true,
   ),
   VendorPreset(
     name: 'Ollama',
     // 10.0.2.2 = the host PC as seen from the Android emulator.
     baseUrl: 'http://10.0.2.2:11434/v1',
-    model: 'qwen3:8b',
+    model: 'qwen3:4b',
     needsKey: false,
   ),
   VendorPreset(
