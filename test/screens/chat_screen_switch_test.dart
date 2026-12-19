@@ -5,7 +5,9 @@ import 'package:personal_agent_app/core/service_locator.dart';
 import 'package:personal_agent_app/models/chat_message.dart';
 import 'package:personal_agent_app/models/chat_session.dart';
 import 'package:personal_agent_app/screens/chat_screen.dart';
+import 'package:personal_agent_app/services/ai_service_base.dart';
 import 'package:personal_agent_app/services/chat_controller_cache.dart';
+import 'package:personal_agent_app/widgets/rate_limit_banner.dart';
 import 'package:personal_agent_app/services/chat_storage.dart';
 import 'package:personal_agent_app/services/connectivity_service.dart';
 import 'package:personal_agent_app/services/context_doc_service.dart';
@@ -89,6 +91,31 @@ locale: const Locale('th'),
     // 控制器确实切到了 sB。
     final controller = getIt<ChatControllerCache>().obtain('sA');
     expect(controller.currentSessionId, 'sB');
+  });
+
+  testWidgets('Chat 页面在 AiHttpClient 等待 429 重试时显示配额等待条', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('th'),
+        theme: ThemeData(extensions: [AgentColors.light()]),
+        home: const ChatScreen(sessionId: 'sA'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(RateLimitBanner), findsNothing);
+
+    AiHttpClient.rateLimitWait.value =
+        const RateLimitWait(2, 5, Duration(seconds: 12));
+    addTearDown(() => AiHttpClient.rateLimitWait.value = null);
+    await tester.pump();
+    expect(find.byType(RateLimitBanner), findsOneWidget);
+    expect(find.text(_l.rateLimitWaiting(12, 2, 5)), findsOneWidget);
+
+    AiHttpClient.rateLimitWait.value = null;
+    await tester.pump();
+    expect(find.byType(RateLimitBanner), findsNothing);
   });
 }
 

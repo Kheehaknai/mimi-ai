@@ -7,7 +7,9 @@ import 'package:personal_agent_app/models/agent_group.dart';
 import 'package:personal_agent_app/models/chat_message.dart';
 import 'package:personal_agent_app/services/agent_group_storage.dart';
 import 'package:personal_agent_app/services/agent_storage.dart';
+import 'package:personal_agent_app/services/ai_service_base.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_chat_input_bar.dart';
+import 'package:personal_agent_app/widgets/rate_limit_banner.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_chat_screen.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_message_bubble.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_status_bar.dart';
@@ -307,6 +309,30 @@ locale: const Locale('th'),
       expect(find.text('我是 Bot'), findsOneWidget);
       // Agent 身份工牌
       expect(find.text('Bot'), findsWidgets);
+    });
+
+    testWidgets('shows rate-limit banner while AiHttpClient is waiting on 429',
+        (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('th'),
+        theme: ThemeData(extensions: [AgentColors.light()]),
+        home: GroupChatScreen(groupId: 'g1'),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byType(RateLimitBanner), findsNothing);
+
+      AiHttpClient.rateLimitWait.value =
+          const RateLimitWait(1, 3, Duration(seconds: 8));
+      addTearDown(() => AiHttpClient.rateLimitWait.value = null);
+      await tester.pump();
+      expect(find.byType(RateLimitBanner), findsOneWidget);
+      expect(find.text(_l.rateLimitWaiting(8, 1, 3)), findsOneWidget);
+
+      AiHttpClient.rateLimitWait.value = null;
+      await tester.pump();
+      expect(find.byType(RateLimitBanner), findsNothing);
     });
 
     testWidgets('renders input bar inside the screen', (tester) async {

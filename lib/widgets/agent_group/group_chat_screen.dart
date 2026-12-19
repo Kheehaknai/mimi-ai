@@ -15,6 +15,8 @@ import 'group_mention_sheet.dart';
 import '../chat_scroll_to_bottom_button.dart';
 import '../../screens/chat_scroll_mixin.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/ai_service_base.dart';
+import '../rate_limit_banner.dart';
 
 /// 群聊主页
 ///
@@ -447,6 +449,14 @@ class _GroupChatScreenState extends State<GroupChatScreen>
                         ),
                       ),
                     ],
+                  ),
+                ),
+                RateLimitBannerHost<RateLimitWait>(
+                  listenable: AiHttpClient.rateLimitWait,
+                  read: (w) => (
+                    attempt: w.attempt,
+                    maxAttempts: w.maxAttempts,
+                    delay: w.delay,
                   ),
                 ),
                 GroupChatInputBar(
