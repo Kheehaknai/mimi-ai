@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_agent_app/core/studio_roster.dart';
+import 'package:personal_agent_app/office/office_game.dart';
 import 'package:personal_agent_app/office/office_layout.dart';
+import 'package:personal_agent_app/office/office_strings.dart';
 import 'package:personal_agent_app/office/office_screen.dart';
 import 'package:personal_agent_app/office/office_snapshot.dart';
 import 'package:personal_agent_app/services/agent_activity_hub.dart';
@@ -118,14 +120,137 @@ void main() {
     });
   });
 
+  group('delegation trip', () {
+    TaskRecord task(String id, StudioAgentSpec who, TaskState st) => TaskRecord(
+          id: id,
+          groupId: 'g',
+          agentId: 'u-${who.key}',
+          agentName: who.name,
+          brief: 'plan a 3 day trip to Chiang Mai with a long brief text',
+          state: st,
+          createdAt: DateTime(2026, 12, 19, 10),
+          startedAt: DateTime(2026, 12, 19, 10),
+        );
+
+    OfficeGame game(OfficeSnapshot s) =>
+        OfficeGame(snapshot: s, strings: const OfficeStrings.english())
+          ..setData(s, const OfficeStrings.english());
+
+    test('a running real task sends the coordinator to that desk and back', () {
+      final g = game(OfficeSnapshot(
+        tasks: [task('t1', StudioRoster.travel, TaskState.running)],
+        statusByKey: const {},
+      ));
+      expect(g.walkingTo, isNull);
+      g.update(0.1);
+      expect(g.walkingTo, 'travel');
+      expect(g.walker!.dwelling, isFalse);
+      g.update(1.3); // t = 1.4 -> dwelling at the desk
+      expect(g.walker!.dwelling, isTrue);
+      g.update(OfficeGame.tripTotal);
+      expect(g.walkingTo, isNull);
+    });
+
+    test('finished tasks, sample data and unknown agents never walk', () {
+      final finished = game(OfficeSnapshot(
+        tasks: [task('t1', StudioRoster.travel, TaskState.done)],
+        statusByKey: const {},
+      ));
+      finished.update(0.1);
+      expect(finished.walkingTo, isNull);
+
+      final mock = game(OfficeSnapshot.mock());
+      mock.update(0.1);
+      expect(mock.walkingTo, isNull);
+
+      final unknown = game(OfficeSnapshot(
+        tasks: [
+          TaskRecord(
+            id: 'x',
+            groupId: 'g',
+            agentId: 'u',
+            agentName: 'not in roster',
+            brief: 'b',
+            state: TaskState.running,
+            createdAt: DateTime(2026),
+          ),
+        ],
+        statusByKey: const {},
+      ));
+      unknown.update(0.1);
+      expect(unknown.walkingTo, isNull);
+    });
+
+    test('the same task is not replayed and trips run one after another', () {
+      final tasks = [
+        task('t1', StudioRoster.travel, TaskState.running),
+        task('t2', StudioRoster.graphic, TaskState.running),
+      ];
+      final s = OfficeSnapshot(tasks: tasks, statusByKey: const {});
+      final g = game(s);
+      g.update(0.1);
+      expect(g.walkingTo, 'travel');
+      g.setData(s, const OfficeStrings.english()); // same ids: no new trips
+      g.update(OfficeGame.tripTotal);
+      expect(g.walkingTo, isNull); // t1 finished, t2 starts next update
+      g.update(0.1);
+      expect(g.walkingTo, 'graphic');
+      g.update(OfficeGame.tripTotal);
+      g.update(0.1);
+      expect(g.walkingTo, isNull);
+    });
+  });
+
   group('golden', () {
+    testWidgets('office, coordinator at the desk of the agent it delegated to', (tester) async {
+      phone(tester);
+      final sheet = await tester.runAsync(loadDecorSheet);
+      final snap = OfficeSnapshot(
+        tasks: [
+          TaskRecord(
+            id: 't1',
+            groupId: 'g',
+            agentId: 'u-travel',
+            agentName: StudioRoster.travel.name,
+            brief: 'วางแผนทริปเชียงใหม่ 3 วัน 2 คืน',
+            state: TaskState.running,
+            createdAt: DateTime(2026, 12, 19, 10),
+            startedAt: DateTime(2026, 12, 19, 10),
+          ),
+        ],
+        statusByKey: {'serve': AgentStatus.thinking, 'travel': AgentStatus.thinking},
+      );
+      await tester.pumpWidget(testApp(
+        Scaffold(
+          body: OfficeView(
+            snapshot: snap,
+            animate: false,
+            sheet: sheet,
+            tripFreezeAt: 1.4,
+            fontFamily: 'TestLatin',
+            fontFamilyFallback: const ['TestThai'],
+          ),
+        ),
+        locale: const Locale('th'),
+        fonts: true,
+      ));
+      await tester.pump();
+      await tester.pump();
+      await expectLater(
+        find.byType(OfficeView),
+        matchesGoldenFile('goldens/office_delegating_th.png'),
+      );
+    }, skip: !goldenFontsAvailable);
+
     testWidgets('office, all statuses, Thai', (tester) async {
       phone(tester);
+      final sheet = await tester.runAsync(loadDecorSheet);
       await tester.pumpWidget(testApp(
         Scaffold(
           body: OfficeView(
             snapshot: _allStatuses(),
             animate: false,
+            sheet: sheet,
             fontFamily: 'TestLatin',
             fontFamilyFallback: const ['TestThai'],
           ),
@@ -143,11 +268,13 @@ void main() {
 
     testWidgets('office, mock data, English', (tester) async {
       phone(tester);
+      final sheet = await tester.runAsync(loadDecorSheet);
       await tester.pumpWidget(testApp(
         Scaffold(
           body: OfficeView(
             snapshot: OfficeSnapshot.mock(now: DateTime(2026, 12, 19, 10)),
             animate: false,
+            sheet: sheet,
             fontFamily: 'TestLatin',
             fontFamilyFallback: const ['TestThai'],
           ),

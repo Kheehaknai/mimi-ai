@@ -8,18 +8,22 @@ class OfficeLayout {
   OfficeLayout._();
 
   static const double width = 300;
-  static const double height = 318;
+  /// Decorative wall strip above the zones and floor strip below them.
+  static const double wallH = 34;
+  static const double floorH = 54;
+  static const double zonesH = 318;
+  static const double height = wallH + zonesH + floorH;
   static const double slotW = 72;
   static const double slotH = 80;
   static const double zoneH = 100;
 
   /// Zone panels: (group, x, y, width). Desks are placed inside, left to right.
   static const List<ZoneSpec> zones = [
-    ZoneSpec(StudioGroup.frontOffice, 0, 0, 144),
-    ZoneSpec(StudioGroup.management, 156, 0, 144),
-    ZoneSpec(StudioGroup.advisor, 0, 106, 300),
-    ZoneSpec(StudioGroup.production, 0, 212, 216),
-    ZoneSpec(StudioGroup.quality, 222, 212, 78),
+    ZoneSpec(StudioGroup.frontOffice, 0, wallH + 0, 144),
+    ZoneSpec(StudioGroup.management, 156, wallH + 0, 144),
+    ZoneSpec(StudioGroup.advisor, 0, wallH + 106, 300),
+    ZoneSpec(StudioGroup.production, 0, wallH + 212, 216),
+    ZoneSpec(StudioGroup.quality, 222, wallH + 212, 78),
   ];
 
   static ZoneSpec zoneOf(StudioGroup g) => zones.firstWhere((z) => z.group == g);

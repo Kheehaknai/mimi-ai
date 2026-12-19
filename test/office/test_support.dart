@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -39,4 +40,13 @@ Widget testApp(Widget home, {Locale locale = const Locale('en'), bool fonts = fa
     ),
     home: home,
   );
+}
+
+/// Decodes the decoration sheet straight from disk (the asset folder is not
+/// registered in pubspec.yaml yet, so the test bundle cannot serve it).
+/// Call inside `tester.runAsync`.
+Future<ui.Image> loadDecorSheet() async {
+  final bytes = File('assets/office/PixelOfficeAssets.png').readAsBytesSync();
+  final codec = await ui.instantiateImageCodec(bytes);
+  return (await codec.getNextFrame()).image;
 }

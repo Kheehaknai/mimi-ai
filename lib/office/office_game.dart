@@ -1,3 +1,5 @@
+import 'dart:collection';
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flame/components.dart';
@@ -7,6 +9,7 @@ import 'package:flutter/painting.dart' show TextStyle, FontWeight;
 import '../core/studio_roster.dart';
 import '../services/agent_activity_hub.dart' show TaskState;
 import '../widgets/agent_group/group_chat_coordinator.dart' show AgentStatus;
+import 'office_decor.dart';
 import 'office_layout.dart';
 import 'office_snapshot.dart';
 import 'office_strings.dart';
@@ -28,17 +31,55 @@ class OfficeGame extends FlameGame {
   double clock = 0;
   final bool animate;
 
+  /// 2dPig sheet for decorations; null = draw without decorations.
+  Image? sheet;
+
+  /// Tests only: show the delegation trip frozen at this many seconds.
+  final double? tripFreezeAt;
+
+  // ── Delegation trips (real tasks only) ──
+  static const double tripOut = 1.0, tripDwell = 0.9, tripBack = 1.0;
+  static const double tripTotal = tripOut + tripDwell + tripBack;
+  final Set<String> _seenTasks = {};
+  final Queue<_Trip> _trips = Queue();
+  _Trip? _trip;
+  double _tripT = 0;
+
+  /// Roster key the coordinator is currently walking to, or null.
+  String? get walkingTo => _trip?.to.key;
+
   OfficeGame({
     required this.snapshot,
     required this.strings,
     this.fontFamily,
     this.fontFamilyFallback,
     this.animate = true,
+    this.sheet,
+    this.tripFreezeAt,
   });
 
   void setData(OfficeSnapshot s, OfficeStrings str) {
     snapshot = s;
     strings = str;
+    _collectTrips();
+  }
+
+  /// A trip is queued only for a task that is really running in the hub the
+  /// first time we see it. Sample data never produces trips, and finished
+  /// tasks are not replayed. Tasks run one at a time, so trips are sequential.
+  void _collectTrips() {
+    if (snapshot.isMock) return;
+    for (final task in snapshot.tasks) {
+      if (!_seenTasks.add(task.id)) continue;
+      if (task.state != TaskState.running) continue;
+      final to = StudioRoster.byName(task.agentName);
+      if (to == null || to.key == StudioRoster.serve.key) continue;
+      _trips.add(_Trip(to, task.brief));
+    }
+    if (tripFreezeAt != null && _trip == null && _trips.isNotEmpty) {
+      _trip = _trips.removeFirst();
+      _tripT = tripFreezeAt!;
+    }
   }
 
   @override
@@ -52,8 +93,52 @@ class OfficeGame extends FlameGame {
   @override
   void update(double dt) {
     super.update(dt);
-    if (animate) clock += dt;
+    if (!animate) return;
+    clock += dt;
+    if (_trip == null && _trips.isNotEmpty) {
+      _trip = _trips.removeFirst();
+      _tripT = 0;
+    }
+    if (_trip != null) {
+      _tripT += dt;
+      if (_tripT >= tripTotal) _trip = null;
+    }
   }
+
+  /// Current walker position/phase for rendering, or null when nobody walks.
+  ({Offset pos, StudioAgentSpec to, String brief, bool dwelling, bool moving})? get walker {
+    final trip = _trip;
+    if (trip == null) return null;
+    final home = OfficeLayout.slotOrigin(StudioRoster.serve);
+    final away = OfficeLayout.slotOrigin(trip.to);
+    final from = Offset(home.dx + 18, home.dy + 24);
+    final dest = Offset(away.dx + 40, away.dy + 38);
+    final t = _tripT;
+    double k;
+    var moving = true;
+    var dwelling = false;
+    if (t < tripOut) {
+      k = t / tripOut;
+    } else if (t < tripOut + tripDwell) {
+      k = 1;
+      moving = false;
+      dwelling = true;
+    } else {
+      k = 1 - ((t - tripOut - tripDwell) / tripBack).clamp(0.0, 1.0);
+    }
+    k = k * k * (3 - 2 * k); // ease
+    var pos = Offset.lerp(from, dest, k)!;
+    if (moving && k > 0 && k < 1) {
+      pos = pos.translate(0, math.sin(_tripT * 18) * 1.2);
+    }
+    return (pos: pos, to: trip.to, brief: trip.brief, dwelling: dwelling, moving: moving);
+  }
+}
+
+class _Trip {
+  final StudioAgentSpec to;
+  final String brief;
+  _Trip(this.to, this.brief);
 }
 
 class _OfficeScene extends Component with HasGameReference<OfficeGame> {
@@ -76,6 +161,23 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
           fontFamilyFallback: g.fontFamilyFallback,
           fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
         );
+
+    // Wall and floor strips + 2dPig decorations.
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, OfficeLayout.width, OfficeLayout.wallH),
+      Paint()..color = const Color(0xFFCFD8DC),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(0, OfficeLayout.wallH - 3, OfficeLayout.width, 3),
+      Paint()..color = const Color(0xFF90A4AE),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(0, OfficeLayout.wallH + OfficeLayout.zonesH,
+          OfficeLayout.width, OfficeLayout.floorH),
+      Paint()..color = const Color(0xFFD7CCC8),
+    );
+    final sheet = g.sheet;
+    if (sheet != null) OfficeDecor.paint(canvas, sheet);
 
     for (final z in OfficeLayout.zones) {
       final r = RRect.fromRectAndRadius(
@@ -130,9 +232,13 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
             color: color,
             phase: phase);
       }
-      // Character, then the desk in front of its torso.
-      drawCharacter(canvas,
-          key: spec.key, status: status, origin: Offset(o.dx + 18, o.dy + 24), px: px);
+      // Character, then the desk in front of its torso. The coordinator's
+      // chair stays empty while it is out delegating.
+      final away = spec.key == StudioRoster.serve.key && g.walker != null;
+      if (!away) {
+        drawCharacter(canvas,
+            key: spec.key, status: status, origin: Offset(o.dx + 18, o.dy + 24), px: px);
+      }
       canvas.drawRect(
         Rect.fromLTWH(o.dx + 8, o.dy + 52, 56, 8),
         Paint()..color = const Color(0xFF8D6E63),
@@ -157,6 +263,36 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
         Vector2(o.dx + OfficeLayout.slotW / 2, o.dy + 63),
         anchor: Anchor.topCenter,
       );
+    }
+    final w = g.walker;
+    if (w != null) {
+      drawCharacter(
+        canvas,
+        key: StudioRoster.serve.key,
+        status: g.snapshot.statusByKey[StudioRoster.serve.key],
+        origin: w.pos,
+        px: 2.5,
+      );
+      if (w.dwelling) {
+        var brief = w.brief.replaceAll('\n', ' ');
+        if (brief.length > 24) brief = '${brief.substring(0, 24)}…';
+        final tp = TextPaint(style: style(7, const Color(0xFF263238)));
+        final width = tp.getLineMetrics(brief).width + 8;
+        final left = (w.pos.dx - 4).clamp(2.0, OfficeLayout.width - width - 2);
+        final r = RRect.fromRectAndRadius(
+          Rect.fromLTWH(left.toDouble(), w.pos.dy - 14, width, 11),
+          const Radius.circular(3),
+        );
+        canvas.drawRRect(r, Paint()..color = const Color(0xFFFFFFFF));
+        canvas.drawRRect(
+          r,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.8
+            ..color = OfficeColors.task(TaskState.running),
+        );
+        tp.render(canvas, brief, Vector2(left + 4, w.pos.dy - 12.5));
+      }
     }
     canvas.restore();
   }

@@ -1,9 +1,13 @@
+import 'dart:ui' as ui;
+
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import '../core/service_locator.dart';
 import '../core/studio_roster.dart';
 import '../services/agent_activity_hub.dart';
+import 'office_decor.dart';
 import 'office_game.dart';
 import 'office_layout.dart';
 import 'office_snapshot.dart';
@@ -12,14 +16,31 @@ import 'office_strings.dart';
 /// Pixel-art office: one desk per team member, pose follows the real agent
 /// status from [AgentActivityHub] (read-only). Shows labelled sample data
 /// while the hub is empty. Tap a desk for that agent's latest task.
-class OfficeScreen extends StatelessWidget {
+class OfficeScreen extends StatefulWidget {
   final AgentActivityHub? hub;
   final bool showMockWhenEmpty;
 
   const OfficeScreen({super.key, this.hub, this.showMockWhenEmpty = true});
 
   @override
+  State<OfficeScreen> createState() => _OfficeScreenState();
+}
+
+class _OfficeScreenState extends State<OfficeScreen> {
+  ui.Image? _sheet;
+
+  @override
+  void initState() {
+    super.initState();
+    OfficeDecor.load(rootBundle).then((img) {
+      if (mounted && img != null) setState(() => _sheet = img);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final hub = widget.hub;
+    final showMockWhenEmpty = widget.showMockWhenEmpty;
     final h = hub ?? getIt<AgentActivityHub>();
     final s = OfficeStrings.of(context);
     return Scaffold(
@@ -31,7 +52,7 @@ class OfficeScreen extends StatelessWidget {
           if (showMockWhenEmpty && snap.tasks.isEmpty && h.agentStatus.isEmpty) {
             snap = OfficeSnapshot.mock();
           }
-          return OfficeView(snapshot: snap);
+          return OfficeView(snapshot: snap, sheet: _sheet);
         },
       ),
     );
@@ -47,12 +68,20 @@ class OfficeView extends StatefulWidget {
   /// Tests set this to false for a fixed frame.
   final bool animate;
 
+  /// Decoration sheet (null = no decorations).
+  final ui.Image? sheet;
+
+  /// Tests only: freeze the delegation trip at this many seconds.
+  final double? tripFreezeAt;
+
   const OfficeView({
     super.key,
     required this.snapshot,
     this.fontFamily,
     this.fontFamilyFallback,
     this.animate = true,
+    this.sheet,
+    this.tripFreezeAt,
   });
 
   @override
@@ -74,7 +103,10 @@ class _OfficeViewState extends State<OfficeView> {
         fontFamily: widget.fontFamily,
         fontFamilyFallback: widget.fontFamilyFallback,
         animate: widget.animate,
+        sheet: widget.sheet,
+        tripFreezeAt: widget.tripFreezeAt,
       );
+      _game!.setData(widget.snapshot, s);
     } else {
       g.setData(widget.snapshot, s);
     }
@@ -83,6 +115,7 @@ class _OfficeViewState extends State<OfficeView> {
   @override
   void didUpdateWidget(OfficeView old) {
     super.didUpdateWidget(old);
+    _game?.sheet = widget.sheet;
     _game?.setData(widget.snapshot, OfficeStrings.of(context));
   }
 
