@@ -24,6 +24,7 @@ import '../services/typewriter_buffer.dart';
 import '../tools/tools.dart';
 import '../widgets/ai_settings_sheet.dart';
 import 'message_window.dart';
+import '../l10n/locale_controller.dart';
 
 /// 单聊页面的业务控制器。
 ///
@@ -185,7 +186,7 @@ class ChatController extends ChangeNotifier {
     _disposed = true;
     _aiStream?.cancel();
     _streamState?.typewriterTimer?.cancel();
-    _completeUserPrompt('对话已中断');
+    _completeUserPrompt('Conversation interrupted');
     super.dispose();
   }
 
@@ -264,7 +265,7 @@ class ChatController extends ChangeNotifier {
               .replaceAll('\n', ' ')
               .substring(0, userMsg.text.length.clamp(0, 30))
               .trim()
-        : '新对话';
+        : currentL10n().drawerNewChat;
     await _chatStorage.save(
       ChatSession(
         id: _sessionId!,
@@ -382,14 +383,14 @@ class ChatController extends ChangeNotifier {
     registerAllTools(_toolRegistry);
 
     if (!_aiSettings.hasVendor) {
-      _appendMessage(ChatMessage(text: '请先配置 AI 后端（点击输入框内存图标）', isUser: false));
+      _appendMessage(ChatMessage(text: currentL10n().systemConfigureBackendFirst, isUser: false));
       _notify();
       onNeedScroll?.call();
       return;
     }
 
     if (!await getIt<ConnectivityService>().check()) {
-      _appendMessage(ChatMessage(text: '当前无网络连接，请检查网络后重试', isUser: false));
+      _appendMessage(ChatMessage(text: currentL10n().systemNoNetwork, isUser: false));
       _notify();
       onNeedScroll?.call();
       return;
@@ -520,7 +521,7 @@ class ChatController extends ChangeNotifier {
     _aiStream = null;
     _streamState?.typewriterTimer?.cancel();
     _streamState?.typewriterTimer = null;
-    _completeUserPrompt('用户取消了当前操作');
+    _completeUserPrompt('The user cancelled the current operation');
     if (_currentSteps != null) {
       finishRunningSteps(_currentSteps!);
     }
@@ -532,7 +533,7 @@ class ChatController extends ChangeNotifier {
       aiMsg.steps = _currentSteps != null
           ? List.unmodifiable(_currentSteps!)
           : null;
-      if (aiMsg.text.isEmpty) aiMsg.text = '(已停止)';
+      if (aiMsg.text.isEmpty) aiMsg.text = '(${currentL10n().chatStopped})';
     }
     _currentSteps = null;
     _isLoading = false;
@@ -557,7 +558,7 @@ class ChatController extends ChangeNotifier {
           state.firstChunk = false;
           state.steps.add(
             TimelineStep(
-              label: '思考中',
+              label: currentL10n().bubbleThinking,
               type: TimelineStepType.thinking,
               status: TimelineStepStatus.running,
             ),
@@ -570,7 +571,7 @@ class ChatController extends ChangeNotifier {
           state.thinkingStepBufStart = 0; // 第一个思考步从 buf 起始处开始截取
           state.steps.add(
             TimelineStep(
-              label: '思考中',
+              label: currentL10n().bubbleThinking,
               type: TimelineStepType.thinking,
               status: TimelineStepStatus.running,
             ),
@@ -595,7 +596,7 @@ class ChatController extends ChangeNotifier {
             label: '$detailLabel$suffix',
             type: TimelineStepType.tool,
             status: TimelineStepStatus.running,
-            detail: '工具: $name',
+            detail: currentL10n().stepToolDetail(name),
             toolId: id,
           ),
         );
@@ -603,7 +604,7 @@ class ChatController extends ChangeNotifier {
         _startToolMediaNotification(name);
         break;
       case ToolDoneEvent(:final id, :final name):
-        _markToolStep(state.steps, id, TimelineStepStatus.done, '执行成功');
+        _markToolStep(state.steps, id, TimelineStepStatus.done, currentL10n().stepSucceeded);
         _resetConcurrentCounterIfDone(state);
         _notifyToolMedia(name, success: true);
         break;
@@ -691,7 +692,7 @@ class ChatController extends ChangeNotifier {
         ? _messages.last
         : null;
     if (state == null || aiMsg == null) {
-      return '无法询问用户：当前不在有效的 AI 响应流程中';
+      return 'Cannot ask the user: not inside an active AI response flow';
     }
 
     state.isWaitingUserInput = true;
@@ -702,7 +703,7 @@ class ChatController extends ChangeNotifier {
           s.status == TimelineStepStatus.running,
     );
     if (stepIdx >= 0) {
-      state.steps[stepIdx].label = '等待用户输入';
+      state.steps[stepIdx].label = currentL10n().stepWaitingInput;
     }
 
     state.buf.write('\n\n---\n💬 $prompt\n\n');
@@ -797,12 +798,12 @@ class ChatController extends ChangeNotifier {
     final waitingVerify = allDoneOrFailed && !plan.verified;
     if (state.steps.isNotEmpty) {
       if (state.steps.last.type == TimelineStepType.thinking) {
-        state.steps.last.label = waitingVerify ? '等待校验' : '任务完成';
+        state.steps.last.label = waitingVerify ? currentL10n().stepWaitingVerify : currentL10n().stepTaskDone;
       } else {
         // 最后一步是工具时，追加完成标记
         state.steps.add(
           TimelineStep(
-            label: waitingVerify ? '等待校验' : '任务完成',
+            label: waitingVerify ? currentL10n().stepWaitingVerify : currentL10n().stepTaskDone,
             type: TimelineStepType.thinking,
             status: TimelineStepStatus.done,
           ),
@@ -820,8 +821,8 @@ class ChatController extends ChangeNotifier {
     }
     if (aiMsg.text.isEmpty && !state.hasToolCalls) {
       aiMsg.text = state.reasoningBuf.isNotEmpty
-          ? '模型思考时间过长，连接已断开，请重试'
-          : '(无响应)';
+          ? currentL10n().chatThinkingTooLong
+          : currentL10n().chatNoResponse;
     }
     _isLoading = false;
     _notify();
@@ -889,7 +890,7 @@ class ChatController extends ChangeNotifier {
       getIt<NotificationService>().startTask(
         id: name,
         title: _toolLabel(name),
-        message: '准备中…',
+        message: currentL10n().mediaPreparing,
       );
     }
   }
@@ -900,7 +901,7 @@ class ChatController extends ChangeNotifier {
       getIt<NotificationService>().complete(
         id: name,
         title: _toolLabel(name),
-        message: success ? '已完成' : '执行失败',
+        message: success ? currentL10n().mediaTaskDone : currentL10n().mediaTaskFailed,
       );
     }
   }

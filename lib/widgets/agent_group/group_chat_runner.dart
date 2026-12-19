@@ -13,6 +13,7 @@ import 'package:personal_agent_app/tools/base_tool.dart';
 import 'package:personal_agent_app/tools/task_plan_tool.dart';
 import 'package:personal_agent_app/services/typewriter_buffer.dart';
 import 'package:personal_agent_app/widgets/vendor_config.dart';
+import '../../l10n/locale_controller.dart';
 
 /// 剥离模型偶发产出的控制标记（如 [[reply_to_current]]），
 /// 这些 token 在群里没有实际语义，却会泄漏到气泡文本里。
@@ -140,7 +141,7 @@ Future<(String, ChildOutcome)> runGroupAgentMessage({
   }
   vendor ??= selectedVendor ?? (vendors.isNotEmpty ? vendors.first : null);
   if (vendor == null || vendor.apiKey.isEmpty) {
-    final errText = '${agent.name} 没有可用的 AI 后端';
+    final errText = currentL10n().systemAgentNoBackend(agent.name);
     placeholder.isStreaming = false;
     placeholder.text = errText;
     onChanged();
@@ -203,7 +204,7 @@ Future<(String, ChildOutcome)> runGroupAgentMessage({
                 label: '$detailLabel$suffix',
                 type: TimelineStepType.tool,
                 status: TimelineStepStatus.running,
-                detail: '工具: $name',
+                detail: currentL10n().stepToolDetail(name),
                 toolId: id,
               ),
             );
@@ -219,7 +220,7 @@ Future<(String, ChildOutcome)> runGroupAgentMessage({
               );
               if (idx >= 0) {
                 currentSteps![idx].status = TimelineStepStatus.done;
-                currentSteps![idx].detail = '执行成功';
+                currentSteps![idx].detail = currentL10n().stepSucceeded;
               }
               if (!currentSteps!.any(
                 (s) =>
@@ -281,8 +282,8 @@ Future<(String, ChildOutcome)> runGroupAgentMessage({
             );
             break;
           case ErrorEvent(:final message):
-            buf.write('\n\n[错误: $message]');
-            typewriter.append('\n\n[错误: $message]');
+            buf.write('\n\n[Error: $message]');
+            typewriter.append('\n\n[Error: $message]');
             break;
         }
         placeholder.text = typewriter.visibleText;
@@ -313,8 +314,8 @@ Future<(String, ChildOutcome)> runGroupAgentMessage({
       onError: (e) {
         typewriterTimer?.cancel();
         typewriterTimer = null;
-        buf.write('\n\n[错误: $e]');
-        typewriter.append('\n\n[错误: $e]');
+        buf.write('\n\n[Error: $e]');
+        typewriter.append('\n\n[Error: $e]');
         typewriter.revealAll();
         placeholder.text = stripArtifactTokens(buf.toString());
         completer.complete();
@@ -335,15 +336,15 @@ Future<(String, ChildOutcome)> runGroupAgentMessage({
     await Future.any([completer.future, aborted.future, deadline.future]);
     if (aborted.isCompleted && !completer.isCompleted) {
       await sub.cancel();
-      buf.write('\n\n[已被终止]');
-      typewriter.append('\n\n[已被终止]');
+      buf.write('\n\n[Stopped]');
+      typewriter.append('\n\n[Stopped]');
       typewriter.revealAll();
       placeholder.text = stripArtifactTokens(buf.toString());
     } else if (!completer.isCompleted) {
       timedOut = true;
       await sub.cancel();
-      buf.write('\n\n[连接超时，已自动结束]');
-      typewriter.append('\n\n[连接超时，已自动结束]');
+      buf.write('\n\n[Timed out]');
+      typewriter.append('\n\n[Timed out]');
       typewriter.revealAll();
       placeholder.text = stripArtifactTokens(buf.toString());
     }
@@ -358,7 +359,7 @@ Future<(String, ChildOutcome)> runGroupAgentMessage({
     if (steps != null && steps.isNotEmpty) {
       finishRunningSteps(steps);
       if (steps.last.type == TimelineStepType.thinking) {
-        steps.last.label = '任务完成';
+        steps.last.label = currentL10n().stepTaskDone;
       }
       placeholder.steps = steps;
     }
@@ -372,7 +373,7 @@ Future<(String, ChildOutcome)> runGroupAgentMessage({
       ? ChildOutcome.cancelled
       : timedOut
           ? ChildOutcome.timeout
-          : buf.toString().contains('[错误:')
+          : buf.toString().contains('[Error:')
               ? ChildOutcome.error
               : ChildOutcome.ok;
   onFinish?.call(outcome);

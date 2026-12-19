@@ -663,11 +663,11 @@
   "tokenBillingMode": "Billing mode",
   "tokenPerToken": "Per token",
   "tokenPerRequest": "Per request",
-  "tokenPriceInCny": "Prices are entered in ¥",
-  "tokenInputPrice": "Input price (¥/1M)",
-  "tokenCachedInputPrice": "Cached input price (¥/1M)",
-  "tokenOutputPrice": "Output price (¥/1M)",
-  "tokenRequestPrice": "Price per request (¥)",
+  "tokenPriceInCny": "Prices use a currency unit of your choice",
+  "tokenInputPrice": "Input price (per 1M)",
+  "tokenCachedInputPrice": "Cached input price (per 1M)",
+  "tokenOutputPrice": "Output price (per 1M)",
+  "tokenRequestPrice": "Price per request",
   "tokenSummary": "Summary",
   "tokenTotal": "Total tokens",
   "tokenRequests": "Requests",
@@ -885,10 +885,6 @@
       }
     }
   },
-  "mcpPresetMcd": "McDonald's (China)",
-  "mcpPresetMcdHint": "Apply for an MCP token at https://open.mcd.cn/mcp",
-  "mcpPresetLuckin": "Luckin Coffee",
-  "mcpPresetLuckinHint": "Apply for an MCP token on the Luckin AI open platform",
   "mcpAddTitle": "Add MCP server",
   "mcpManualAdd": "Add manually",
   "mcpCustomInfo": "Custom server details",
@@ -995,5 +991,208 @@
     }
   },
   "stepSucceeded": "Succeeded",
-  "stepTaskDone": "Task done"
+  "stepTaskDone": "Task done",
+  "chatStopped": "Stopped",
+  "stepWaitingInput": "Waiting for your input",
+  "stepWaitingVerify": "Waiting for verification",
+  "chatThinkingTooLong": "The model took too long to think and the connection was closed. Please try again.",
+  "chatNoResponse": "(no response)",
+  "mediaPreparing": "Preparing…",
+  "mediaTaskDone": "Done",
+  "mediaTaskFailed": "Failed",
+  "errNetwork": "The network connection is unstable. Check it and try again.",
+  "errTimeout": "The request timed out. Please try again shortly.",
+  "errAuth": "Backend authentication failed. Check your API key settings.",
+  "errRateLimitShort": "Too many requests. Wait a moment and try again.",
+  "errQuota": "Your account quota is insufficient. Check your plan.",
+  "errContextLength": "The content exceeds the model length limit. Try sending it in parts.",
+  "errGeneric": "Something went wrong. Please try again later.",
+  "errPageTitle": "This page ran into an error",
+  "errPageBody": "Restart the app or go back and try again. The full error was logged and you can export the log.",
+  "errExportShareLog": "Export and share run log",
+  "errApiKeyInvalid": "The API key is invalid or expired (401)",
+  "errForbidden": "No permission or access denied (403)",
+  "errNotFound": "The API URL or model does not exist (404). Check the URL and model name.",
+  "errServerDown": "The server is temporarily unavailable ({code})",
+  "@errServerDown": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "errNetTimeout": "Network timeout. Check your network or Base URL.",
+  "errCannotConnect": "Cannot connect to the server. Check your network or API URL.",
+  "errUnknown": "Unknown error",
+  "errRequestFailedCheckNet": "Request failed{code}. Check your network connection.",
+  "@errRequestFailedCheckNet": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errRequestFailedCode": "Request failed ({code})",
+  "@errRequestFailedCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errRequestException": "Request error: {error}",
+  "@errRequestException": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errUnknownWithDetail": "Unknown error: {error}",
+  "@errUnknownWithDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errTruncated": "The reply was cut off by the length limit. Simplify the question or ask in several parts.",
+  "errModelListAnthropic": "Anthropic does not support listing models",
+  "errModelListUnsupported": "This provider does not support listing models",
+  "errModelListFailed": "Failed to fetch models: {error}",
+  "@errModelListFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toolBatchRunning": "Running {count} tools",
+  "@toolBatchRunning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toolBatchProgress": "Completed {done}/{count}",
+  "@toolBatchProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportChatTitle": "=== {app} chat transcript ===",
+  "@exportChatTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "exportSession": "Session: {title}",
+  "@exportSession": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "exportTime": "Time: {time}",
+  "@exportTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "exportRoleUser": "User",
+  "exportNotesTitle": "=== {app} notes export ===",
+  "@exportNotesTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "exportExportedAt": "Exported at: {time}",
+  "@exportExportedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "exportNotesCount": "{count} notes",
+  "@exportNotesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportCreated": "Created: {time}",
+  "@exportCreated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "exportUpdated": "Updated: {time}",
+  "@exportUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "exportShareTitle": "{app} export",
+  "@exportShareTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "foregroundRunning": "{app} is running",
+  "@foregroundRunning": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "foregroundMessage": "Keeping the network connection and notifications alive",
+  "noteExportCreatedOn": "Created on {date}",
+  "@noteExportCreatedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noteExportFilePrefix": "note",
+  "updateServerReturned": "The server returned {code}",
+  "@updateServerReturned": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "updateBadFormat": "Invalid update information format",
+  "updateNetworkError": "Network error: {error}",
+  "@updateNetworkError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "ttsNoChineseWarning": "No Chinese voice pack is installed, so Chinese text may not be read correctly. Install one in System settings → Text-to-speech output (e.g. the Google TTS engine)."
 }

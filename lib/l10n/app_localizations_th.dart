@@ -1189,19 +1189,19 @@ class AppLocalizationsTh extends AppLocalizations {
   String get tokenPerRequest => 'ต่อคำขอ';
 
   @override
-  String get tokenPriceInCny => 'กรอกราคาเป็น ¥';
+  String get tokenPriceInCny => 'ราคาใช้หน่วยเงินตามที่คุณเลือก';
 
   @override
-  String get tokenInputPrice => 'ราคาอินพุต (¥/1M)';
+  String get tokenInputPrice => 'ราคาอินพุต (ต่อ 1M)';
 
   @override
-  String get tokenCachedInputPrice => 'ราคาอินพุตแคช (¥/1M)';
+  String get tokenCachedInputPrice => 'ราคาอินพุตแคช (ต่อ 1M)';
 
   @override
-  String get tokenOutputPrice => 'ราคาเอาต์พุต (¥/1M)';
+  String get tokenOutputPrice => 'ราคาเอาต์พุต (ต่อ 1M)';
 
   @override
-  String get tokenRequestPrice => 'ราคาต่อคำขอ (¥)';
+  String get tokenRequestPrice => 'ราคาต่อคำขอ';
 
   @override
   String get tokenSummary => 'สรุปการใช้งาน';
@@ -1613,19 +1613,6 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get mcpPresetMcd => 'McDonald\'s (จีน)';
-
-  @override
-  String get mcpPresetMcdHint => 'ขอ MCP Token ที่ https://open.mcd.cn/mcp';
-
-  @override
-  String get mcpPresetLuckin => 'Luckin Coffee';
-
-  @override
-  String get mcpPresetLuckinHint =>
-      'ขอ MCP Token จากแพลตฟอร์มเปิด AI ของ Luckin';
-
-  @override
   String get mcpAddTitle => 'เพิ่มเซิร์ฟเวอร์ MCP';
 
   @override
@@ -1813,4 +1800,215 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get stepTaskDone => 'เสร็จงาน';
+
+  @override
+  String get chatStopped => 'หยุดแล้ว';
+
+  @override
+  String get stepWaitingInput => 'รอข้อมูลจากคุณ';
+
+  @override
+  String get stepWaitingVerify => 'รอการตรวจสอบ';
+
+  @override
+  String get chatThinkingTooLong =>
+      'โมเดลคิดนานเกินไปจึงตัดการเชื่อมต่อ โปรดลองใหม่';
+
+  @override
+  String get chatNoResponse => '(ไม่มีการตอบกลับ)';
+
+  @override
+  String get mediaPreparing => 'กำลังเตรียม…';
+
+  @override
+  String get mediaTaskDone => 'เสร็จแล้ว';
+
+  @override
+  String get mediaTaskFailed => 'ไม่สำเร็จ';
+
+  @override
+  String get errNetwork =>
+      'การเชื่อมต่อเครือข่ายไม่เสถียร โปรดตรวจสอบแล้วลองใหม่';
+
+  @override
+  String get errTimeout => 'คำขอหมดเวลา โปรดลองอีกครั้งในอีกสักครู่';
+
+  @override
+  String get errAuth => 'การยืนยันตัวตนของ backend ล้มเหลว โปรดตรวจสอบ API Key';
+
+  @override
+  String get errRateLimitShort => 'ส่งคำขอถี่เกินไป โปรดรอสักครู่แล้วลองใหม่';
+
+  @override
+  String get errQuota => 'โควตาบัญชีไม่พอ โปรดตรวจสอบแพ็กเกจ';
+
+  @override
+  String get errContextLength =>
+      'เนื้อหาเกินความยาวที่โมเดลรองรับ ลองแบ่งส่งเป็นส่วน ๆ';
+
+  @override
+  String get errGeneric => 'เกิดปัญหาเล็กน้อย โปรดลองใหม่ภายหลัง';
+
+  @override
+  String get errPageTitle => 'หน้านี้เกิดข้อผิดพลาด';
+
+  @override
+  String get errPageBody =>
+      'โปรดรีสตาร์ทแอปหรือย้อนกลับแล้วลองใหม่ ข้อผิดพลาดทั้งหมดถูกบันทึกไว้ และส่งออกล็อกได้';
+
+  @override
+  String get errExportShareLog => 'ส่งออกและแชร์ล็อกการทำงาน';
+
+  @override
+  String get errApiKeyInvalid => 'API Key ไม่ถูกต้องหรือหมดอายุ (401)';
+
+  @override
+  String get errForbidden => 'ไม่มีสิทธิ์เข้าถึงหรือถูกปฏิเสธ (403)';
+
+  @override
+  String get errNotFound =>
+      'ไม่พบ API URL หรือโมเดล (404) โปรดตรวจสอบ URL และชื่อโมเดล';
+
+  @override
+  String errServerDown(int code) {
+    return 'เซิร์ฟเวอร์ไม่พร้อมใช้งานชั่วคราว ($code)';
+  }
+
+  @override
+  String get errNetTimeout =>
+      'เครือข่ายหมดเวลา โปรดตรวจสอบเครือข่ายหรือ Base URL';
+
+  @override
+  String get errCannotConnect =>
+      'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ โปรดตรวจสอบเครือข่ายหรือ API URL';
+
+  @override
+  String get errUnknown => 'ข้อผิดพลาดที่ไม่ทราบสาเหตุ';
+
+  @override
+  String errRequestFailedCheckNet(String code) {
+    return 'คำขอล้มเหลว$code โปรดตรวจสอบการเชื่อมต่อเครือข่าย';
+  }
+
+  @override
+  String errRequestFailedCode(String code) {
+    return 'คำขอล้มเหลว ($code)';
+  }
+
+  @override
+  String errRequestException(String error) {
+    return 'คำขอผิดพลาด: $error';
+  }
+
+  @override
+  String errUnknownWithDetail(String error) {
+    return 'ข้อผิดพลาดที่ไม่ทราบสาเหตุ: $error';
+  }
+
+  @override
+  String get errTruncated =>
+      'คำตอบถูกตัดเพราะเกินความยาวที่กำหนด โปรดทำคำถามให้สั้นลงหรือถามเป็นหลายครั้ง';
+
+  @override
+  String get errModelListAnthropic => 'Anthropic ไม่รองรับการดึงรายชื่อโมเดล';
+
+  @override
+  String get errModelListUnsupported =>
+      'ผู้ให้บริการนี้ไม่รองรับการดึงรายชื่อโมเดล';
+
+  @override
+  String errModelListFailed(String error) {
+    return 'ดึงรายชื่อโมเดลไม่สำเร็จ: $error';
+  }
+
+  @override
+  String toolBatchRunning(int count) {
+    return 'กำลังเรียกใช้ $count เครื่องมือ';
+  }
+
+  @override
+  String toolBatchProgress(int done, int count) {
+    return 'เสร็จแล้ว $done/$count';
+  }
+
+  @override
+  String exportChatTitle(String app) {
+    return '=== บันทึกการสนทนา $app ===';
+  }
+
+  @override
+  String exportSession(String title) {
+    return 'เซสชัน: $title';
+  }
+
+  @override
+  String exportTime(String time) {
+    return 'เวลา: $time';
+  }
+
+  @override
+  String get exportRoleUser => 'ผู้ใช้';
+
+  @override
+  String exportNotesTitle(String app) {
+    return '=== ส่งออกโน้ตจาก $app ===';
+  }
+
+  @override
+  String exportExportedAt(String time) {
+    return 'ส่งออกเมื่อ: $time';
+  }
+
+  @override
+  String exportNotesCount(int count) {
+    return 'ทั้งหมด $count โน้ต';
+  }
+
+  @override
+  String exportCreated(String time) {
+    return 'สร้าง: $time';
+  }
+
+  @override
+  String exportUpdated(String time) {
+    return 'แก้ไข: $time';
+  }
+
+  @override
+  String exportShareTitle(String app) {
+    return 'ส่งออกจาก $app';
+  }
+
+  @override
+  String foregroundRunning(String app) {
+    return '$app กำลังทำงานอยู่';
+  }
+
+  @override
+  String get foregroundMessage => 'รักษาการเชื่อมต่อเครือข่ายและการแจ้งเตือน';
+
+  @override
+  String noteExportCreatedOn(String date) {
+    return 'สร้างเมื่อ $date';
+  }
+
+  @override
+  String get noteExportFilePrefix => 'โน้ต';
+
+  @override
+  String updateServerReturned(int code) {
+    return 'เซิร์ฟเวอร์ตอบกลับ $code';
+  }
+
+  @override
+  String get updateBadFormat => 'รูปแบบข้อมูลอัปเดตไม่ถูกต้อง';
+
+  @override
+  String updateNetworkError(String error) {
+    return 'เครือข่ายผิดพลาด: $error';
+  }
+
+  @override
+  String get ttsNoChineseWarning =>
+      'ยังไม่ได้ติดตั้งชุดเสียงภาษาจีน อาจอ่านข้อความภาษาจีนไม่ถูกต้อง โปรดติดตั้งที่ ตั้งค่าระบบ → เอาต์พุตการอ่านออกเสียง (เช่น Google TTS)';
 }

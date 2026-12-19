@@ -157,7 +157,7 @@ void main() {
         // Should have summary + recent messages (less than original)
         expect(result.length, lessThanOrEqualTo(messages.length));
         if (result.length < messages.length) {
-          expect(result.first.text, contains('[历史摘要]'));
+          expect(result.first.text, contains('[Conversation summary]'));
           expect(result.first.text, contains('Test summary'));
         }
       });

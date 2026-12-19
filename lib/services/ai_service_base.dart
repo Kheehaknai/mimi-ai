@@ -8,6 +8,7 @@ import '../tools/tools.dart';
 import '../tools/tool_progress_bus.dart';
 import '../services/log_service.dart';
 import 'chat_stream_event.dart';
+import '../l10n/locale_controller.dart';
 
 String normalizeUrl(String url) => url.trim().replaceAll(RegExp(r'/+$'), '');
 
@@ -15,31 +16,31 @@ String friendlyError(DioException e) {
   final code = e.response?.statusCode;
   switch (code) {
     case 401:
-      return 'API Key 无效或已过期（401）';
+      return currentL10n().errApiKeyInvalid;
     case 403:
-      return '没有访问权限或被拒绝（403）';
+      return currentL10n().errForbidden;
     case 404:
-      return 'API 地址或模型不存在（404），请检查 URL 和模型名';
+      return currentL10n().errNotFound;
     case 429:
       return rateLimitMessage(e);
     case 500:
     case 502:
     case 503:
-      return '服务端暂时不可用（$code）';
+      return currentL10n().errServerDown(code ?? 0);
   }
   if (e.type == DioExceptionType.connectionTimeout ||
       e.type == DioExceptionType.receiveTimeout) {
-    return '网络超时，请检查网络或 Base URL';
+    return currentL10n().errNetTimeout;
   }
   if (e.type == DioExceptionType.connectionError) {
-    return '无法连接到服务器，请检查网络或 API URL 是否正确';
+    return currentL10n().errCannotConnect;
   }
   final raw = e.response?.data;
   if (raw is Map) {
     final err = raw['error'];
-    if (err is Map) return err['message']?.toString() ?? '未知错误';
+    if (err is Map) return err['message']?.toString() ?? currentL10n().errUnknown;
   }
-  return '请求失败${code != null ? ' ($code)' : ''}，请检查网络连接';
+  return currentL10n().errRequestFailedCheckNet(code != null ? ' ($code)' : '');
 }
 
 /// Server text of an error response (`error.message`), if any.
@@ -243,7 +244,7 @@ Future<List<ToolResult>> executeAllTools(
     ToolProgressBus.instance.updateDetailed(
       ToolProgressBus.summaryToolName,
       0.0,
-      message: '执行 $count 个工具',
+      message: currentL10n().toolBatchRunning(count),
     );
 
     for (final tc in toolCalls) {
@@ -269,9 +270,9 @@ Future<List<ToolResult>> executeAllTools(
       ToolProgressBus.instance.updateDetailed(
         ToolProgressBus.summaryToolName,
         done / count,
-        message: '已完成 $done/$count',
+        message: currentL10n().toolBatchProgress(done, count),
       );
-      log.d('ToolExec', '${tc.name} 耗时 ${sw.elapsedMilliseconds}ms');
+      log.d('ToolExec', '${tc.name} took ${sw.elapsedMilliseconds}ms');
       perf.toolTiming(tc.name, sw.elapsedMilliseconds);
     }
 
@@ -319,7 +320,7 @@ Future<List<ToolResult>> executeAllTools(
     }
 
     ToolProgressBus.instance.clear();
-    log.d('ToolExec', '批次完成 $count 个工具，总耗时 ${batchSw.elapsedMilliseconds}ms');
+    log.d('ToolExec', 'Batch finished: $count tools, total ${batchSw.elapsedMilliseconds}ms');
     perf.toolBatch(count, batchSw.elapsedMilliseconds);
     return ordered;
   } finally {

@@ -228,7 +228,7 @@ class LogService {
   ///
   /// 纯函数（便于单测）：将 `[时间] [级别] [tag] 消息` 拆解为结构化条目，
   /// 把 `[F]` 致命错误单独高亮成「## 致命错误」章节，并提取异常类型，
-  /// 完整日志原文附在「## 完整日志」代码块内，方便直接发开发者排查。
+  /// 完整日志原文附在「## Full log」代码块内，方便直接发开发者排查。
   static String formatMarkdownReport(
     String rawLogs, {
     String? appVersion,
@@ -265,22 +265,22 @@ class LogService {
     final fatals = entries.where((e) => e.level == 'F').toList();
 
     final buf = StringBuffer();
-    buf.writeln('# DWeis 运行日志报告');
+    buf.writeln('# MIMI AI run log report');
     buf.writeln();
-    buf.writeln('- 生成时间：${_nowString()}');
+    buf.writeln('- Generated: ${_nowString()}');
     if (appVersion != null) {
-      buf.writeln('- 应用版本：$appVersion'
+      buf.writeln('- App version: $appVersion'
           '${buildNumber != null ? ' ($buildNumber)' : ''}');
     }
-    if (platform != null) buf.writeln('- 平台：$platform');
-    buf.writeln('- 日志条数：${entries.length}'
-        '（致命错误 ${fatals.length} 条）');
+    if (platform != null) buf.writeln('- Platform: $platform');
+    buf.writeln('- Log entries: ${entries.length}'
+        '(${fatals.length} fatal)');
     buf.writeln();
 
     if (fatals.isNotEmpty) {
-      buf.writeln('## 致命错误（Fatal）');
+      buf.writeln('## Fatal errors');
       buf.writeln();
-      buf.writeln('> 这些是导致界面崩溃/报错的真正原因，发给我即可精准定位。');
+      buf.writeln('> These are the actual causes of crashes/errors; send them to pinpoint the problem.');
       buf.writeln();
       for (var i = 0; i < fatals.length; i++) {
         final f = fatals[i];
@@ -288,9 +288,9 @@ class LogService {
             '${f.timestamp.isNotEmpty ? '[${f.timestamp}] ' : ''}'
             '${f.tag}');
         buf.writeln();
-        buf.writeln('**异常类型**：${_exceptionType(f.message)}');
+        buf.writeln('**Exception type**: ${_exceptionType(f.message)}');
         buf.writeln();
-        buf.writeln('**信息**：${f.message}');
+        buf.writeln('**Message**: ${f.message}');
         if (f.stack.trim().isNotEmpty) {
           buf.writeln();
           buf.writeln('```');
@@ -303,7 +303,7 @@ class LogService {
       }
     }
 
-    buf.writeln('## 完整日志');
+    buf.writeln('## Full log');
     buf.writeln();
     buf.writeln('```');
     buf.writeln(rawLogs.trim());
@@ -370,7 +370,7 @@ class LogService {
   /// 从异常消息中提取异常类型（首段，到空格/括号/冒号为止）。
   static String _exceptionType(String message) {
     final cleaned = message.trim();
-    if (cleaned.isEmpty) return '未知';
+    if (cleaned.isEmpty) return 'unknown';
     final match =
         RegExp(r'^([A-Za-z_][\w]*(?:\([^)]*\))?)').firstMatch(cleaned);
     if (match != null) return match.group(1)!;

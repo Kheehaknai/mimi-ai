@@ -154,7 +154,7 @@ class McpClient {
       }
       return _tools;
     } catch (e) {
-      throw McpException('获取工具列表失败: $e');
+      throw McpException('Failed to list tools: $e');
     }
   }
 
@@ -170,7 +170,7 @@ class McpClient {
       }
       return _resources;
     } catch (e) {
-      throw McpException('获取资源列表失败: $e');
+      throw McpException('Failed to list resources: $e');
     }
   }
 
@@ -187,7 +187,7 @@ class McpClient {
       });
       return response;
     } catch (e) {
-      throw McpException('调用工具失败: $e');
+      throw McpException('Failed to call tool: $e');
     }
   }
 
@@ -200,7 +200,7 @@ class McpClient {
       });
       return response;
     } catch (e) {
-      throw McpException('读取资源失败: $e');
+      throw McpException('Failed to read resource: $e');
     }
   }
 
@@ -213,7 +213,7 @@ class McpClient {
       });
       return response;
     } catch (e) {
-      throw McpException('获取提示词失败: $e');
+      throw McpException('Failed to get prompt: $e');
     }
   }
 
@@ -270,12 +270,12 @@ class McpClient {
     }
 
     if (data == null) {
-      throw McpException('无效的响应格式: $contentType');
+      throw McpException('Invalid response format: $contentType');
     }
 
     if (data.containsKey('error')) {
       final error = data['error'] as Map<String, dynamic>;
-      throw McpException(error['message'] as String? ?? '未知错误');
+      throw McpException(error['message'] as String? ?? 'Unknown error');
     }
 
     return data['result'] as Map<String, dynamic>? ?? {};

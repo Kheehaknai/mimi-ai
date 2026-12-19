@@ -1,12 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/services.dart';
+import '../core/app_config.dart';
 import 'package:path_provider/path_provider.dart';
 import '../services/chat_storage.dart';
 import '../models/chat_session.dart';
 import '../core/service_locator.dart';
 import '../services/note_storage.dart';
 import 'log_service.dart';
+import '../l10n/locale_controller.dart';
 
 class ExportService {
   ExportService();
@@ -27,7 +29,7 @@ class ExportService {
         'title': title,
       });
     } catch (e) {
-      log.e('ExportService', '分享文件失败: $e');
+      log.e('ExportService', 'Failed to share file: $e');
     }
   }
 
@@ -38,13 +40,13 @@ class ExportService {
     if (session == null || session.messages.isEmpty) return '';
 
     final buf = StringBuffer();
-    buf.writeln('=== DWeis 对话记录 ===');
-    buf.writeln('会话: ${session.title}');
-    buf.writeln('时间: ${session.updatedAt}');
+    buf.writeln(currentL10n().exportChatTitle(AppConfig.appName));
+    buf.writeln(currentL10n().exportSession(session.title));
+    buf.writeln(currentL10n().exportTime('${session.updatedAt}'));
     buf.writeln('========================\n');
 
     for (final msg in session.messages) {
-      final role = msg.isUser ? '用户' : 'DWeis';
+      final role = msg.isUser ? currentL10n().exportRoleUser : AppConfig.appName;
       buf.writeln('[$role]');
       buf.writeln(msg.text);
       buf.writeln('');
@@ -68,14 +70,14 @@ class ExportService {
   Future<String> exportNotesAsText() async {
     final notes = await getIt<NoteStorage>().loadAll();
     final buf = StringBuffer();
-    buf.writeln('=== DWeis 笔记导出 ===');
-    buf.writeln('导出时间: ${DateTime.now()}');
-    buf.writeln('共 ${notes.length} 条笔记\n');
+    buf.writeln(currentL10n().exportNotesTitle(AppConfig.appName));
+    buf.writeln(currentL10n().exportExportedAt('${DateTime.now()}'));
+    buf.writeln('${currentL10n().exportNotesCount(notes.length)}\n');
 
     for (final note in notes) {
       buf.writeln('--- ${note.title} ---');
-      buf.writeln('创建: ${note.createdAt}');
-      buf.writeln('更新: ${note.updatedAt}');
+      buf.writeln(currentL10n().exportCreated('${note.createdAt}'));
+      buf.writeln(currentL10n().exportUpdated('${note.updatedAt}'));
       buf.writeln(note.content);
       buf.writeln('');
     }
@@ -96,10 +98,10 @@ class ExportService {
     try {
       await const MethodChannel('com.example/share_file').invokeMethod(
         'shareFile',
-        {'path': file.path, 'mimeType': 'text/plain', 'title': 'DWeis 导出'},
+        {'path': file.path, 'mimeType': 'text/plain', 'title': currentL10n().exportShareTitle(AppConfig.appName)},
       );
     } catch (e) {
-      log.e('ExportService', '分享文件失败: $e');
+      log.e('ExportService', 'Failed to share file: $e');
     }
   }
 }

@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'secure_token.dart';
+import '../l10n/locale_controller.dart';
 
 class UpdateException implements Exception {
   final String reason;
@@ -54,7 +55,7 @@ class UpdateService {
         queryParameters: {'access_token': token},
       );
       if (resp.statusCode != 200) {
-        throw UpdateException('服务器返回 ${resp.statusCode}');
+        throw UpdateException(currentL10n().updateServerReturned(resp.statusCode ?? 0));
       }
 
       final data = resp.data as Map<String, dynamic>;
@@ -63,7 +64,7 @@ class UpdateService {
       final notes = data['release_notes'] as String?;
 
       if (remoteVersion == null || downloadUrl == null) {
-        throw UpdateException('更新信息格式错误');
+        throw UpdateException(currentL10n().updateBadFormat);
       }
 
       // 版本号比较：简单字符串按 . 拆分比较
@@ -77,7 +78,7 @@ class UpdateService {
     } on UpdateException {
       rethrow;
     } on DioException catch (e) {
-      throw UpdateException('网络错误: ${e.message}');
+      throw UpdateException(currentL10n().updateNetworkError('${e.message}'));
     } catch (e) {
       throw UpdateException('$e');
     }

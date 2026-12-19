@@ -28,7 +28,7 @@ Future<void> main() async {
   try {
     await AppDatabase.instance.initialize();
   } catch (e) {
-    debugPrint('数据库初始化失败: $e');
+    debugPrint('Database initialization failed: $e');
     // 即使数据库初始化失败也不阻塞（某些平台可能不支持 sqflite）
   }
 
@@ -37,7 +37,7 @@ Future<void> main() async {
   try {
     await DbMigration.run();
   } catch (e) {
-    debugPrint('数据库迁移失败: $e');
+    debugPrint('Database migration failed: $e');
   }
 
   // 加载语音服务配置并接线工厂（多厂商 TTS 切换，不阻塞首屏）
@@ -45,14 +45,14 @@ Future<void> main() async {
     await TtsServiceConfig.instance.load();
     TtsServiceConfig.instance.wire();
   } catch (e) {
-    debugPrint('语音服务配置加载失败: $e');
+    debugPrint('Failed to load speech service config: $e');
   }
 
   // 加载 token 用量统计（按厂商+模型核算成本，不阻塞首屏）
   try {
     await tokenTracker.load();
   } catch (e) {
-    debugPrint('token 用量加载失败: $e');
+    debugPrint('Failed to load token usage: $e');
   }
 
     await runZonedGuarded(() async {

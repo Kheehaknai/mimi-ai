@@ -49,20 +49,7 @@ class _McpManagePageState extends State<McpManagePage> {
 
   /// 预置 MCP 服务器模板
   static List<({String name, String url, String endpoint, String hint, Map<String, String> queryParams})> get _presetTemplates => [
-    (
-      name: currentL10n().mcpPresetMcd,
-      url: 'https://mcp.mcd.cn',
-      endpoint: '/',
-      hint: currentL10n().mcpPresetMcdHint,
-      queryParams: <String, String>{},
-    ),
-    (
-      name: currentL10n().mcpPresetLuckin,
-      url: 'https://gwmcp.lkcoffee.com',
-      endpoint: '/order/user/mcp',
-      hint: currentL10n().mcpPresetLuckinHint,
-      queryParams: <String, String>{},
-    ),
+    // No built-in presets (the former China-only ones were removed).
   ];
 
   /// 添加服务器入口：选择手动添加或预置模板
@@ -137,7 +124,8 @@ class _McpManagePageState extends State<McpManagePage> {
                   );
                 },
               ),
-            Divider(height: 1, thickness: 0.5, color: nc.divider, indent: 56),
+            if (_presetTemplates.isNotEmpty)
+              Divider(height: 1, thickness: 0.5, color: nc.divider, indent: 56),
             // 手动添加
             ListTile(
               leading: Container(

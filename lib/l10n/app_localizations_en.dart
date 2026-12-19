@@ -1194,19 +1194,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tokenPerRequest => 'Per request';
 
   @override
-  String get tokenPriceInCny => 'Prices are entered in ¥';
+  String get tokenPriceInCny => 'Prices use a currency unit of your choice';
 
   @override
-  String get tokenInputPrice => 'Input price (¥/1M)';
+  String get tokenInputPrice => 'Input price (per 1M)';
 
   @override
-  String get tokenCachedInputPrice => 'Cached input price (¥/1M)';
+  String get tokenCachedInputPrice => 'Cached input price (per 1M)';
 
   @override
-  String get tokenOutputPrice => 'Output price (¥/1M)';
+  String get tokenOutputPrice => 'Output price (per 1M)';
 
   @override
-  String get tokenRequestPrice => 'Price per request (¥)';
+  String get tokenRequestPrice => 'Price per request';
 
   @override
   String get tokenSummary => 'Summary';
@@ -1621,20 +1621,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mcpPresetMcd => 'McDonald\'s (China)';
-
-  @override
-  String get mcpPresetMcdHint =>
-      'Apply for an MCP token at https://open.mcd.cn/mcp';
-
-  @override
-  String get mcpPresetLuckin => 'Luckin Coffee';
-
-  @override
-  String get mcpPresetLuckinHint =>
-      'Apply for an MCP token on the Luckin AI open platform';
-
-  @override
   String get mcpAddTitle => 'Add MCP server';
 
   @override
@@ -1824,4 +1810,219 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stepTaskDone => 'Task done';
+
+  @override
+  String get chatStopped => 'Stopped';
+
+  @override
+  String get stepWaitingInput => 'Waiting for your input';
+
+  @override
+  String get stepWaitingVerify => 'Waiting for verification';
+
+  @override
+  String get chatThinkingTooLong =>
+      'The model took too long to think and the connection was closed. Please try again.';
+
+  @override
+  String get chatNoResponse => '(no response)';
+
+  @override
+  String get mediaPreparing => 'Preparing…';
+
+  @override
+  String get mediaTaskDone => 'Done';
+
+  @override
+  String get mediaTaskFailed => 'Failed';
+
+  @override
+  String get errNetwork =>
+      'The network connection is unstable. Check it and try again.';
+
+  @override
+  String get errTimeout => 'The request timed out. Please try again shortly.';
+
+  @override
+  String get errAuth =>
+      'Backend authentication failed. Check your API key settings.';
+
+  @override
+  String get errRateLimitShort =>
+      'Too many requests. Wait a moment and try again.';
+
+  @override
+  String get errQuota => 'Your account quota is insufficient. Check your plan.';
+
+  @override
+  String get errContextLength =>
+      'The content exceeds the model length limit. Try sending it in parts.';
+
+  @override
+  String get errGeneric => 'Something went wrong. Please try again later.';
+
+  @override
+  String get errPageTitle => 'This page ran into an error';
+
+  @override
+  String get errPageBody =>
+      'Restart the app or go back and try again. The full error was logged and you can export the log.';
+
+  @override
+  String get errExportShareLog => 'Export and share run log';
+
+  @override
+  String get errApiKeyInvalid => 'The API key is invalid or expired (401)';
+
+  @override
+  String get errForbidden => 'No permission or access denied (403)';
+
+  @override
+  String get errNotFound =>
+      'The API URL or model does not exist (404). Check the URL and model name.';
+
+  @override
+  String errServerDown(int code) {
+    return 'The server is temporarily unavailable ($code)';
+  }
+
+  @override
+  String get errNetTimeout =>
+      'Network timeout. Check your network or Base URL.';
+
+  @override
+  String get errCannotConnect =>
+      'Cannot connect to the server. Check your network or API URL.';
+
+  @override
+  String get errUnknown => 'Unknown error';
+
+  @override
+  String errRequestFailedCheckNet(String code) {
+    return 'Request failed$code. Check your network connection.';
+  }
+
+  @override
+  String errRequestFailedCode(String code) {
+    return 'Request failed ($code)';
+  }
+
+  @override
+  String errRequestException(String error) {
+    return 'Request error: $error';
+  }
+
+  @override
+  String errUnknownWithDetail(String error) {
+    return 'Unknown error: $error';
+  }
+
+  @override
+  String get errTruncated =>
+      'The reply was cut off by the length limit. Simplify the question or ask in several parts.';
+
+  @override
+  String get errModelListAnthropic =>
+      'Anthropic does not support listing models';
+
+  @override
+  String get errModelListUnsupported =>
+      'This provider does not support listing models';
+
+  @override
+  String errModelListFailed(String error) {
+    return 'Failed to fetch models: $error';
+  }
+
+  @override
+  String toolBatchRunning(int count) {
+    return 'Running $count tools';
+  }
+
+  @override
+  String toolBatchProgress(int done, int count) {
+    return 'Completed $done/$count';
+  }
+
+  @override
+  String exportChatTitle(String app) {
+    return '=== $app chat transcript ===';
+  }
+
+  @override
+  String exportSession(String title) {
+    return 'Session: $title';
+  }
+
+  @override
+  String exportTime(String time) {
+    return 'Time: $time';
+  }
+
+  @override
+  String get exportRoleUser => 'User';
+
+  @override
+  String exportNotesTitle(String app) {
+    return '=== $app notes export ===';
+  }
+
+  @override
+  String exportExportedAt(String time) {
+    return 'Exported at: $time';
+  }
+
+  @override
+  String exportNotesCount(int count) {
+    return '$count notes';
+  }
+
+  @override
+  String exportCreated(String time) {
+    return 'Created: $time';
+  }
+
+  @override
+  String exportUpdated(String time) {
+    return 'Updated: $time';
+  }
+
+  @override
+  String exportShareTitle(String app) {
+    return '$app export';
+  }
+
+  @override
+  String foregroundRunning(String app) {
+    return '$app is running';
+  }
+
+  @override
+  String get foregroundMessage =>
+      'Keeping the network connection and notifications alive';
+
+  @override
+  String noteExportCreatedOn(String date) {
+    return 'Created on $date';
+  }
+
+  @override
+  String get noteExportFilePrefix => 'note';
+
+  @override
+  String updateServerReturned(int code) {
+    return 'The server returned $code';
+  }
+
+  @override
+  String get updateBadFormat => 'Invalid update information format';
+
+  @override
+  String updateNetworkError(String error) {
+    return 'Network error: $error';
+  }
+
+  @override
+  String get ttsNoChineseWarning =>
+      'No Chinese voice pack is installed, so Chinese text may not be read correctly. Install one in System settings → Text-to-speech output (e.g. the Google TTS engine).';
 }

@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../core/app_config.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import '../l10n/locale_controller.dart';
 
 /// 前台服务 - 保持应用在后台运行
 class ForegroundService {
@@ -20,8 +22,8 @@ class ForegroundService {
       
       // 启动前台服务
       await _channel.invokeMethod('start', {
-        'title': 'DWeis 正在运行',
-        'message': '保持网络连接和消息推送',
+        'title': currentL10n().foregroundRunning(AppConfig.appName),
+        'message': currentL10n().foregroundMessage,
       });
       
       _isRunning = true;
@@ -29,9 +31,9 @@ class ForegroundService {
       // 启动心跳检测
       _startHeartbeat();
       
-      debugPrint('前台服务已启动');
+      debugPrint('Foreground service started');
     } catch (e) {
-      debugPrint('启动前台服务失败: $e');
+      debugPrint('Failed to start foreground service: $e');
     }
   }
 
@@ -43,9 +45,9 @@ class ForegroundService {
       _heartbeatTimer?.cancel();
       await _channel.invokeMethod('stop');
       _isRunning = false;
-      debugPrint('前台服务已停止');
+      debugPrint('Foreground service stopped');
     } catch (e) {
-      debugPrint('停止前台服务失败: $e');
+      debugPrint('Failed to stop foreground service: $e');
     }
   }
 

@@ -67,7 +67,7 @@ class VirtualFileSystem {
     final dir = Directory(realPath);
 
     if (!await dir.exists()) {
-      throw FileSystemException('目录不存在', path);
+      throw FileSystemException('Directory does not exist', path);
     }
 
     final nodes = <FSNode>[];
@@ -98,7 +98,7 @@ class VirtualFileSystem {
     final file = File(realPath);
 
     if (!await file.exists()) {
-      throw FileSystemException('文件不存在', path);
+      throw FileSystemException('File does not exist', path);
     }
 
     return await file.readAsString();
@@ -136,7 +136,7 @@ class VirtualFileSystem {
     final entity = FileSystemEntity.typeSync(realPath);
 
     if (entity == FileSystemEntityType.notFound) {
-      throw FileSystemException('路径不存在', path);
+      throw FileSystemException('Path does not exist', path);
     }
 
     if (entity == FileSystemEntityType.directory) {
@@ -145,7 +145,7 @@ class VirtualFileSystem {
       if (await dir.list().isEmpty) {
         await dir.delete();
       } else {
-        throw FileSystemException('目录不为空，请先删除内部文件', path);
+        throw FileSystemException('Directory is not empty; delete its contents first', path);
       }
     } else {
       final file = File(realPath);

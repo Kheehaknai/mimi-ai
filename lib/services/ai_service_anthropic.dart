@@ -9,6 +9,7 @@ import 'chat_stream_event.dart';
 import 'log_service.dart';
 import 'token_usage_tracker.dart';
 import 'sse_parser.dart';
+import '../l10n/locale_controller.dart';
 
 /// Anthropic 协议实现
 class AnthropicProtocol {
@@ -233,7 +234,7 @@ class AnthropicProtocol {
       } on DioException catch (e) {
       yield ErrorEvent(friendlyError(e));
     } catch (e) {
-      yield ErrorEvent('未知错误: $e');
+      yield ErrorEvent(currentL10n().errUnknownWithDetail('$e'));
     }
   }
 
@@ -256,7 +257,7 @@ class AnthropicProtocol {
           ]
         : null;
     log.d('AnthropicProtocol', 'Summarize request: ${messages.length} messages');
-      perf.summarize('Anthropic 请求', '${messages.length} 条消息');
+      perf.summarize('Anthropic request', '${messages.length} messages');
     try {
       final response = await AiHttpClient.retryPost(
         url,
@@ -297,7 +298,7 @@ class AnthropicProtocol {
             .map((c) => (c['text'] ?? '').toString())
             .join('');
         log.d('AnthropicProtocol', 'Summarize success: ${text.length} chars');
-      perf.summarize('Anthropic 完成', '${text.length} 字符');
+      perf.summarize('Anthropic done', '${text.length} chars');
         return text.trim();
       }
       return '';

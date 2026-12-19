@@ -2,6 +2,7 @@ import 'dart:async';
 import 'tts_engine.dart';
 import 'tts_settings.dart';
 import 'log_service.dart';
+import '../l10n/locale_controller.dart';
 
 /// TTS 厂商类型。系统 TTS 当前完整可用；
 /// HTTP 类厂商（OpenAI / MiniMax / SiliconFlow / 豆包等）由模块 B 注册接入。
@@ -223,9 +224,7 @@ class SystemTtsProvider implements TtsProvider {
     } catch (e) {
       return SpeakResult(success: false, error: 'speak: ${e.toString()}');
     }
-    const warning = '设备未安装中文语音包，可能无法正常朗读中文。'
-        '请到系统设置 → 文字转语音(TTS) 输出中安装中文语音'
-        '（如 Google 文字转语音引擎的「普通话」）。';
+    final warning = currentL10n().ttsNoChineseWarning;
     final needWarning = _selectedVoice == null && _chosenLang == null;
     return SpeakResult(success: true, warning: needWarning ? warning : null);
   }

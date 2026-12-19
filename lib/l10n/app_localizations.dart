@@ -2249,31 +2249,31 @@ abstract class AppLocalizations {
   /// No description provided for @tokenPriceInCny.
   ///
   /// In en, this message translates to:
-  /// **'Prices are entered in ¥'**
+  /// **'Prices use a currency unit of your choice'**
   String get tokenPriceInCny;
 
   /// No description provided for @tokenInputPrice.
   ///
   /// In en, this message translates to:
-  /// **'Input price (¥/1M)'**
+  /// **'Input price (per 1M)'**
   String get tokenInputPrice;
 
   /// No description provided for @tokenCachedInputPrice.
   ///
   /// In en, this message translates to:
-  /// **'Cached input price (¥/1M)'**
+  /// **'Cached input price (per 1M)'**
   String get tokenCachedInputPrice;
 
   /// No description provided for @tokenOutputPrice.
   ///
   /// In en, this message translates to:
-  /// **'Output price (¥/1M)'**
+  /// **'Output price (per 1M)'**
   String get tokenOutputPrice;
 
   /// No description provided for @tokenRequestPrice.
   ///
   /// In en, this message translates to:
-  /// **'Price per request (¥)'**
+  /// **'Price per request'**
   String get tokenRequestPrice;
 
   /// No description provided for @tokenSummary.
@@ -3014,30 +3014,6 @@ abstract class AppLocalizations {
   /// **'{count} d ago'**
   String timeDaysAgo(int count);
 
-  /// No description provided for @mcpPresetMcd.
-  ///
-  /// In en, this message translates to:
-  /// **'McDonald\'s (China)'**
-  String get mcpPresetMcd;
-
-  /// No description provided for @mcpPresetMcdHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply for an MCP token at https://open.mcd.cn/mcp'**
-  String get mcpPresetMcdHint;
-
-  /// No description provided for @mcpPresetLuckin.
-  ///
-  /// In en, this message translates to:
-  /// **'Luckin Coffee'**
-  String get mcpPresetLuckin;
-
-  /// No description provided for @mcpPresetLuckinHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply for an MCP token on the Luckin AI open platform'**
-  String get mcpPresetLuckinHint;
-
   /// No description provided for @mcpAddTitle.
   ///
   /// In en, this message translates to:
@@ -3385,6 +3361,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Task done'**
   String get stepTaskDone;
+
+  /// No description provided for @chatStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get chatStopped;
+
+  /// No description provided for @stepWaitingInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your input'**
+  String get stepWaitingInput;
+
+  /// No description provided for @stepWaitingVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for verification'**
+  String get stepWaitingVerify;
+
+  /// No description provided for @chatThinkingTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The model took too long to think and the connection was closed. Please try again.'**
+  String get chatThinkingTooLong;
+
+  /// No description provided for @chatNoResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'(no response)'**
+  String get chatNoResponse;
+
+  /// No description provided for @mediaPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get mediaPreparing;
+
+  /// No description provided for @mediaTaskDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get mediaTaskDone;
+
+  /// No description provided for @mediaTaskFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get mediaTaskFailed;
+
+  /// No description provided for @errNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'The network connection is unstable. Check it and try again.'**
+  String get errNetwork;
+
+  /// No description provided for @errTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The request timed out. Please try again shortly.'**
+  String get errTimeout;
+
+  /// No description provided for @errAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Backend authentication failed. Check your API key settings.'**
+  String get errAuth;
+
+  /// No description provided for @errRateLimitShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Wait a moment and try again.'**
+  String get errRateLimitShort;
+
+  /// No description provided for @errQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account quota is insufficient. Check your plan.'**
+  String get errQuota;
+
+  /// No description provided for @errContextLength.
+  ///
+  /// In en, this message translates to:
+  /// **'The content exceeds the model length limit. Try sending it in parts.'**
+  String get errContextLength;
+
+  /// No description provided for @errGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again later.'**
+  String get errGeneric;
+
+  /// No description provided for @errPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This page ran into an error'**
+  String get errPageTitle;
+
+  /// No description provided for @errPageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart the app or go back and try again. The full error was logged and you can export the log.'**
+  String get errPageBody;
+
+  /// No description provided for @errExportShareLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Export and share run log'**
+  String get errExportShareLog;
+
+  /// No description provided for @errApiKeyInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The API key is invalid or expired (401)'**
+  String get errApiKeyInvalid;
+
+  /// No description provided for @errForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'No permission or access denied (403)'**
+  String get errForbidden;
+
+  /// No description provided for @errNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The API URL or model does not exist (404). Check the URL and model name.'**
+  String get errNotFound;
+
+  /// No description provided for @errServerDown.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is temporarily unavailable ({code})'**
+  String errServerDown(int code);
+
+  /// No description provided for @errNetTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Network timeout. Check your network or Base URL.'**
+  String get errNetTimeout;
+
+  /// No description provided for @errCannotConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot connect to the server. Check your network or API URL.'**
+  String get errCannotConnect;
+
+  /// No description provided for @errUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown error'**
+  String get errUnknown;
+
+  /// No description provided for @errRequestFailedCheckNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Request failed{code}. Check your network connection.'**
+  String errRequestFailedCheckNet(String code);
+
+  /// No description provided for @errRequestFailedCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Request failed ({code})'**
+  String errRequestFailedCode(String code);
+
+  /// No description provided for @errRequestException.
+  ///
+  /// In en, this message translates to:
+  /// **'Request error: {error}'**
+  String errRequestException(String error);
+
+  /// No description provided for @errUnknownWithDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown error: {error}'**
+  String errUnknownWithDetail(String error);
+
+  /// No description provided for @errTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'The reply was cut off by the length limit. Simplify the question or ask in several parts.'**
+  String get errTruncated;
+
+  /// No description provided for @errModelListAnthropic.
+  ///
+  /// In en, this message translates to:
+  /// **'Anthropic does not support listing models'**
+  String get errModelListAnthropic;
+
+  /// No description provided for @errModelListUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This provider does not support listing models'**
+  String get errModelListUnsupported;
+
+  /// No description provided for @errModelListFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to fetch models: {error}'**
+  String errModelListFailed(String error);
+
+  /// No description provided for @toolBatchRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running {count} tools'**
+  String toolBatchRunning(int count);
+
+  /// No description provided for @toolBatchProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed {done}/{count}'**
+  String toolBatchProgress(int done, int count);
+
+  /// No description provided for @exportChatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'=== {app} chat transcript ==='**
+  String exportChatTitle(String app);
+
+  /// No description provided for @exportSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Session: {title}'**
+  String exportSession(String title);
+
+  /// No description provided for @exportTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time: {time}'**
+  String exportTime(String time);
+
+  /// No description provided for @exportRoleUser.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get exportRoleUser;
+
+  /// No description provided for @exportNotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'=== {app} notes export ==='**
+  String exportNotesTitle(String app);
+
+  /// No description provided for @exportExportedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported at: {time}'**
+  String exportExportedAt(String time);
+
+  /// No description provided for @exportNotesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} notes'**
+  String exportNotesCount(int count);
+
+  /// No description provided for @exportCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created: {time}'**
+  String exportCreated(String time);
+
+  /// No description provided for @exportUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated: {time}'**
+  String exportUpdated(String time);
+
+  /// No description provided for @exportShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} export'**
+  String exportShareTitle(String app);
+
+  /// No description provided for @foregroundRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} is running'**
+  String foregroundRunning(String app);
+
+  /// No description provided for @foregroundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeping the network connection and notifications alive'**
+  String get foregroundMessage;
+
+  /// No description provided for @noteExportCreatedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Created on {date}'**
+  String noteExportCreatedOn(String date);
+
+  /// No description provided for @noteExportFilePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'note'**
+  String get noteExportFilePrefix;
+
+  /// No description provided for @updateServerReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'The server returned {code}'**
+  String updateServerReturned(int code);
+
+  /// No description provided for @updateBadFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid update information format'**
+  String get updateBadFormat;
+
+  /// No description provided for @updateNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Network error: {error}'**
+  String updateNetworkError(String error);
+
+  /// No description provided for @ttsNoChineseWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'No Chinese voice pack is installed, so Chinese text may not be read correctly. Install one in System settings → Text-to-speech output (e.g. the Google TTS engine).'**
+  String get ttsNoChineseWarning;
 }
 
 class _AppLocalizationsDelegate

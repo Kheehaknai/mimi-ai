@@ -15,7 +15,7 @@ class ChatSession {
 
   ChatSession({
     required this.id,
-    this.title = '新对话',
+    this.title = 'New chat',
     List<ChatMessage>? messages,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -40,7 +40,7 @@ class ChatSession {
   factory ChatSession.fromJson(Map<String, dynamic> json) {
     return ChatSession(
       id: json['id'] as String,
-      title: json['title'] as String? ?? '新对话',
+      title: json['title'] as String? ?? 'New chat',
       messages:
           (json['messages'] as List?)
               ?.map((m) => ChatMessage.fromJson(m as Map<String, dynamic>))
