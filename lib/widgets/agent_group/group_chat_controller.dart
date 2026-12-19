@@ -752,6 +752,11 @@ class GroupChatController extends ChangeNotifier {
       dispatchTools: dispatchTools,
       abortSignal: abortSignal,
       onFinish: onFinish,
+      // MIMI AI: coordinator only — its clock stops while a delegated child
+      // runs (the child has its own 180 s budget).
+      pauseTimeout: dispatchTools != null
+          ? () => _activeChildRuns.isNotEmpty
+          : null,
     );
     // 每个 Agent 回复后立即保存，防止中途崩溃丢失数据
     await saveGroup();
