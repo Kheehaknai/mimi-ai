@@ -96,16 +96,7 @@ class _AgentSideDrawerState extends State<AgentSideDrawer> {
                   ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-                child: Text(
-                  AppLocalizations.of(context).drawerAgnesCredit,
-                  style: TextStyle(
-                    fontSize: FontToken.micro,
-                    color: nc.textSecondary.withValues(alpha: 0.5),
-                  ),
-                ),
-              ),
+              const SizedBox(height: 12),
 
               // ── Menu card ──
               Padding(

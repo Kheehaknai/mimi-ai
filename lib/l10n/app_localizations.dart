@@ -2783,7 +2783,7 @@ abstract class AppLocalizations {
   /// No description provided for @ackMediaCredit.
   ///
   /// In en, this message translates to:
-  /// **'Image and video generation in this project is powered by large models made freely available by Agnes AI.'**
+  /// **'The optional image and video generation tools of the original project use models made freely available by Agnes AI (this MIMI AI build does not enable them).'**
   String get ackMediaCredit;
 
   /// No description provided for @ackThanks.

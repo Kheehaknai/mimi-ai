@@ -50,7 +50,7 @@ class AboutView extends StatelessWidget {
             nc: nc,
             children: [
               _InfoRow(label: currentL10n().aboutVersion, value: AppConfig.version, nc: nc),
-              _InfoRow(label: currentL10n().aboutBuild, value: '2024.01', nc: nc),
+              _InfoRow(label: currentL10n().aboutBuild, value: AppConfig.buildNumber, nc: nc),
               _InfoRow(label: currentL10n().aboutFramework, value: 'Flutter', nc: nc),
             ],
           ),
@@ -62,16 +62,6 @@ class AboutView extends StatelessWidget {
               _CapabilityItem(
                 icon: Icons.chat_bubble_outline,
                 label: currentL10n().aboutCapChat,
-                nc: nc,
-              ),
-              _CapabilityItem(
-                icon: Icons.image,
-                label: currentL10n().aboutCapImage,
-                nc: nc,
-              ),
-              _CapabilityItem(
-                icon: Icons.videocam,
-                label: currentL10n().aboutCapVideo,
                 nc: nc,
               ),
               _CapabilityItem(icon: Icons.public, label: currentL10n().aboutCapWeb, nc: nc),
