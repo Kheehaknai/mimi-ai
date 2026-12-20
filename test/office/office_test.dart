@@ -391,6 +391,14 @@ void main() {
       );
     }, skip: !goldenFontsAvailable);
 
+    testWidgets('office, no task has ever run: no "?" anywhere, everyone rests', (tester) async {
+      await pumpOffice(tester, const OfficeSnapshot(tasks: [], statusByKey: {}));
+      await expectLater(
+        find.byType(OfficeView),
+        matchesGoldenFile('goldens/office_no_tasks_en.png'),
+      );
+    }, skip: !goldenFontsAvailable);
+
     testWidgets('office, mock data, English', (tester) async {
       await pumpOffice(tester, OfficeSnapshot.mock(now: DateTime(2026, 12, 19, 10)));
       await expectLater(
@@ -790,7 +798,7 @@ void seatedMotionTests() {
 
     test('every status has its own signature over time', () {
       final sigs = <String>{};
-      for (final s in [...AgentStatus.values, null]) {
+      for (final s in AgentStatus.values) {
         final b = StringBuffer();
         for (var i = 0; i < 40; i++) {
           final m = at(s, i * 0.1);
@@ -799,7 +807,13 @@ void seatedMotionTests() {
         }
         sigs.add(b.toString());
       }
-      expect(sigs.length, AgentStatus.values.length + 1);
+      expect(sigs.length, AgentStatus.values.length);
+    });
+
+    test('unknown status moves exactly like idle (no "?" pose)', () {
+      for (var i = 0; i < 40; i++) {
+        expect(at(null, i * 0.1), at(AgentStatus.idle, i * 0.1));
+      }
     });
 
     test('timeout slumps and cancelled droops without moving', () {

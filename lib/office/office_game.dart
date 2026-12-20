@@ -106,7 +106,7 @@ class OfficeGame extends FlameGame {
   ///  * error – shakes sideways
   ///  * timeout – slumped over the desk, not moving
   ///  * cancelled – droops slightly and stays still (also drawn desaturated)
-  ///  * unknown – only slow breathing
+  ///  * unknown (null) – same as idle: no "?" bubble, normal resting life
   static ({double dx, double dy, double rot, double sy}) seatedMotion(
     AgentStatus? status, {
     required double t,
@@ -138,9 +138,7 @@ class OfficeGame extends FlameGame {
           dy = -math.sin(p * math.pi) * w * 0.03;
           rot = math.sin(p * math.pi) * 0.05;
         }
-      case null:
-        sy = 1 + 0.008 * math.sin(t * 1.2);
-      default: // idle
+      default: // idle, and unknown (no task yet) which rests the same way
         sy = 1 + 0.012 * math.sin(t * 1.8);
         final period = 7 + (seed % 3);
         final phase = t % period;
@@ -438,7 +436,9 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     final g = game;
     final spec = _spec(seat);
     final status = g.snapshot.statusByKey[spec.key];
-    if (status == AgentStatus.idle && !g.crowd.isChatting(spec.key)) return null;
+    if ((status == null || status == AgentStatus.idle) && !g.crowd.isChatting(spec.key)) {
+      return null;
+    }
     final top = vp.toScreen(_headTopImg(seat));
     final cell = 3.0 + 0.6 * math.min(vp.zoom, 3);
     return Rect.fromLTWH(top.dx - cell * 3.5, top.dy - cell * 7 - 2, cell * 7, cell * 7);
@@ -476,7 +476,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
         color: OfficePalette.chatBubble,
         phase: g.animate ? (g.clock * 1.5).floor() % 4 : 3,
       );
-    } else if (status != AgentStatus.idle) {
+    } else if (status != null && status != AgentStatus.idle) {
       // Bubbles keep a readable size but grow a little with the zoom.
       final cell = 3.0 + 0.6 * math.min(vp.zoom, 3);
       final phase = g.animate ? (g.clock * 2).floor() % 4 : 3;

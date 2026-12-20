@@ -209,8 +209,10 @@ class OfficeCrowd {
     }
   }
 
+  /// Unknown status (no task ever ran) is the same as idle: the agent lives
+  /// its normal resting life instead of showing a question mark.
   bool _mayRoam(AgentStatus? s) =>
-      s == AgentStatus.idle || s == AgentStatus.replied;
+      s == null || s == AgentStatus.idle || s == AgentStatus.replied;
 
   double _drawCalm() => minCalm + random.nextDouble() * (maxCalm - minCalm);
 
