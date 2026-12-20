@@ -366,6 +366,27 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     );
   }
 
+  /// Top of the head in picture pixels (seated, standing or lying).
+  Offset _headTopImg(SeatSpec seat) {
+    final actor = game.crowd.actor(seat.agent);
+    final w = seat.sizePx;
+    if (actor.sitting && !seat.stands) return Offset(seat.sitFeet.dx, seat.sitFeet.dy - w);
+    final lying = actor.mode == ActorMode.atSpot && actor.activity == ActivityKind.sofa;
+    return actor.pos.translate(0, lying ? -w * 0.62 : -w);
+  }
+
+  /// Screen rectangle of the status bubble above [seat]'s head, or null when
+  /// none is shown (idle and not chatting).
+  Rect? _bubbleBox(OfficeViewport vp, SeatSpec seat) {
+    final g = game;
+    final spec = _spec(seat);
+    final status = g.snapshot.statusByKey[spec.key];
+    if (status == AgentStatus.idle && !g.crowd.isChatting(spec.key)) return null;
+    final top = vp.toScreen(_headTopImg(seat));
+    final cell = 3.0 + 0.6 * math.min(vp.zoom, 3);
+    return Rect.fromLTWH(top.dx - cell * 3.5, top.dy - cell * 7 - 2, cell * 7, cell * 7);
+  }
+
   void _paintSeatOverlay(
     Canvas canvas,
     OfficeViewport vp,
@@ -377,14 +398,10 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     final actor = g.crowd.actor(seat.agent);
     final status = g.snapshot.statusByKey[spec.key];
     final color = OfficePalette.agent(status);
-    final w = seat.sizePx;
 
     // Head top and feet depend on whether the agent sits or stands.
     final seated = actor.sitting && !seat.stands;
-    final lying = actor.mode == ActorMode.atSpot && actor.activity == ActivityKind.sofa;
-    final headTopImg = seated
-        ? Offset(seat.sitFeet.dx, seat.sitFeet.dy - w)
-        : actor.pos.translate(0, lying ? -w * 0.62 : -w);
+    final headTopImg = _headTopImg(seat);
     final feetImg =
         seated ? Offset(seat.sitFeet.dx, seat.clipY * OfficeLayout.imageH) : actor.pos;
     final top = vp.toScreen(headTopImg);
@@ -443,18 +460,35 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
   }
 
   void _paintRoomSign(Canvas canvas, OfficeViewport vp, RoomLabel label) {
-    final at = vp.toScreen(Offset(
+    var at = vp.toScreen(Offset(
       label.at.dx * OfficeLayout.imageW,
       label.at.dy * OfficeLayout.imageH,
     ));
+    final text =
+        (game.strings.th ? label.titleTh : label.titleEn) ?? game.strings.groupName(label.group);
+    const size = 12.0;
+    final w = _tagPainter(text, size, OfficePalette.roomSignText, true).width + 14;
+    const h = size + 8;
+    // Keep the sign clear of every status bubble: slide it up above any
+    // bubble it would cover (signs are only labels, bubbles carry status).
+    final bubbles = [
+      for (final s in OfficeLayout.seats) ?_bubbleBox(vp, s),
+    ];
+    for (var pass = 0; pass < 4; pass++) {
+      final rect = Rect.fromCenter(center: at, width: w, height: h).inflate(2);
+      final hit = bubbles.where(rect.overlaps).toList();
+      if (hit.isEmpty) break;
+      final topMost = hit.map((b) => b.top).reduce(math.min);
+      at = Offset(at.dx, topMost - 4 - h / 2 - 2);
+    }
     _pill(
         canvas,
-        (game.strings.th ? label.titleTh : label.titleEn) ?? game.strings.groupName(label.group),
+        text,
         at,
         fill: OfficePalette.roomSignFill,
         border: OfficePalette.zone(label.group),
         textColor: OfficePalette.roomSignText,
-        size: 12,
+        size: size,
         bold: true,
         borderWidth: 2);
   }

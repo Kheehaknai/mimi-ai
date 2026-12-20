@@ -305,7 +305,8 @@ void main() {
     }, skip: !goldenFontsAvailable);
 
     testWidgets('office, all statuses, Thai, whole picture', (tester) async {
-      await pumpOffice(tester, _allStatuses(), locale: const Locale('th'));
+      await pumpOffice(tester, _allStatuses(),
+          locale: const Locale('th'), size: const Size(800, 960));
       await expectLater(
         find.byType(OfficeView),
         matchesGoldenFile('goldens/office_all_statuses_th.png'),
@@ -666,6 +667,50 @@ void characterCloseUps() {
       await expectLater(
         find.byType(Scaffold),
         matchesGoldenFile('goldens/characters_idle_life.png'),
+      );
+    }, skip: !goldenFontsAvailable);
+
+    testWidgets('food and TCAS walking out through the corridors to the front yard', (tester) async {
+      tester.view.physicalSize = const Size(cellW * 4, cellH);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final bg = await tester.runAsync(loadOfficeBg);
+      final characters = await tester.runAsync(loadCharacterPainter);
+      final idle = OfficeSnapshot(
+        tasks: const [],
+        statusByKey: {for (final a in StudioRoster.all) a.key: AgentStatus.idle},
+      );
+      // Walkers placed on the real route nodes (feet on the walkway).
+      OfficeCrowd walkers(String who, String node, double phase) {
+        final c = OfficeCrowd(random: math.Random(1))..sync(idle);
+        c.actor(who)
+          ..mode = ActorMode.toSpot
+          ..pos = OfficePaths.position(node)!
+          ..walkPhase = phase;
+        return c;
+      }
+
+      Widget at(OfficeCrowd c, String node) => cell(idle,
+          characters: characters, bg: bg, zoom: 4, crowd: c, center: OfficePaths.position(node)!.translate(0, -20));
+      await tester.pumpWidget(testApp(
+        Scaffold(
+          body: Row(
+            children: [
+              at(walkers('food', 'k1b', 0.9), 'k1b'),
+              at(walkers('food', 'l1d', 2.4), 'l1d'),
+              at(walkers('tcas', 'k2b', 0.9), 'k2b'),
+              at(walkers('tcas', 'l2d', 2.4), 'l2d'),
+            ],
+          ),
+        ),
+        locale: const Locale('th'),
+        fonts: true,
+      ));
+      await tester.pump();
+      await tester.pump();
+      await expectLater(
+        find.byType(Scaffold),
+        matchesGoldenFile('goldens/characters_corridor_trips.png'),
       );
     }, skip: !goldenFontsAvailable);
 
