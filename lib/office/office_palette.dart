@@ -90,6 +90,9 @@ class OfficePalette {
         AgentStatus.cancelled => statusCancelled,
       };
 
+  static const Color verdictPass = darkGreen1;
+  static const Color verdictFail = statusError;
+
   static Color task(TaskState s) => switch (s) {
         TaskState.queued => lightBrown2,
         TaskState.running => midGreen2,
