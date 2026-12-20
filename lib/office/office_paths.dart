@@ -2,6 +2,7 @@ import 'dart:collection';
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'office_activities.dart';
 import 'office_layout.dart';
 
 /// Walkways on `assets/office/office_bg.webp`, in **picture pixels** (the same
@@ -21,17 +22,18 @@ class OfficePaths {
   static String seatNode(String agentKey) => 'seat_$agentKey';
 
   /// Nodes that are not seats. Seat nodes come from [OfficeLayout.seats].
-  static const Map<String, Offset> nodes = {
+  static final Map<String, Offset> nodes = {
+    ...OfficeActivities.nodes,
     // stand spots
     'st_serve': Offset(575, 555),
+    'st_tcas': Offset(835, 578),
     'st_pm': Offset(630, 915),
     'st_food': Offset(110, 885),
-    'st_travel': Offset(350, 893),
+    'st_travel': Offset(338, 893),
     'st_fortune': Offset(940, 918),
-    'st_tcas': Offset(1105, 918),
     'st_dev': Offset(307, 303),
     'st_graphic': Offset(433, 303),
-    'st_video': Offset(445, 520),
+    'st_video': Offset(1105, 926),
     'st_qa': Offset(908, 303),
     // top-left room (production)
     'a3': Offset(552, 303),
@@ -45,6 +47,7 @@ class OfficePaths {
     'hA': Offset(552, 395),
     'hA2': Offset(552, 470),
     'h9': Offset(510, 520),
+    'hT': Offset(845, 640),
     'h6': Offset(540, 640),
     'hK1': Offset(465, 640),
     'hW': Offset(330, 640),
@@ -65,8 +68,10 @@ class OfficePaths {
     'l2d': Offset(788, 1100),
     'dE': Offset(836, 885),
     'e2': Offset(890, 918),
-    'e3': Offset(1040, 925),
+    'e3': Offset(1000, 926),
     // bottom-middle room (management) and lobby
+    'pm_w1': Offset(565, 905),
+    'pm_w2': Offset(705, 905),
     'dD': Offset(617, 950),
     'd2': Offset(617, 1100),
     'l_chalk': Offset(225, 1168),
@@ -78,7 +83,8 @@ class OfficePaths {
 
   /// Walkable connections (undirected). Edges whose id starts with `st_` and
   /// ends in a seat are "sit" moves: the last few steps onto the chair.
-  static const List<(String, String)> edges = [
+  static final List<(String, String)> edges = [
+    ...OfficeActivities.edges,
     // sit moves
     ('st_serve', 'seat_serve'), ('st_pm', 'seat_pm'), ('st_food', 'seat_food'),
     ('st_travel', 'seat_travel'), ('st_fortune', 'seat_fortune'),
@@ -91,9 +97,10 @@ class OfficePaths {
     // top-right room
     ('st_qa', 'b3'), ('b3', 'dB'), ('dB', 'hB'),
     // hall
-    ('hA', 'hA2'), ('hA2', 'h9'), ('h9', 'st_video'), ('h9', 'st_serve'),
+    ('hA', 'hA2'), ('hA2', 'h9'), ('h9', 'st_serve'),
     ('hA2', 'st_serve'), ('st_serve', 'h6'), ('h6', 'hK1'), ('hK1', 'hW'),
-    ('hW', 'w_coffee'), ('h6', 'hK2'), ('hK2', 'hB1'), ('hB1', 'hB'),
+    ('hW', 'w_coffee'), ('h6', 'hK2'), ('hK2', 'hT'), ('hT', 'hB1'),
+    ('hT', 'st_tcas'),
     // corridor 1, bottom-left room
     ('hK1', 'k1a'), ('k1a', 'k1b'), ('k1b', 'l1d'), ('l1d', 'l1'),
     ('k1a', 'dC'), ('dC', 'st_travel'), ('dC', 'c_n1'), ('c_n1', 'c_n2'),
@@ -101,10 +108,10 @@ class OfficePaths {
     // corridor 2, bottom-right room
     ('hK2', 'k2a'), ('k2a', 'k2b'), ('k2b', 'l2d'), ('l2d', 'l2'),
     ('k2a', 'dE'), ('dE', 'e2'), ('e2', 'st_fortune'), ('st_fortune', 'e3'),
-    ('e3', 'st_tcas'),
+    ('e3', 'st_video'),
     // bottom-middle room and lobby
-    ('st_pm', 'dD'), ('dD', 'd2'), ('d2', 'l3'),
-    ('l_chalk', 'l1'), ('l1', 'l3'), ('l3', 'l2'), ('l2', 'l_table'),
+    ('st_pm', 'pm_w1'), ('st_pm', 'pm_w2'), ('st_pm', 'dD'), ('dD', 'd2'), ('d2', 'l3'),
+    ('l1', 'l3'), ('l3', 'l2'), ('l2', 'l_table'),
   ];
 
   /// Places a character may stroll to when it has nothing to do (decoration).
@@ -232,6 +239,12 @@ class OfficePaths {
   /// obstacles).
   static bool isSitEdge((String, String) e) =>
       e.$2.startsWith('seat_') && e.$1 == 'st_${e.$2.substring(5)}';
+
+  /// The last few steps onto an activity spot (sofa, pouf, chair at the
+  /// table…). Like sit moves they end on furniture and are not checked
+  /// against obstacles.
+  static bool isSpotEdge((String, String) e) =>
+      e.$1.startsWith('act_') || e.$2.startsWith('act_');
 
   static Map<String, List<(String, double)>>? _adj;
 

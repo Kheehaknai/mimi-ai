@@ -5,8 +5,10 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:personal_agent_app/office/office_characters.dart';
+import 'package:personal_agent_app/office/office_activities.dart';
 import 'package:personal_agent_app/office/office_crowd.dart';
 import 'package:personal_agent_app/office/office_layout.dart';
+import 'package:personal_agent_app/office/office_paths.dart';
 import 'package:personal_agent_app/office/office_screen.dart';
 import 'package:personal_agent_app/office/office_snapshot.dart';
 import 'package:personal_agent_app/services/agent_activity_hub.dart';
@@ -61,7 +63,8 @@ void main() {
       for (final s in OfficeLayout.seats) {
         expect(s.anchor.dx, inInclusiveRange(0, 1), reason: s.agent);
         expect(s.anchor.dy, inInclusiveRange(0, 1), reason: s.agent);
-        expect(s.clipY, lessThanOrEqualTo(s.anchor.dy), reason: s.agent);
+        expect(s.clipY, lessThanOrEqualTo(s.sit.dy), reason: s.agent);
+        expect(s.sit.dy, lessThanOrEqualTo(s.anchor.dy + 0.001), reason: '${s.agent} sits behind/above its chair');
         expect(s.tap.contains(s.anchor), isTrue, reason: '${s.agent} tap holds anchor');
         expect(s.tap.left, greaterThanOrEqualTo(0), reason: s.agent);
         expect(s.tap.right, lessThanOrEqualTo(1), reason: s.agent);
@@ -562,5 +565,149 @@ void characterCloseUps() {
         matchesGoldenFile('goldens/characters_scale_check.png'),
       );
     }, skip: !goldenFontsAvailable);
+
+    testWidgets('every seat: each agent shows its own full figure (zoomed)', (tester) async {
+      // Centered on each seat so the right sprite, its position behind the
+      // desk and the clip line can be checked by eye. Idle, no bubbles.
+      tester.view.physicalSize = const Size(cellW * 5, cellH * 2);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final bg = await tester.runAsync(loadOfficeBg);
+      final characters = await tester.runAsync(loadCharacterPainter);
+      final idle = OfficeSnapshot(
+        tasks: const [],
+        statusByKey: {for (final a in StudioRoster.all) a.key: AgentStatus.idle},
+      );
+      await tester.pumpWidget(testApp(
+        Scaffold(
+          body: Wrap(
+            children: [
+              for (final s in OfficeLayout.seats)
+                cell(
+                  idle,
+                  characters: characters,
+                  bg: bg,
+                  zoom: 4,
+                  center: s.sitFeet.translate(0, 8),
+                ),
+            ],
+          ),
+        ),
+        locale: const Locale('th'),
+        fonts: true,
+      ));
+      await tester.pump();
+      await tester.pump();
+      await expectLater(
+        find.byType(Scaffold),
+        matchesGoldenFile('goldens/characters_every_seat.png'),
+      );
+    }, skip: !goldenFontsAvailable);
+
+    testWidgets('idle life: sofa, pouf, cafe and a chat with "..." (seeded)', (tester) async {
+      tester.view.physicalSize = const Size(cellW * 4, cellH);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final bg = await tester.runAsync(loadOfficeBg);
+      final characters = await tester.runAsync(loadCharacterPainter);
+      final idle = OfficeSnapshot(
+        tasks: const [],
+        statusByKey: {for (final a in StudioRoster.all) a.key: AgentStatus.idle},
+      );
+
+      // The first seed that reaches the wanted scene (deterministic).
+      OfficeCrowd scene(bool Function(OfficeCrowd c) wanted) {
+        for (var seed = 1; seed < 40; seed++) {
+          final c = OfficeCrowd(
+            random: math.Random(seed),
+            minCalm: 1,
+            maxCalm: 3,
+            maxWanderers: 6,
+          )..sync(idle);
+          for (var t = 0.0; t < 900; t += 0.05) {
+            c.update(0.05);
+            if (wanted(c)) return c;
+          }
+        }
+        fail('no seed produced the scene');
+      }
+
+      bool at(OfficeCrowd c, bool Function(OfficeActor a) f) =>
+          c.actors.any((a) => a.mode == ActorMode.atSpot && f(a));
+      final sofa = scene((c) => at(c, (a) => a.activity == ActivityKind.sofa));
+      final stools = scene((c) =>
+          c.actors.where((a) => a.mode == ActorMode.atSpot && a.activity == ActivityKind.stool).length == 2);
+      final cafe = scene((c) => at(c, (a) => a.activity == ActivityKind.cafeTable));
+      final chat = scene((c) => c.actors.where((a) => c.isChatting(a.key)).length == 2 &&
+          c.actors.any((a) => a.activity == ActivityKind.chat));
+
+      OfficeActor who(OfficeCrowd c, bool Function(OfficeActor a) f) =>
+          c.actors.firstWhere((a) => a.mode == ActorMode.atSpot && f(a));
+      final sofaAt = OfficePaths.position(who(sofa, (a) => a.activity == ActivityKind.sofa).spotNode!)!;
+      final cafeAt = OfficePaths.position(who(cafe, (a) => a.activity == ActivityKind.cafeTable).spotNode!)!;
+      final chatAt = OfficePaths.position(who(chat, (a) => a.activity == ActivityKind.chat).spotNode!)!;
+
+      await tester.pumpWidget(testApp(
+        Scaffold(
+          body: Row(
+            children: [
+              cell(idle, characters: characters, bg: bg, zoom: 3.5, crowd: sofa, center: sofaAt.translate(0, 40)),
+              cell(idle, characters: characters, bg: bg, zoom: 3.5, crowd: stools, center: const Offset(322, 560)),
+              cell(idle, characters: characters, bg: bg, zoom: 3.5, crowd: cafe, center: cafeAt.translate(0, -10)),
+              cell(idle, characters: characters, bg: bg, zoom: 3.5, crowd: chat, center: chatAt.translate(30, 0)),
+            ],
+          ),
+        ),
+        locale: const Locale('th'),
+        fonts: true,
+      ));
+      await tester.pump();
+      await tester.pump();
+      await expectLater(
+        find.byType(Scaffold),
+        matchesGoldenFile('goldens/characters_idle_life.png'),
+      );
+    }, skip: !goldenFontsAvailable);
+
+    testWidgets('video desk: sprite is character 09, nothing hides in the picture', (tester) async {
+      tester.view.physicalSize = const Size(cellW * 2, cellH);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final bg = await tester.runAsync(loadOfficeBg);
+      final characters = await tester.runAsync(loadCharacterPainter);
+      final snap = OfficeSnapshot(
+        tasks: const [],
+        statusByKey: {for (final a in StudioRoster.all) a.key: AgentStatus.idle},
+      );
+      final video = OfficeLayout.seatOf('video');
+      await tester.pumpWidget(testApp(
+        Scaffold(
+          body: Row(
+            children: [
+              // left: the picture alone (no characters at all)
+              cell(snap, characters: const _NoCharacters(), bg: bg, zoom: 4, center: video.sitFeet.translate(0, 20)),
+              // right: with the real sprites
+              cell(snap, characters: characters, bg: bg, zoom: 4, center: video.sitFeet.translate(0, 20)),
+            ],
+          ),
+        ),
+        locale: const Locale('th'),
+        fonts: true,
+      ));
+      await tester.pump();
+      await tester.pump();
+      await expectLater(
+        find.byType(Scaffold),
+        matchesGoldenFile('goldens/characters_video_desk.png'),
+      );
+    }, skip: !goldenFontsAvailable);
   });
+}
+
+/// Draws nothing: shows the background picture on its own.
+class _NoCharacters extends OfficeCharacterPainter {
+  const _NoCharacters();
+  @override
+  void paint(Canvas canvas, String agentKey, AgentStatus? status, Rect box, CharacterPose pose,
+      {double? walkPhase}) {}
 }

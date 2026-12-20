@@ -4,6 +4,7 @@ import 'dart:ui';
 import '../core/studio_roster.dart';
 import '../services/agent_activity_hub.dart' show TaskState;
 import '../widgets/agent_group/group_chat_coordinator.dart' show AgentStatus;
+import 'office_activities.dart';
 import 'office_paths.dart';
 import 'office_snapshot.dart';
 
@@ -53,6 +54,31 @@ class OfficeActor {
   double _stay = 0;
   String? _spot;
 
+  // ── patrol (QA / PM / fortune teller) ──
+  /// Stops still to make on the current patrol, after the one being walked to.
+  final List<_Stop> _stops = [];
+  bool _patrol = false;
+  double _patrolCalm = 0;
+  double _patrolLimit = 0;
+  double _sinceVisit = 0;
+  double _visitLimit = 0;
+  int _tourIndex = 0;
+
+  /// Roster key of the colleague being visited right now (standing beside the
+  /// desk), else null. Simulation only unless a real task asked for the visit.
+  String? inspecting;
+
+  /// The stop being walked to / stood at (null when not on an outing).
+  _Stop? _cur;
+
+  /// What the actor is doing at its spot right now (sofa, pouf, cafe…), or
+  /// null while walking or at a plain stroll spot.
+  ActivityKind? activity;
+
+  /// Chat partner (roster key) while a chat pair is under way.
+  String? _partner;
+  double _waited = 0;
+
   /// Brief of the task being handed over (delivering / handing over only).
   String? brief;
 
@@ -68,9 +94,16 @@ class OfficeActor {
       mode == ActorMode.delivering ||
       mode == ActorMode.returning;
   bool get isWanderer =>
-      mode == ActorMode.toSpot ||
-      mode == ActorMode.atSpot ||
-      (mode == ActorMode.toSeat && _wanderReturn);
+      !_patrol &&
+      (mode == ActorMode.toSpot ||
+          mode == ActorMode.atSpot ||
+          (mode == ActorMode.toSeat && _wanderReturn));
+
+  /// Path node of the spot being walked to / stood at, or null.
+  String? get spotNode => _cur?.node;
+
+  /// True while walking a QA / PM / fortune-teller patrol (not a stroll).
+  bool get patrolling => _patrol;
 
   bool _wanderReturn = false;
 
@@ -90,6 +123,13 @@ class OfficeActor {
 /// * When a task really starts running (first seen as running in the hub) the
 ///   coordinator carries it to the receiver's desk along the walkways.
 ///
+/// Patrols (animation, not work): the QA lead walks round the other desks,
+/// the PM strolls in the management room and now and then visits another
+/// room, the fortune teller walks about her room. The visiting parts are a
+/// **simulation** and run only on mock data (`snapshot.isMock`) or when
+/// [requestVisit] asks for them, so a real task can drive them later. The UI
+/// must never present a simulated visit as real checking.
+///
 /// Everything moves along [OfficePaths]; [random] can be seeded for tests.
 class OfficeCrowd {
   /// Picture pixels per second.
@@ -98,6 +138,14 @@ class OfficeCrowd {
   final double maxCalm;
   final int maxWanderers;
   final math.Random random;
+
+  /// Calm seconds (min, max) before a patrol, per roster key.
+  final Map<String, (double, double)> patrolCalm;
+
+  /// PM: seconds (min, max) between visits to another room (simulation).
+  final (double, double) pmVisitEvery;
+
+  static const Set<String> patrolRoles = {'qa', 'pm', 'fortune'};
 
   final Map<String, OfficeActor> _actors = {
     for (final a in StudioRoster.all) a.key: OfficeActor(a.key),
@@ -116,7 +164,9 @@ class OfficeCrowd {
     this.walkSpeed = 150,
     this.minCalm = 20,
     this.maxCalm = 40,
-    this.maxWanderers = 2,
+    this.maxWanderers = 3,
+    this.patrolCalm = const {'qa': (3, 6), 'pm': (5, 9), 'fortune': (2, 4)},
+    this.pmVisitEvery = (60, 120),
     math.Random? random,
   }) : random = random ?? math.Random();
 
@@ -169,8 +219,120 @@ class OfficeCrowd {
       _step(a, dt);
     }
     _startDelivery();
+    _startPatrols(dt);
     _startWander();
   }
+
+  // ── patrols ──
+
+  /// Hook for later: send [fromKey] to stand beside [toKey]'s desk for a few
+  /// seconds, then back. A real task (e.g. QA reviewing a result) can call
+  /// this; the simulation calls it too. Returns false if it cannot start now
+  /// (not at home, busy, or no route).
+  bool requestVisit(String fromKey, String toKey, {double stay = 3}) {
+    final a = _actors[fromKey];
+    if (a == null || !a.sitting || fromKey == toKey) return false;
+    return _startPatrol(a, [_Stop(OfficePaths.standNode(toKey), stay, target: toKey)]);
+  }
+
+  bool _startPatrol(OfficeActor a, List<_Stop> stops) {
+    if (stops.isEmpty) return false;
+    final first = stops.first;
+    final ids = OfficePaths.route(a.seatId, first.node);
+    if (ids == null) return false;
+    a
+      .._stops.clear()
+      .._stops.addAll(stops.skip(1))
+      .._patrol = true
+      .._spot = first.node
+      .._stay = first.stay
+      ..inspecting = null
+      .._cur = first;
+    _begin(a, ids, ActorMode.toSpot);
+    return true;
+  }
+
+  void _startPatrols(double dt) {
+    for (final key in patrolRoles) {
+      final a = _actors[key]!;
+      if (!a.sitting) continue;
+      final s = _status[key];
+      // The fortune teller has no work status of her own: she only stops
+      // walking when a working or problem status is reported.
+      final ok = key == 'fortune' ? (s == null || _mayRoam(s)) : _mayRoam(s);
+      if (!ok) {
+        a._patrolCalm = 0;
+        continue;
+      }
+      a._patrolCalm += dt;
+      if (key == 'pm') a._sinceVisit += dt;
+      if (a._patrolLimit == 0) a._patrolLimit = _drawPatrolCalm(key);
+      if (a._patrolCalm < a._patrolLimit) continue;
+      a._patrolCalm = 0;
+      a._patrolLimit = _drawPatrolCalm(key);
+      _startPatrol(a, _planFor(a));
+    }
+  }
+
+  double _drawPatrolCalm(String key) {
+    final (lo, hi) = patrolCalm[key] ?? (10, 20);
+    return lo + random.nextDouble() * (hi - lo);
+  }
+
+  List<_Stop> _planFor(OfficeActor a) {
+    double stay(double lo, double hi) => lo + random.nextDouble() * (hi - lo);
+    switch (a.key) {
+      case 'qa':
+        // Simulation only: walk round two or three colleagues, longest-unseen
+        // first.
+        if (!_mock) return const [];
+        final others = [
+          for (final s in StudioRoster.all)
+            if (s.key != 'qa') s.key,
+        ];
+        return [
+          for (var i = 0; i < 2 + random.nextInt(2); i++)
+            () {
+              final k = others[a._tourIndex++ % others.length];
+              return _Stop(OfficePaths.standNode(k), stay(2.5, 3.5), target: k);
+            }(),
+        ];
+      case 'pm':
+        final spots = ['pm_w1', 'pm_w2'];
+        final plan = <_Stop>[
+          for (var i = 0; i < 1 + random.nextInt(2); i++)
+            _Stop(spots[random.nextInt(spots.length)], stay(3, 5)),
+        ];
+        if (_mock) {
+          if (a._visitLimit == 0) a._visitLimit = _drawVisit();
+          if (a._sinceVisit >= a._visitLimit) {
+            a._sinceVisit = 0;
+            a._visitLimit = _drawVisit();
+            final others = [
+              for (final s in StudioRoster.all)
+                if (s.key != 'pm') s.key,
+            ];
+            final k = others[random.nextInt(others.length)];
+            plan.add(_Stop(OfficePaths.standNode(k), 3, target: k));
+          }
+        }
+        return plan;
+      default: // fortune teller: walk about her room
+        const spots = ['e2', 'st_fortune', 'e3'];
+        var last = '';
+        return [
+          for (var i = 0; i < 2 + random.nextInt(3); i++)
+            () {
+              final options = spots.where((s) => s != last).toList();
+              last = options[random.nextInt(options.length)];
+              return _Stop(last, stay(1.5, 3.5));
+            }(),
+        ];
+    }
+  }
+
+  double _drawVisit() =>
+      pmVisitEvery.$1 + random.nextDouble() * (pmVisitEvery.$2 - pmVisitEvery.$1);
 
   // ── decisions ──
 
@@ -191,28 +353,201 @@ class OfficeCrowd {
     _begin(serve, ids, ActorMode.delivering);
   }
 
+  // ── idle life (decoration only) ──
+
+  /// Spot node → roster key that has reserved it, so nobody shares a spot.
+  final Map<String, String> _taken = {};
+
+  /// True while [key] stands or lies at an activity spot together with
+  /// somebody else of the same group (a chat pair, two on the poufs, two at
+  /// the cafe table): the UI shows a "..." bubble. It is a picture, not a
+  /// real conversation.
+  bool isChatting(String key) {
+    final a = _actors[key];
+    final cur = a?._cur;
+    if (a == null || cur == null || a.mode != ActorMode.atSpot) return false;
+    final group = _spotGroup(cur.node);
+    if (group == null) return false;
+    for (final o in _actors.values) {
+      if (o == a || o.mode != ActorMode.atSpot) continue;
+      final oc = o._cur;
+      if (oc != null && _spotGroup(oc.node) == group) {
+        if (cur.kind != ActivityKind.chat || a._partner == o.key) return true;
+      }
+    }
+    return false;
+  }
+
+  String? _spotGroup(String node) {
+    for (final s in OfficeActivities.spots) {
+      if (s.node == node) return s.group;
+    }
+    return null;
+  }
+
+  void _release(OfficeActor a) =>
+      _taken.removeWhere((_, owner) => owner == a.key);
+
+  double _drawStay(ActivityKind k) {
+    final (lo, hi) = OfficeActivities.stay[k]!;
+    return lo + random.nextDouble() * (hi - lo);
+  }
+
+  List<ActivitySpot> _freeSpots(ActivityKind kind) => [
+        for (final s in OfficeActivities.spots)
+          if (s.kind == kind && !_taken.containsKey(s.node)) s,
+      ];
+
+  /// PM and the fortune teller have their own patrols; QA patrols on sample
+  /// data and takes ordinary breaks on real data.
+  bool _idleLifeAllowed(String key) =>
+      key == 'qa' ? !_mock : !patrolRoles.contains(key);
+
+  bool _canStart(OfficeActor a) =>
+      a.sitting &&
+      a._calmLimit > 0 &&
+      _mayRoam(_status[a.key]) &&
+      _idleLifeAllowed(a.key) &&
+      !(a.key == StudioRoster.serve.key && (_delivery != null || _deliveries.isNotEmpty));
+
   void _startWander() {
-    if (_mock) return;
     var roaming = wandererCount;
     for (final a in _actors.values) {
       if (roaming >= maxWanderers) return;
-      if (!a.sitting || a._calmLimit == 0 || a.calm < a._calmLimit) continue;
-      if (!_mayRoam(_status[a.key])) continue;
-      if (a.key == StudioRoster.serve.key && (_delivery != null || _deliveries.isNotEmpty)) {
+      if (!_canStart(a) || a.calm < a._calmLimit) continue;
+      final started = _launchActivity(a, maxWanderers - roaming);
+      if (started == 0) {
+        // nothing free right now: look again after a short while
+        a.calm = a._calmLimit * 0.7;
         continue;
       }
-      final spot = OfficePaths.wanderSpots[random.nextInt(OfficePaths.wanderSpots.length)];
-      final ids = OfficePaths.route(a.seatId, spot);
-      if (ids == null) continue;
-      a._spot = spot;
-      a._stay = 4 + random.nextDouble() * 4;
-      _begin(a, ids, ActorMode.toSpot);
-      roaming++;
+      roaming += started;
     }
+  }
+
+  /// Picks a weighted random activity for [a] and sends it out. Returns how
+  /// many actors left their desk (0, 1, or 2 for a chat pair).
+  int _launchActivity(OfficeActor a, int slots) {
+    final options = <ActivityKind, double>{};
+    final strollSpots = [
+      for (final s in OfficePaths.wanderSpots)
+        if (!_taken.containsKey(s)) s,
+    ];
+    if (strollSpots.isNotEmpty) options[ActivityKind.stroll] = OfficeActivities.weights[ActivityKind.stroll]!;
+    if (_freeSpots(ActivityKind.sofa).isNotEmpty) {
+      options[ActivityKind.sofa] = OfficeActivities.weights[ActivityKind.sofa]!;
+    }
+    if (_freeSpots(ActivityKind.stool).isNotEmpty) {
+      options[ActivityKind.stool] = OfficeActivities.weights[ActivityKind.stool]!;
+    }
+    if (_freeSpots(ActivityKind.cafeOrder).isNotEmpty &&
+        _freeSpots(ActivityKind.cafeTable).isNotEmpty) {
+      options[ActivityKind.cafeOrder] = OfficeActivities.weights[ActivityKind.cafeOrder]!;
+    }
+    final partner = slots >= 2 ? _choosePartner(a) : null;
+    final pair = partner == null ? null : _freePair();
+    if (partner != null && pair != null) {
+      options[ActivityKind.chat] = OfficeActivities.weights[ActivityKind.chat]!;
+    }
+    if (options.isEmpty) return 0;
+
+    var pick = random.nextDouble() * options.values.fold<double>(0, (s, w) => s + w);
+    var kind = options.keys.first;
+    for (final e in options.entries) {
+      pick -= e.value;
+      kind = e.key;
+      if (pick <= 0) break;
+    }
+
+    switch (kind) {
+      case ActivityKind.stroll:
+        final spot = strollSpots[random.nextInt(strollSpots.length)];
+        return _send(a, [_Stop(spot, _drawStay(kind), kind: kind)]) ? 1 : 0;
+      case ActivityKind.sofa:
+      case ActivityKind.stool:
+        final spots = _freeSpots(kind);
+        final s = spots[random.nextInt(spots.length)];
+        return _send(a, [_Stop(s.node, _drawStay(kind), kind: kind, facing: s.facing)]) ? 1 : 0;
+      case ActivityKind.cafeOrder:
+        final o = _freeSpots(ActivityKind.cafeOrder).first;
+        final tables = _freeSpots(ActivityKind.cafeTable);
+        final tb = tables[random.nextInt(tables.length)];
+        return _send(a, [
+          _Stop(o.node, _drawStay(ActivityKind.cafeOrder), kind: ActivityKind.cafeOrder, facing: o.facing),
+          _Stop(tb.node, _drawStay(ActivityKind.cafeTable), kind: ActivityKind.cafeTable, facing: tb.facing),
+        ])
+            ? 1
+            : 0;
+      case ActivityKind.chat:
+        final p = partner!;
+        final (n1, n2) = pair!;
+        final stay = _drawStay(ActivityKind.chat);
+        final s1 = OfficeActivities.spot(n1), s2 = OfficeActivities.spot(n2);
+        a._partner = p.key;
+        p._partner = a.key;
+        final ok1 = _send(a, [_Stop(n1, stay, kind: kind, facing: s1.facing)]);
+        final ok2 = ok1 && _send(p, [_Stop(n2, stay, kind: kind, facing: s2.facing)]);
+        if (!ok2) {
+          if (ok1) _recall(a);
+          a._partner = null;
+          p._partner = null;
+          return ok1 ? 1 : 0;
+        }
+        return 2;
+      case ActivityKind.cafeTable:
+        return 0;
+    }
+  }
+
+  OfficeActor? _choosePartner(OfficeActor a) {
+    final candidates = [
+      for (final o in _actors.values)
+        if (o != a && _canStart(o) && o._partner == null) o,
+    ];
+    if (candidates.isEmpty) return null;
+    return candidates[random.nextInt(candidates.length)];
+  }
+
+  (String, String)? _freePair() {
+    final free = [
+      for (final p in OfficeActivities.chatPairs)
+        if (!_taken.containsKey(p.$1) && !_taken.containsKey(p.$2)) p,
+    ];
+    if (free.isEmpty) return null;
+    final p = free[random.nextInt(free.length)];
+    return random.nextBool() ? p : (p.$2, p.$1);
+  }
+
+  /// Reserves the stops and starts walking to the first one.
+  bool _send(OfficeActor a, List<_Stop> stops) {
+    final first = stops.first;
+    final ids = OfficePaths.route(a.seatId, first.node);
+    if (ids == null) return false;
+    for (final s in stops) {
+      _taken[s.node] = a.key;
+    }
+    a
+      .._stops.clear()
+      .._stops.addAll(stops.skip(1))
+      .._spot = first.node
+      .._stay = first.stay
+      .._cur = first
+      .._waited = 0
+      ..activity = null
+      ..inspecting = null;
+    _begin(a, ids, ActorMode.toSpot);
+    return true;
   }
 
   /// Turn around on the current edge and go back to the chair.
   void _recall(OfficeActor a) {
+    a
+      .._stops.clear()
+      ..inspecting = null
+      ..activity = null
+      .._cur = null
+      .._partner = null;
+    _release(a);
     final e = a.edge;
     if (e == null) {
       // standing at a spot: route from the spot
@@ -266,8 +601,45 @@ class OfficeCrowd {
       case ActorMode.sitting:
         if (a._calmLimit > 0 && _mayRoam(_status[a.key])) a.calm += dt;
       case ActorMode.atSpot:
+        final cur = a._cur;
+        if (cur?.kind == ActivityKind.chat) {
+          // Wait for the partner; give up if it never comes.
+          final p = a._partner == null ? null : _actors[a._partner!];
+          final coming = p != null &&
+              p._partner == a.key &&
+              (p.mode == ActorMode.toSpot || p.mode == ActorMode.atSpot);
+          final here = coming && p.mode == ActorMode.atSpot;
+          if (!coming) {
+            a._stay = 0;
+          } else if (!here) {
+            a._waited += dt;
+            if (a._waited > OfficeActivities.chatWaitLimit) a._stay = 0;
+            break;
+          }
+        }
         a._stay -= dt;
-        if (a._stay <= 0) {
+        if (a._stay <= 0 && a._stops.isNotEmpty) {
+          final next = a._stops.removeAt(0);
+          final ids = OfficePaths.route(a._spot!, next.node);
+          a
+            ..inspecting = null
+            ..activity = null;
+          if (ids != null) {
+            a
+              .._spot = next.node
+              .._stay = next.stay
+              .._cur = next;
+            _begin(a, ids, ActorMode.toSpot);
+          } else {
+            a._stops.clear();
+          }
+        } else if (a._stay <= 0) {
+          a
+            ..inspecting = null
+            ..activity = null
+            .._cur = null
+            .._partner = null;
+          _release(a);
           final ids = OfficePaths.route(a._spot!, a.seatId);
           if (ids != null) {
             _begin(a, ids, ActorMode.toSeat);
@@ -316,6 +688,11 @@ class OfficeCrowd {
     switch (a.mode) {
       case ActorMode.toSpot:
         a.mode = ActorMode.atSpot;
+        a.inspecting = a._cur?.target;
+        a.activity = a._cur?.kind == ActivityKind.stroll ? null : a._cur?.kind;
+        final facing = a._cur?.facing ?? 0;
+        if (facing != 0) a.facingLeft = facing < 0;
+        a.walkPhase = 0;
       case ActorMode.toSeat:
       case ActorMode.returning:
         final wasReturning = a.mode == ActorMode.returning;
@@ -325,7 +702,13 @@ class OfficeCrowd {
           ..brief = null
           ..calm = 0
           .._calmLimit = _mayRoam(_status[a.key]) ? _drawCalm() : 0
-          .._wanderReturn = false;
+          .._wanderReturn = false
+          .._patrol = false
+          ..inspecting = null
+          ..activity = null
+          .._cur = null
+          .._partner = null;
+        _release(a);
         a.walkPhase = 0;
         if (wasReturning) _delivery = null;
       case ActorMode.delivering:
@@ -335,6 +718,19 @@ class OfficeCrowd {
         break;
     }
   }
+}
+
+class _Stop {
+  final String node;
+  final double stay;
+
+  /// Roster key whose desk this stop is beside, if it is a visit.
+  final String? target;
+  final ActivityKind kind;
+
+  /// -1 look left, 1 look right, 0 front.
+  final int facing;
+  _Stop(this.node, this.stay, {this.target, this.kind = ActivityKind.stroll, this.facing = 0});
 }
 
 class _Delivery {
