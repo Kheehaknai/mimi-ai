@@ -44,6 +44,7 @@ class OfficeLayout {
     ),
     SeatSpec(
       agent: 'tcas',
+      tagDy: 15,
       anchor: Offset(745 / imageW, 556 / imageH),
       sit: Offset(740 / imageW, 554 / imageH),
       clipY: 525 / imageH,
@@ -68,6 +69,7 @@ class OfficeLayout {
     ),
     SeatSpec(
       agent: 'travel',
+      tagDy: 15,
       anchor: Offset(244 / imageW, 890 / imageH),
       sit: Offset(238 / imageW, 854 / imageH),
       clipY: 834 / imageH,
@@ -84,12 +86,12 @@ class OfficeLayout {
     ),
     SeatSpec(
       agent: 'video',
-      // Sits on the stool in front of the desk (not behind it) so the camera
-      // and the headphones round his neck are not hidden by the desk.
-      anchor: Offset(1060 / imageW, 916 / imageH),
-      sit: Offset(1060 / imageW, 914 / imageH),
-      clipY: 892 / imageH,
-      tap: Rect.fromLTRB(1015 / imageW, 800 / imageH, 1110 / imageW, 935 / imageH),
+      // Behind the desk like dev / graphic; the clip line is a little lower
+      // than theirs so the camera and the headphones round his neck show.
+      anchor: Offset(1020 / imageW, 896 / imageH),
+      sit: Offset(1023 / imageW, 866 / imageH),
+      clipY: 852 / imageH,
+      tap: Rect.fromLTRB(1005 / imageW, 760 / imageH, 1100 / imageW, 905 / imageH),
     ),
     // Production: two desks in the top-left room.
     SeatSpec(
@@ -126,7 +128,9 @@ class OfficeLayout {
     RoomLabel(StudioGroup.frontOffice, Offset(700 / imageW, 600 / imageH)),
     RoomLabel(StudioGroup.advisor, Offset(215 / imageW, 712 / imageH)),
     RoomLabel(StudioGroup.management, Offset(545 / imageW, 735 / imageH)),
-    RoomLabel(StudioGroup.advisor, Offset(1040 / imageW, 712 / imageH)),
+    // Video + fortune teller room (the owner has not confirmed the name).
+    RoomLabel(StudioGroup.advisor, Offset(1040 / imageW, 712 / imageH),
+        titleTh: 'สตูดิโอวิดีโอ & ดวง', titleEn: 'Video & Fortune Studio'),
   ];
 
   static SeatSpec seatOf(String agentKey) =>
@@ -157,6 +161,10 @@ class SeatSpec {
   /// Everything below this y fraction is cut (hidden behind the desk).
   final double clipY;
 
+  /// Extra pixels the name tag hangs lower, so two neighbours' tags do not
+  /// cover each other.
+  final double tagDy;
+
   /// True for someone who has no chair: shown standing at [sit] when at home.
   final bool stands;
 
@@ -179,6 +187,7 @@ class SeatSpec {
     this.screen,
     this.scale = 1,
     this.stands = false,
+    this.tagDy = 0,
   });
 
   /// Figure height in picture pixels.
@@ -191,7 +200,11 @@ class SeatSpec {
 class RoomLabel {
   final StudioGroup group;
   final Offset at;
-  const RoomLabel(this.group, this.at);
+
+  /// Sign text that replaces the department name (Thai / English), if set.
+  final String? titleTh;
+  final String? titleEn;
+  const RoomLabel(this.group, this.at, {this.titleTh, this.titleEn});
 }
 
 /// Zoom and pan over the picture. [zoom] 1 = whole picture visible; the

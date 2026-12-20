@@ -422,7 +422,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     final isRunning = running.containsKey(spec.name);
     if (vp.zoom >= OfficeGame.nameZoom || isRunning || carrying) {
       final base = vp.toScreen(feetImg);
-      _pill(canvas, spec.name, Offset(base.dx, base.dy + 6),
+      _pill(canvas, spec.name, Offset(base.dx, base.dy + 6 + seat.tagDy),
           fill: OfficePalette.nameTagFill,
           border: color,
           textColor: OfficePalette.nameTagText,
@@ -433,7 +433,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
       if (brief != null) {
         var text = brief.replaceAll('\n', ' ');
         if (text.length > 26) text = '${text.substring(0, 26)}…';
-        _pill(canvas, text, Offset(base.dx, base.dy + 26),
+        _pill(canvas, text, Offset(base.dx, base.dy + 26 + seat.tagDy),
             fill: OfficePalette.nameTagFill,
             border: OfficePalette.task(TaskState.running),
             textColor: OfficePalette.briefTagText,
@@ -447,7 +447,10 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
       label.at.dx * OfficeLayout.imageW,
       label.at.dy * OfficeLayout.imageH,
     ));
-    _pill(canvas, game.strings.groupName(label.group), at,
+    _pill(
+        canvas,
+        (game.strings.th ? label.titleTh : label.titleEn) ?? game.strings.groupName(label.group),
+        at,
         fill: OfficePalette.roomSignFill,
         border: OfficePalette.zone(label.group),
         textColor: OfficePalette.roomSignText,
