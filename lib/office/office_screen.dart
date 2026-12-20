@@ -67,6 +67,8 @@ class _OfficeScreenState extends State<OfficeScreen> {
       backgroundColor: OfficePalette.pageBackground,
       // AppBar colors come from the app theme (lane C) so all tabs match.
       appBar: AppBar(title: Text(s.officeTitle)),
+      // Left side: the zoom buttons sit in the bottom-right corner.
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       floatingActionButton: widget.onCommandTeam == null
           ? null
           : FloatingActionButton.extended(
