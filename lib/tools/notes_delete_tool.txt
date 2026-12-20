@@ -1,1 +1,1 @@
-用户说某篇笔记不要了，你就用它来删。需要提供笔记 id，删之前如果不确认可以先用 notes_read 让 ta 看一眼内容、防止误删。
+Use this when the user says a note is no longer needed: it deletes the note. You need the note id. If you are unsure, first use notes_read to show them the content, to avoid deleting by mistake.

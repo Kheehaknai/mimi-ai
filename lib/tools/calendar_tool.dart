@@ -37,12 +37,12 @@ abstract class _CalendarBase extends AgentTool {
           'startMs': s,
           'endMs': e,
         }) ??
-        '查询失败';
+        'Query failed';
   }
 
   Future<String> add(Map<String, dynamic> args) async {
     final t = args['title'] as String?;
-    if (t == null || t.isEmpty) return '错误: 请提供事件标题';
+    if (t == null || t.isEmpty) return 'Error: please provide an event title';
     int s, e;
     final ds = args['date'] as String?;
     final ts = args['time'] as String?;
@@ -52,7 +52,7 @@ abstract class _CalendarBase extends AgentTool {
         s = dt.millisecondsSinceEpoch;
         e = dt.add(const Duration(hours: 1)).millisecondsSinceEpoch;
       } catch (_) {
-        return '日期格式错误，请用 YYYY-MM-DD，如 2026-06-15';
+        return 'Invalid date format. Use YYYY-MM-DD, e.g. 2026-06-15';
       }
     } else {
       s = (args['start_ms'] as num?)?.toInt() ??
@@ -65,13 +65,13 @@ abstract class _CalendarBase extends AgentTool {
           'startMs': s,
           'endMs': e,
         }) ??
-        '添加失败';
+        'Add failed';
   }
 
   Future<String> remove(Map<String, dynamic> args) async {
     final id = (args['event_id'] as num?)?.toInt();
-    if (id == null) return '错误: 请提供事件ID';
-    return await _channel.invokeMethod<String>('delete', {'id': id}) ?? '删除失败';
+    if (id == null) return 'Error: please provide an event ID';
+    return await _channel.invokeMethod<String>('delete', {'id': id}) ?? 'Delete failed';
   }
 }
 
@@ -85,24 +85,24 @@ class CalendarQueryTool extends _CalendarBase {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'start_ms': {'type': 'number', 'description': '开始毫秒时间戳'},
-      'end_ms': {'type': 'number', 'description': '结束毫秒时间戳，默认开始后7天'},
+      'start_ms': {'type': 'number', 'description': 'Start time as a millisecond timestamp'},
+      'end_ms': {'type': 'number', 'description': 'End time as a millisecond timestamp, default 7 days after start'},
       'date': {
         'type': 'string',
-        'description': '日期 YYYY-MM-DD，如 2026-06-15。优先使用此参数',
+        'description': 'Date YYYY-MM-DD, e.g. 2026-06-15. Preferred over the timestamp parameters',
       },
-      'time': {'type': 'string', 'description': '时间 HH:MM，如 10:00。默认 09:00'},
+      'time': {'type': 'string', 'description': 'Time HH:MM, e.g. 10:00. Default 09:00'},
     },
     'required': <String>[],
   };
 
   @override
   Future<String> execute(Map<String, dynamic> args) async {
-    if (!await _ensurePerm()) return '日历权限未开启，请在系统设置中允许 DWeis 访问日历。';
+    if (!await _ensurePerm()) return 'Calendar permission is not enabled. Allow calendar access for this app in System settings.';
     try {
       return await query(args);
     } catch (e) {
-      return '日历操作失败: $e';
+      return 'Calendar operation failed: $e';
     }
   }
 }
@@ -117,26 +117,26 @@ class CalendarAddTool extends _CalendarBase {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'title': {'type': 'string', 'description': '事件标题'},
-      'description': {'type': 'string', 'description': '事件描述（可选）'},
-      'start_ms': {'type': 'number', 'description': '开始毫秒时间戳'},
-      'end_ms': {'type': 'number', 'description': '结束毫秒时间戳，默认开始后1小时'},
+      'title': {'type': 'string', 'description': 'Event title'},
+      'description': {'type': 'string', 'description': 'Event description (optional)'},
+      'start_ms': {'type': 'number', 'description': 'Start time as a millisecond timestamp'},
+      'end_ms': {'type': 'number', 'description': 'End time as a millisecond timestamp, default 1 hour after start'},
       'date': {
         'type': 'string',
-        'description': '日期 YYYY-MM-DD，如 2026-06-15。优先使用此参数',
+        'description': 'Date YYYY-MM-DD, e.g. 2026-06-15. Preferred over the timestamp parameters',
       },
-      'time': {'type': 'string', 'description': '时间 HH:MM，如 10:00。默认 09:00'},
+      'time': {'type': 'string', 'description': 'Time HH:MM, e.g. 10:00. Default 09:00'},
     },
     'required': ['title'],
   };
 
   @override
   Future<String> execute(Map<String, dynamic> args) async {
-    if (!await _ensurePerm()) return '日历权限未开启，请在系统设置中允许 DWeis 访问日历。';
+    if (!await _ensurePerm()) return 'Calendar permission is not enabled. Allow calendar access for this app in System settings.';
     try {
       return await add(args);
     } catch (e) {
-      return '日历操作失败: $e';
+      return 'Calendar operation failed: $e';
     }
   }
 }
@@ -151,18 +151,18 @@ class CalendarDeleteTool extends _CalendarBase {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'event_id': {'type': 'number', 'description': '事件ID'},
+      'event_id': {'type': 'number', 'description': 'Event ID'},
     },
     'required': ['event_id'],
   };
 
   @override
   Future<String> execute(Map<String, dynamic> args) async {
-    if (!await _ensurePerm()) return '日历权限未开启，请在系统设置中允许 DWeis 访问日历。';
+    if (!await _ensurePerm()) return 'Calendar permission is not enabled. Allow calendar access for this app in System settings.';
     try {
       return await remove(args);
     } catch (e) {
-      return '日历操作失败: $e';
+      return 'Calendar operation failed: $e';
     }
   }
 }

@@ -1550,7 +1550,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ackMediaCredit =>
-      'Image and video generation in this project is powered by large models made freely available by Agnes AI.';
+      'The optional image and video generation tools of the original project use models made freely available by Agnes AI (this MIMI AI build does not enable them).';
 
   @override
   String get ackThanks =>

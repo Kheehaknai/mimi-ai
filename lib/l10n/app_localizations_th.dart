@@ -1545,7 +1545,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get ackMediaCredit =>
-      'การสร้างภาพและวิดีโอในโปรเจกต์นี้ใช้โมเดลขนาดใหญ่ที่ Agnes AI เปิดให้ใช้ฟรี';
+      'เครื่องมือสร้างภาพและวิดีโอแบบเลือกใช้ของโปรเจกต์ต้นฉบับใช้โมเดลที่ Agnes AI เปิดให้ใช้ฟรี (MIMI AI รุ่นนี้ไม่ได้เปิดใช้งานส่วนนี้)';
 
   @override
   String get ackThanks =>

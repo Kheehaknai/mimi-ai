@@ -6,6 +6,8 @@ param(
     [string]$Md,
     [string]$Output,
     [string]$Chrome,          # ระบุ path chrome.exe/msedge.exe เองถ้าหาไม่เจอ
+    [switch]$Compact,         # จัดหน้าแน่นขึ้น (ฟอนต์ 12pt) เพื่อให้เล่มสั้นลง
+    [string]$MinImageTime,    # ภาพ checkpoint1 ที่เก่ากว่าเวลานี้ (ISO) จะถูกคัดออก ค่าเริ่มต้น 2026-12-20T19:49+07:00
     [switch]$HtmlOnly,        # แค่สร้าง HTML ไว้ตรวจ ไม่พิมพ์ PDF
     [string]$LockFile,        # ถ้าระบุ จะรอ/ถือ heavy.lock ระหว่างพิมพ์
     [double]$MinFreeGB = 1.5
@@ -41,6 +43,8 @@ try {
     $a = @((Join-Path $here 'tools\md-to-pdf.mjs'), $Md, $Output)
     if ($HtmlOnly) { $a += '--html-only' }
     if ($Chrome) { $a += @('--chrome', $Chrome) }
+    if ($Compact) { $a += '--compact' }
+    if ($MinImageTime) { $a += @('--min-image-time', $MinImageTime) }
     $sw = [Diagnostics.Stopwatch]::StartNew()
     Push-Location $here
     try { & node @a; $code = $LASTEXITCODE } finally { Pop-Location }

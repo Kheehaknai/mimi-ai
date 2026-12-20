@@ -1,1 +1,1 @@
-用户说要记一篇带格式、带图片的笔记时用它——比 save_note 更丰富。支持 Markdown 排版，可以插入 base64 图片。写完告诉 ta"笔记已保存"然后问要不要预览。
+Use this when the user wants a formatted note with images; it is richer than save_note. Supports Markdown and can embed images. When done, tell the user the note is saved and ask whether they want a preview.

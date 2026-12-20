@@ -3,6 +3,6 @@
 
 /// Tool description for `plan_verify_tool`.
 const String planVerifyToolDescription = r'''
-计划里所有任务都标完 done/failed 后，用它来最终校验——确认没有遗漏、没有卡住的步骤。校验通过才能说"完成了"。这是给自己的最后一道保险：每件事都清清楚楚地了结，不留尾巴。
+After every task in the plan is marked done or failed, use this for the final check that nothing was missed and no step is stuck. Only after it passes may you say the work is complete. It is a last safeguard so everything is closed out cleanly.
 '''
 ;

@@ -64,16 +64,6 @@ class AboutView extends StatelessWidget {
                 label: currentL10n().aboutCapChat,
                 nc: nc,
               ),
-              _CapabilityItem(
-                icon: Icons.image,
-                label: currentL10n().aboutCapImage,
-                nc: nc,
-              ),
-              _CapabilityItem(
-                icon: Icons.videocam,
-                label: currentL10n().aboutCapVideo,
-                nc: nc,
-              ),
               _CapabilityItem(icon: Icons.public, label: currentL10n().aboutCapWeb, nc: nc),
               _CapabilityItem(
                 icon: Icons.bookmark_border,

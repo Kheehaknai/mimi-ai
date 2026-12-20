@@ -807,7 +807,7 @@
   "ackMission": "Through Agnes AI we want to lower the barrier to high-quality AI, so developers, creators, startups and enterprises can bring advanced AI into their products and businesses more simply, reliably and affordably.",
   "ackBelief": "We believe world-class AI should not belong to a few large institutions, but be a foundation every developer can use, every product can integrate, and every user can benefit from.",
   "ackAgnesSlogan": "Agnes AI — world-class AI for everyone.",
-  "ackMediaCredit": "Image and video generation in this project is powered by large models made freely available by Agnes AI.",
+  "ackMediaCredit": "The optional image and video generation tools of the original project use models made freely available by Agnes AI (this MIMI AI build does not enable them).",
   "ackThanks": "Thank you, Sapiens AI, for opening world-class AI to everyone.",
   "speechTitle": "Speech service",
   "speechSample": "This is a speech synthesis test to preview the current voice service.",
