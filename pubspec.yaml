@@ -54,6 +54,7 @@ flutter:
   assets:
     - .env
     - assets/agents/
+    - assets/branding/
     - assets/context/
     - assets/knowledge/
     - assets/office/
