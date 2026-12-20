@@ -52,6 +52,7 @@ const Map<String, Set<String>> shippedPromptFingerprints = {
     '1685-25045ec4',
     '2092-7d6d9659',
     '2197-626370d6',
+    '2410-55a166a3',
   },
   'dev': {
     '199-4bb9cfc4',
@@ -77,6 +78,7 @@ const Map<String, Set<String>> shippedPromptFingerprints = {
     '2523-7ab02f11',
     '2930-e7665cb8',
     '3035-5618b473',
+    '3301-b0863394',
   },
   'qa': {
     '2017-f9e8583c',
