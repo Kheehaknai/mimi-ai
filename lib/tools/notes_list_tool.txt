@@ -1,1 +1,1 @@
-当你想看看用户都记了哪些笔记的时候用这个。它会列出每篇笔记的 id、标题和内容摘要——拿到 id 之后，你就可以用 notes_read 打开某一篇看全文，或者用 notes_update / notes_delete 去改或删。
+Use this to see which notes the user has. It lists each note's id, title and a short summary. With an id you can open a note with notes_read, or change or delete it with notes_update / notes_delete.

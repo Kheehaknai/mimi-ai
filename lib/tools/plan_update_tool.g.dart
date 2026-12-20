@@ -3,6 +3,6 @@
 
 /// Tool description for `plan_update_tool`.
 const String planUpdateToolDescription = r'''
-一个任务状态发生变化时用它——开始做了就标 in_progress，做完了标 done，做不了标 blocked，失败了标 failed。每完成一步、再开始下一步，就像在清单上打勾和做下一个，让你的工作有条不紊。
+Use this when a task changes state: in_progress when started, done when finished, blocked when it cannot proceed, failed when it failed. Tick off each step and start the next so your work stays orderly.
 '''
 ;

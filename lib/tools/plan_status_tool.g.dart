@@ -3,6 +3,6 @@
 
 /// Tool description for `plan_status_tool`.
 const String planStatusToolDescription = r'''
-想看看你的任务计划整体进度怎么样时用它。会告诉你完成了多少、还剩多少、当前卡在哪一步——就像扫一眼清单确认一下"做到哪儿了"。
+Use this to see the overall progress of your task plan: how many are done, how many remain, and where you are stuck. Like glancing at a checklist to see how far along you are.
 '''
 ;

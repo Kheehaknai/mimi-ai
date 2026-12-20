@@ -25,13 +25,13 @@ abstract class _ManageNotesBase extends AgentTool {
 
   /// 格式化笔记列表为紧凑文本，方便 AI 在 update/delete 失败时快速定位 id。
   static String _formatList(List<Note> notes) {
-    if (notes.isEmpty) return '(空)';
-    final buf = StringBuffer('共 ${notes.length} 条笔记：\n\n');
+    if (notes.isEmpty) return '(empty)';
+    final buf = StringBuffer('${notes.length} notes in total:\n\n');
     for (final n in notes) {
       buf.writeln('- [id: ${n.id}] ${n.title}');
       final s = n.summary.replaceAll('\n', ' ');
-      if (s.isNotEmpty) buf.writeln('  摘要: $s');
-      buf.writeln('  创建: ${n.createdAt.toIso8601String()}');
+      if (s.isNotEmpty) buf.writeln('  Summary: $s');
+      buf.writeln('  Created: ${n.createdAt.toIso8601String()}');
     }
     return buf.toString().trim();
   }
@@ -43,7 +43,7 @@ abstract class _ManageNotesBase extends AgentTool {
 
     switch (action) {
       case 'list':
-        if (notes.isEmpty) return '当前没有任何笔记。';
+        if (notes.isEmpty) return 'There are no notes yet.';
         return _formatList(notes);
 
       case 'update':
@@ -52,9 +52,9 @@ abstract class _ManageNotesBase extends AgentTool {
 
         // 没给 id 或 id 无效 → 自动 list，让 AI 在同轮看到可用 id 后重试
         if (id == null || idx < 0) {
-          final hint = id == null ? '未提供 note_id' : '找不到 id 为 "$id" 的笔记';
+          final hint = id == null ? 'note_id was not provided' : 'no note found with id "$id"';
           final list = _formatList(notes);
-          return '$hint。当前笔记列表如下，请选择正确的 id 重新调用 notes_update：\n\n$list';
+          return '$hint. Current notes are listed below; pick a valid id and call notes_update again:\n\n$list';
         }
 
         final note = notes[idx];
@@ -66,7 +66,7 @@ abstract class _ManageNotesBase extends AgentTool {
             createdAt: note.createdAt,
           ),
         );
-        return '笔记「${(args['title'] as String?) ?? note.title}」已更新\n\n当前笔记列表（更新后）：\n${_formatList(await storage.loadAll())}';
+        return 'Note "${(args['title'] as String?) ?? note.title}" updated\n\nCurrent notes (after update):\n${_formatList(await storage.loadAll())}';
 
       case 'delete':
         final id = args['note_id'] as String?;
@@ -76,13 +76,13 @@ abstract class _ManageNotesBase extends AgentTool {
 
         // 没给 id 或 id 无效 → 自动 list
         if (note == null) {
-          final hint = id == null ? '未提供 note_id' : '找不到 id 为 "$id" 的笔记';
+          final hint = id == null ? 'note_id was not provided' : 'no note found with id "$id"';
           final list = _formatList(notes);
-          return '$hint。当前笔记列表如下，请选择正确的 id 重新调用 notes_delete：\n\n$list';
+          return '$hint. Current notes are listed below; pick a valid id and call notes_delete again:\n\n$list';
         }
 
         await storage.remove(id!);
-        return '笔记「${note.title}」已删除\n\n当前笔记列表（删除后）：\n${_formatList(await storage.loadAll())}';
+        return 'Note "${note.title}" deleted\n\nCurrent notes (after delete):\n${_formatList(await storage.loadAll())}';
 
       case 'read':
         final id = args['note_id'] as String?;
@@ -92,23 +92,23 @@ abstract class _ManageNotesBase extends AgentTool {
 
         // 没给 id 或 id 无效 → 自动 list，让 AI 在同轮看到可用 id 后重试
         if (note == null) {
-          final hint = id == null ? '未提供 note_id' : '找不到 id 为 "$id" 的笔记';
+          final hint = id == null ? 'note_id was not provided' : 'no note found with id "$id"';
           final list = _formatList(notes);
-          return '$hint。当前笔记列表如下，请选择正确的 id 重新调用 notes_read：\n\n$list';
+          return '$hint. Current notes are listed below; pick a valid id and call notes_read again:\n\n$list';
         }
 
         final buf = StringBuffer();
-        buf.writeln('笔记「${note.title}」(id: ${note.id})');
+        buf.writeln('Note "${note.title}" (id: ${note.id})');
         final updated = note.updatedAt != note.createdAt
-            ? '｜更新: ${note.updatedAt.toIso8601String()}'
+            ? ' | Updated: ${note.updatedAt.toIso8601String()}'
             : '';
-        buf.writeln('创建: ${note.createdAt.toIso8601String()}$updated');
+        buf.writeln('Created: ${note.createdAt.toIso8601String()}$updated');
         buf.writeln();
         buf.write(note.content);
         return buf.toString();
 
       default:
-        return '错误: 未知操作 "$action"，支持的操作: list / read / update / delete';
+        return 'Error: unknown action "$action". Supported: list / read / update / delete';
     }
   }
 }
@@ -143,7 +143,7 @@ class NotesReadTool extends _ManageNotesBase {
     'properties': {
       'note_id': {
         'type': 'string',
-        'description': '要读取的笔记 id（从 notes_list 结果获取）',
+        'description': 'Id of the note to read (from the notes_list result)',
       },
     },
     'required': ['note_id'],
@@ -164,12 +164,12 @@ class NotesUpdateTool extends _ManageNotesBase {
     'properties': {
       'note_id': {
         'type': 'string',
-        'description': '要修改的笔记 id（从 notes_list 结果获取）',
+        'description': 'Id of the note to modify (from the notes_list result)',
       },
-      'title': {'type': 'string', 'description': '修改后的新标题（可选）'},
+      'title': {'type': 'string', 'description': 'New title (optional)'},
       'content': {
         'type': 'string',
-        'description': '修改后的新正文，支持 Markdown（可选）',
+        'description': 'New body, Markdown supported (optional)',
       },
     },
     'required': ['note_id'],
@@ -190,7 +190,7 @@ class NotesDeleteTool extends _ManageNotesBase {
     'properties': {
       'note_id': {
         'type': 'string',
-        'description': '要删除的笔记 id（从 notes_list 结果获取）',
+        'description': 'Id of the note to delete (from the notes_list result)',
       },
     },
     'required': ['note_id'],
