@@ -54,8 +54,8 @@ class OfficePaths {
     'hB': Offset(890, 395),
     // corridor 1 and bottom-left room (advisors)
     'k1a': Offset(465, 885),
-    'k1b': Offset(455, 945),
-    'l1d': Offset(450, 1100),
+    'k1b': Offset(451, 945),
+    'l1d': Offset(449, 1100),
     'dC': Offset(436, 885),
     'c_n1': Offset(378, 795),
     'c_n2': Offset(110, 795),

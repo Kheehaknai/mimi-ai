@@ -293,7 +293,7 @@ class _OfficeViewState extends State<OfficeView> {
                           );
                           if (spec != null) _openDetails(spec);
                         },
-                        child: ClipRect(child: GameWidget(game: _game!)),
+                        child: ClipRect(child: RepaintBoundary(child: GameWidget(game: _game!))),
                       ),
                     ),
                   ),

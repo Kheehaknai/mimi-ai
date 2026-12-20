@@ -3,7 +3,8 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
-import 'package:flutter/painting.dart' show TextStyle, FontWeight;
+import 'package:flutter/painting.dart'
+    show FontWeight, TextDirection, TextPainter, TextSpan, TextStyle;
 
 import '../core/studio_roster.dart';
 import '../services/agent_activity_hub.dart' show TaskState;
@@ -98,6 +99,24 @@ class OfficeGame extends FlameGame {
 }
 
 class _OfficeScene extends Component with HasGameReference<OfficeGame> {
+  /// Laid-out tag texts, reused every frame (text layout is the costliest part
+  /// of drawing a tag). Cleared when it grows, e.g. during a long pinch zoom.
+  final Map<String, TextPainter> _tagText = {};
+
+  TextPainter _tagPainter(String text, double size, Color c, bool bold) {
+    final key = '$text|${size.toStringAsFixed(2)}|${c.toARGB32()}|$bold|${game.fontFamily}';
+    var tp = _tagText[key];
+    if (tp == null) {
+      if (_tagText.length > 150) _tagText.clear();
+      tp = TextPainter(
+        text: TextSpan(text: text, style: _style(size, c, bold: bold)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      _tagText[key] = tp;
+    }
+    return tp;
+  }
+
   TextStyle _style(double size, Color c, {bool bold = false}) => TextStyle(
         fontSize: size,
         color: c,
@@ -419,8 +438,8 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     bool bold = false,
     double borderWidth = 1.2,
   }) {
-    final tp = TextPaint(style: _style(size, textColor, bold: bold));
-    final w = tp.getLineMetrics(text).width + 14;
+    final tp = _tagPainter(text, size, textColor, bold);
+    final w = tp.width + 14;
     final h = size + 8;
     // Room signs are centered on [at]; tags hang below it. Both use the same
     // box: top-left = at - (w/2, h/2) for signs, at - (w/2, 0) for tags.
@@ -440,7 +459,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
         ..strokeWidth = borderWidth
         ..color = border,
     );
-    tp.render(canvas, text, Vector2(rect.left + 7, rect.top + 3.5));
+    tp.paint(canvas, Offset(rect.left + 7, rect.top + 3.5));
   }
 
   void _paintDebug(Canvas canvas) {

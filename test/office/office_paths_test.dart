@@ -41,6 +41,27 @@ void main() {
     }
   });
 
+  test('feet clearance: the walker\'s feet band never touches an obstacle', () {
+    // A figure is drawn on top of the (flat) picture, so it only looks right
+    // while its feet stay clear of every obstacle: furniture north of the
+    // feet is behind the figure, furniture south of them never overlaps it.
+    const halfFoot = 9.0, band = 3.0;
+    final bad = <String>[];
+    for (final e in OfficePaths.edges) {
+      if (OfficePaths.isSitEdge(e)) continue;
+      final a = OfficePaths.position(e.$1)!;
+      final b = OfficePaths.position(e.$2)!;
+      for (final r in OfficePaths.obstacles) {
+        final grown = Rect.fromLTRB(
+            r.left - halfFoot, r.top - band, r.right + halfFoot, r.bottom + band);
+        if (OfficePaths.segmentHitsRect(a, b, grown)) {
+          bad.add('${e.$1}→${e.$2} vs $r');
+        }
+      }
+    }
+    expect(bad, isEmpty, reason: bad.join('\n'));
+  });
+
   test('sit moves are short and start at the matching stand spot', () {
     var sit = 0;
     for (final e in OfficePaths.edges) {
