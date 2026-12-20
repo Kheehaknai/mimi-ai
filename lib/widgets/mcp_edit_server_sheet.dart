@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import '../core/agent_colors.dart';
 import '../models/mcp_server.dart';
 
@@ -78,7 +79,7 @@ class _McpEditServerSheetState extends State<McpEditServerSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '编辑 MCP 服务器',
+              currentL10n().mcpEditTitle,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -89,7 +90,7 @@ class _McpEditServerSheetState extends State<McpEditServerSheet> {
             TextField(
               controller: _nameCtrl,
               decoration: InputDecoration(
-                labelText: '名称',
+                labelText: currentL10n().mcpFieldName,
                 labelStyle: TextStyle(color: nc.textSecondary),
               ),
             ),
@@ -97,7 +98,7 @@ class _McpEditServerSheetState extends State<McpEditServerSheet> {
             TextField(
               controller: _urlCtrl,
               decoration: InputDecoration(
-                labelText: '服务器 URL',
+                labelText: currentL10n().mcpFieldUrl,
                 labelStyle: TextStyle(color: nc.textSecondary),
               ),
             ),
@@ -105,8 +106,8 @@ class _McpEditServerSheetState extends State<McpEditServerSheet> {
             TextField(
               controller: _endpointCtrl,
               decoration: InputDecoration(
-                labelText: '请求路径（默认 /）',
-                hintText: '/ 或 /mcp',
+                labelText: currentL10n().mcpFieldEndpoint,
+                hintText: currentL10n().mcpFieldEndpointHint,
                 labelStyle: TextStyle(color: nc.textSecondary),
               ),
             ),
@@ -114,7 +115,7 @@ class _McpEditServerSheetState extends State<McpEditServerSheet> {
             TextField(
               controller: _keyCtrl,
               decoration: InputDecoration(
-                labelText: 'API Key（可选）',
+                labelText: currentL10n().mcpFieldApiKey,
                 labelStyle: TextStyle(color: nc.textSecondary),
               ),
             ),
@@ -126,7 +127,7 @@ class _McpEditServerSheetState extends State<McpEditServerSheet> {
                 foregroundColor: Colors.white,
                 minimumSize: const Size(double.infinity, 48),
               ),
-              child: const Text('保存'),
+              child: Text(currentL10n().commonSave),
             ),
           ],
         ),

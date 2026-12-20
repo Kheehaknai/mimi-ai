@@ -7,13 +7,19 @@ import 'package:personal_agent_app/models/agent_group.dart';
 import 'package:personal_agent_app/models/chat_message.dart';
 import 'package:personal_agent_app/services/agent_group_storage.dart';
 import 'package:personal_agent_app/services/agent_storage.dart';
+import 'package:personal_agent_app/services/ai_service_base.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_chat_input_bar.dart';
+import 'package:personal_agent_app/widgets/agent_group/quick_start_cards.dart';
+import 'package:personal_agent_app/widgets/rate_limit_banner.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_chat_screen.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_message_bubble.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_status_bar.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_chat_coordinator.dart';
 import 'package:personal_agent_app/widgets/ai_settings.dart';
 import 'package:personal_agent_app/widgets/chat_scroll_to_bottom_button.dart';
+import 'package:personal_agent_app/l10n/app_localizations.dart';
+
+final _l = lookupAppLocalizations(const Locale('th'));
 
 /// 集成测试用的假数据：一个包含 1 个成员、2 条消息的群。
 final _member = Agent(
@@ -49,6 +55,9 @@ final _bigGroup = AgentGroup(
 );
 
 Widget _wrap(Widget child) => MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
       theme: ThemeData(extensions: [AgentColors.light()]),
       home: Scaffold(body: child),
     );
@@ -181,14 +190,14 @@ void main() {
     testWidgets('shows default hint when members exist', (tester) async {
       await tester.pumpWidget(buildWidget());
       expect(
-        find.text('说点什么，@名字 来召唤 Agent'),
+        find.text(_l.groupInputHint),
         findsOneWidget,
       );
     });
 
     testWidgets('shows compressing hint when compressing', (tester) async {
       await tester.pumpWidget(buildWidget(isCompressing: true));
-      expect(find.text('上下文压缩中...'), findsOneWidget);
+      expect(find.text(_l.chatInputCompressing), findsOneWidget);
     });
 
     testWidgets('shows empty-group hint when no members', (tester) async {
@@ -202,7 +211,7 @@ void main() {
         onStop: () {},
         onMention: () {},
       )));
-      expect(find.text('先把 Agent 拉进群再说'), findsOneWidget);
+      expect(find.text(_l.groupInputNoMembers), findsOneWidget);
     });
 
     testWidgets('disables text field while compressing', (tester) async {
@@ -266,8 +275,8 @@ void main() {
         discussionRound: 2,
         participatedAgents: {'a1'},
       )));
-      expect(find.text('第 2 轮'), findsOneWidget);
-      expect(find.text('1 人参与'), findsOneWidget);
+      expect(find.text(_l.groupRoundBadge(2)), findsOneWidget);
+      expect(find.text(_l.groupParticipants(1)), findsOneWidget);
     });
 
     testWidgets('hidden info when no discussion yet', (tester) async {
@@ -277,8 +286,8 @@ void main() {
         discussionRound: 0,
         participatedAgents: const {},
       )));
-      expect(find.text('第 0 轮'), findsNothing);
-      expect(find.text('0 人参与'), findsNothing);
+      expect(find.text(_l.groupRoundBadge(0)), findsNothing);
+      expect(find.text(_l.groupParticipants(0)), findsNothing);
     });
   });
 
@@ -286,6 +295,9 @@ void main() {
     testWidgets('loads group and renders title + messages + agent header',
         (tester) async {
       await tester.pumpWidget(MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [AgentColors.light()]),
         home: GroupChatScreen(groupId: 'g1'),
       ));
@@ -300,8 +312,71 @@ void main() {
       expect(find.text('Bot'), findsWidgets);
     });
 
+    testWidgets('empty group shows quick-start cards; tap fills input, never sends',
+        (tester) async {
+      getIt.unregister<AgentGroupStorage>();
+      getIt.registerSingleton<AgentGroupStorage>(_FakeEmptyGroupStorage());
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('th'),
+        theme: ThemeData(extensions: [AgentColors.light()]),
+        home: GroupChatScreen(groupId: 'g0'),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byType(QuickStartCards), findsOneWidget);
+      expect(find.text(_l.quickStartTripTitle), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('quickStartTcas')));
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.controller!.text, _l.quickStartTcasPrompt);
+      // Still empty: nothing was sent.
+      expect(find.byType(QuickStartCards), findsOneWidget);
+    });
+
+    testWidgets('quick-start cards are hidden once the group has messages',
+        (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('th'),
+        theme: ThemeData(extensions: [AgentColors.light()]),
+        home: GroupChatScreen(groupId: 'g1'),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byType(QuickStartCards), findsNothing);
+    });
+
+    testWidgets('shows rate-limit banner while AiHttpClient is waiting on 429',
+        (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('th'),
+        theme: ThemeData(extensions: [AgentColors.light()]),
+        home: GroupChatScreen(groupId: 'g1'),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byType(RateLimitBanner), findsNothing);
+
+      AiHttpClient.rateLimitWait.value =
+          const RateLimitWait(1, 3, Duration(seconds: 8));
+      addTearDown(() => AiHttpClient.rateLimitWait.value = null);
+      await tester.pump();
+      expect(find.byType(RateLimitBanner), findsOneWidget);
+      expect(find.text(_l.rateLimitWaiting(8, 1, 3)), findsOneWidget);
+
+      AiHttpClient.rateLimitWait.value = null;
+      await tester.pump();
+      expect(find.byType(RateLimitBanner), findsNothing);
+    });
+
     testWidgets('renders input bar inside the screen', (tester) async {
       await tester.pumpWidget(MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [AgentColors.light()]),
         home: GroupChatScreen(groupId: 'g1'),
       ));
@@ -316,6 +391,9 @@ void main() {
       getIt.registerSingleton<AgentGroupStorage>(_FakeBigGroupStorage());
 
       await tester.pumpWidget(MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [AgentColors.light()]),
         home: GroupChatScreen(groupId: 'g_big'),
       ));
@@ -337,6 +415,9 @@ void main() {
       getIt.registerSingleton<AgentGroupStorage>(_FakeBigGroupStorage());
 
       await tester.pumpWidget(MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [AgentColors.light()]),
         home: GroupChatScreen(groupId: 'g_big'),
       ));
@@ -345,7 +426,7 @@ void main() {
       // 组件已接入到树中（贴底时由 AnimatedOpacity 隐藏，但存在）
       expect(find.byType(ChatScrollToBottomButton), findsOneWidget);
       // 无新消息时不应显示「N 条新消息」文案
-      expect(find.textContaining('条新消息'), findsNothing);
+      expect(find.textContaining('ข้อความใหม่'), findsNothing);
 
       // 滚到顶部（离开底部）触发浮条锚点记录
       final scrollable =
@@ -355,7 +436,7 @@ void main() {
 
       // 上滑后按钮仍在（未读为 0 时显示圆形，无文案）
       expect(find.byType(ChatScrollToBottomButton), findsOneWidget);
-      expect(find.textContaining('条新消息'), findsNothing);
+      expect(find.textContaining('ข้อความใหม่'), findsNothing);
 
       // 点击回到底部：滚动回到接近最大处（说明按钮可交互且锚点已复位）
       await tester.tap(find.byType(ChatScrollToBottomButton));
@@ -390,6 +471,16 @@ class _FakeAgentGroupStorage implements AgentGroupStorage {
 
   @override
   void clearCache() {}
+}
+
+final _emptyGroup = AgentGroup(id: 'g0', name: 'Empty', agentIds: ['a1']);
+
+class _FakeEmptyGroupStorage extends _FakeAgentGroupStorage {
+  @override
+  Future<List<AgentGroup>> loadAll() async => [_emptyGroup];
+
+  @override
+  AgentGroup? byId(String id) => id == _emptyGroup.id ? _emptyGroup : null;
 }
 
 class _FakeBigGroupStorage implements AgentGroupStorage {

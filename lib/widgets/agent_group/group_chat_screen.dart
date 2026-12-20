@@ -14,6 +14,10 @@ import 'group_chat_input_bar.dart';
 import 'group_mention_sheet.dart';
 import '../chat_scroll_to_bottom_button.dart';
 import '../../screens/chat_scroll_mixin.dart';
+import '../../l10n/app_localizations.dart';
+import '../../services/ai_service_base.dart';
+import '../rate_limit_banner.dart';
+import 'quick_start_cards.dart';
 
 /// 群聊主页
 ///
@@ -231,6 +235,15 @@ class _GroupChatScreenState extends State<GroupChatScreen>
     });
   }
 
+  /// Fills the input with sample text; never sends it.
+  void _fillInput(String text) {
+    _inputCtrl.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    _inputFocus.requestFocus();
+  }
+
   void _send() {
     final text = _inputCtrl.text.trim();
     if (text.isEmpty) return;
@@ -282,7 +295,7 @@ class _GroupChatScreenState extends State<GroupChatScreen>
         child: TextButton(
           onPressed: _loadEarlier,
           child: Text(
-            remaining > 0 ? '查看更早的消息（$remaining 条）' : '查看更早的消息',
+            remaining > 0 ? AppLocalizations.of(context).groupLoadEarlierCount(remaining) : AppLocalizations.of(context).groupLoadEarlier,
             style: TextStyle(
               fontSize: 13,
               color: AgentColors.of(context).textSecondary,
@@ -364,18 +377,29 @@ class _GroupChatScreenState extends State<GroupChatScreen>
                         opacity: _ready ? 1.0 : 0.0,
                         child: _controller.messages.isEmpty
                             ? Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(32),
-                                  child: Text(
-                                    '直接发消息，系统会自动调度 Agent 回复\n也可以 @名字 指定 Agent 参与讨论',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(color: nc.textSecondary),
+                                child: SingleChildScrollView(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.fromLTRB(
+                                            32, 16, 32, 0),
+                                        child: Text(
+                                          AppLocalizations.of(context)
+                                              .groupEmptyHint,
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                              color: nc.textSecondary),
+                                        ),
+                                      ),
+                                      QuickStartCards(onPick: _fillInput),
+                                    ],
                                   ),
                                 ),
                               )
                             : ListView.builder(
                                 controller: _scrollCtrl,
-                                physics: const BouncingScrollPhysics(),
+                                physics: const ClampingScrollPhysics(),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: SpaceToken.md,
                                   vertical: SpaceToken.md,
@@ -446,6 +470,14 @@ class _GroupChatScreenState extends State<GroupChatScreen>
                         ),
                       ),
                     ],
+                  ),
+                ),
+                RateLimitBannerHost<RateLimitWait>(
+                  listenable: AiHttpClient.rateLimitWait,
+                  read: (w) => (
+                    attempt: w.attempt,
+                    maxAttempts: w.maxAttempts,
+                    delay: w.delay,
                   ),
                 ),
                 GroupChatInputBar(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
+import '../l10n/app_localizations.dart';
 
 /// 聊天列表「回到底部」浮钮：用户上滑离开底部时出现。
 ///
@@ -48,7 +49,7 @@ class ChatScrollToBottomButton extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    '$unread 条新消息',
+                    AppLocalizations.of(context).chatUnreadMessages(unread),
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,

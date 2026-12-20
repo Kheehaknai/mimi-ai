@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 import '../core/agent_colors.dart';
 import '../core/design_tokens.dart';
 import '../core/service_locator.dart';
+import '../l10n/locale_controller.dart';
 import '../widgets/common_widgets.dart';
 import 'ai_settings_sheet.dart';
+import '../l10n/app_localizations.dart';
 
 class ModelSettingsView extends StatefulWidget {
   const ModelSettingsView({super.key});
@@ -16,9 +18,9 @@ class _ModelSettingsViewState extends State<ModelSettingsView> {
   final _aiSettings = getIt<AISettings>();
 
   static const _thinkingOptions = [
-    ('low', '低'),
-    ('medium', '中'),
-    ('high', '高'),
+    ('low', 'low'),
+    ('medium', 'medium'),
+    ('high', 'high'),
   ];
 
   static const _contextWindowOptions = [
@@ -31,9 +33,12 @@ class _ModelSettingsViewState extends State<ModelSettingsView> {
   ];
 
   String _thinkingLabel(String v) {
-    return _thinkingOptions
-        .firstWhere((o) => o.$1 == v, orElse: () => ('medium', '中'))
-        .$2;
+    final l = currentL10n();
+    return switch (v) {
+      'low' => l.thinkingLow,
+      'high' => l.thinkingHigh,
+      _ => l.thinkingMedium,
+    };
   }
 
   String _contextWindowLabel(int v) {
@@ -66,7 +71,7 @@ class _ModelSettingsViewState extends State<ModelSettingsView> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Text(
-                '思考强度',
+                AppLocalizations.of(ctx).modelThinkingEffort,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -75,22 +80,22 @@ class _ModelSettingsViewState extends State<ModelSettingsView> {
               ),
             ),
             Text(
-              '控制模型推理深度，仅对支持推理的模型生效',
+              AppLocalizations.of(ctx).modelThinkingHint,
               style: TextStyle(fontSize: 13, color: nc.textSecondary),
             ),
             const SizedBox(height: 12),
             ..._thinkingOptions.map(
               (o) => ListTile(
                 title: Text(
-                  o.$2,
+                  _thinkingLabel(o.$1),
                   style: TextStyle(fontSize: 15, color: nc.textPrimary),
                 ),
                 subtitle: Text(
                   o.$1 == 'low'
-                      ? '快速响应，适合简单任务'
+                      ? AppLocalizations.of(ctx).thinkingLowDesc
                       : o.$1 == 'medium'
-                      ? '平衡速度和深度（推荐）'
-                      : '深度思考，适合复杂推理',
+                      ? AppLocalizations.of(ctx).thinkingMediumDesc
+                        : AppLocalizations.of(ctx).thinkingHighDesc,
                   style: TextStyle(fontSize: 12, color: nc.textSecondary),
                 ),
                 trailing: _aiSettings.thinkingEffort == o.$1
@@ -139,7 +144,7 @@ class _ModelSettingsViewState extends State<ModelSettingsView> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Text(
-                  '上下文窗口',
+                  AppLocalizations.of(ctx).modelContextWindow,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -148,7 +153,7 @@ class _ModelSettingsViewState extends State<ModelSettingsView> {
                 ),
               ),
               Text(
-                '设置模型的上下文窗口大小，占用约达 80% 时自动压缩（小窗口会预留输出空间，更早压缩）',
+                AppLocalizations.of(ctx).modelContextWindowHint,
                 style: TextStyle(fontSize: 13, color: nc.textSecondary),
               ),
               const SizedBox(height: 12),
@@ -179,11 +184,11 @@ class _ModelSettingsViewState extends State<ModelSettingsView> {
                     // 自定义输入
                     ListTile(
                       title: Text(
-                        '自定义',
+                        AppLocalizations.of(ctx).modelCustom,
                         style: TextStyle(fontSize: 15, color: nc.textPrimary),
                       ),
                       subtitle: Text(
-                        '输入自定义 token 数',
+                        AppLocalizations.of(ctx).modelCustomTokensHint,
                         style: TextStyle(fontSize: 12, color: nc.textSecondary),
                       ),
                       onTap: () {
@@ -211,14 +216,14 @@ class _ModelSettingsViewState extends State<ModelSettingsView> {
       builder: (ctx) => AlertDialog(
         backgroundColor: nc.surface,
         title: Text(
-          '自定义上下文窗口',
+          AppLocalizations.of(ctx).modelCustomContextTitle,
           style: TextStyle(fontSize: 16, color: nc.textPrimary),
         ),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,
           decoration: InputDecoration(
-            hintText: '输入 token 数',
+            hintText: AppLocalizations.of(ctx).modelEnterTokens,
             hintStyle: TextStyle(color: nc.textSecondary),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(RadiusToken.sm),
@@ -229,7 +234,7 @@ class _ModelSettingsViewState extends State<ModelSettingsView> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('取消', style: TextStyle(color: nc.textSecondary)),
+            child: Text(AppLocalizations.of(ctx).commonCancel, style: TextStyle(color: nc.textSecondary)),
           ),
           TextButton(
             onPressed: () {
@@ -240,7 +245,7 @@ class _ModelSettingsViewState extends State<ModelSettingsView> {
               }
               Navigator.pop(ctx);
             },
-            child: Text('确定', style: TextStyle(color: nc.primary)),
+            child: Text(AppLocalizations.of(ctx).commonOk, style: TextStyle(color: nc.primary)),
           ),
         ],
       ),
@@ -264,23 +269,23 @@ class _ModelSettingsViewState extends State<ModelSettingsView> {
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new, color: nc.textPrimary, size: 22),
           onPressed: () => Navigator.pop(context),
-          tooltip: '返回',
+          tooltip: AppLocalizations.of(context).commonBack,
         ),
-        title: '模型',
+        title: AppLocalizations.of(context).modelTitle,
       ),
       body: ListView(
-        physics: const BouncingScrollPhysics(),
+        physics: const ClampingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 16),
         children: [
           const SizedBox(height: 8),
-          SectionHeader(title: '对话设置', nc: nc),
+          SectionHeader(title: AppLocalizations.of(context).modelSectionChat, nc: nc),
           _RoundedCard(
             nc: nc,
             children: [
               _SettingItem(
                 icon: Icons.check_circle_outline,
-                label: 'AI 厂商',
-                trailing: vendor?.name ?? '未配置',
+                label: AppLocalizations.of(context).modelVendor,
+                trailing: vendor?.name ?? AppLocalizations.of(context).modelNotConfigured,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   showBackendPicker(
@@ -292,10 +297,10 @@ class _ModelSettingsViewState extends State<ModelSettingsView> {
               ),
               _SettingItem(
                 icon: Icons.smart_toy_outlined,
-                label: '对话模型',
+                label: AppLocalizations.of(context).modelChatModel,
                 trailing: vendor?.model.isNotEmpty == true
                     ? vendor!.model
-                    : '未设置',
+                    : AppLocalizations.of(context).modelNotSet,
                 onTap: () {
                   HapticFeedback.lightImpact();
                   if (vendor != null) {
@@ -309,7 +314,7 @@ class _ModelSettingsViewState extends State<ModelSettingsView> {
               ),
               _SettingItem(
                 icon: Icons.psychology,
-                label: '思考强度',
+                label: AppLocalizations.of(context).modelThinkingEffort,
                 trailing: _thinkingLabel(_aiSettings.thinkingEffort),
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -318,7 +323,7 @@ class _ModelSettingsViewState extends State<ModelSettingsView> {
               ),
               _SettingItem(
                 icon: Icons.apps,
-                label: '上下文窗口',
+                label: AppLocalizations.of(context).modelContextWindow,
                 trailing: _contextWindowLabel(_aiSettings.contextWindowSize),
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -329,16 +334,17 @@ class _ModelSettingsViewState extends State<ModelSettingsView> {
           ),
           const SizedBox(height: SpaceToken.xl),
           if (vendor != null) ...[
-            SectionHeader(title: '厂商信息', nc: nc),
+            SectionHeader(title: AppLocalizations.of(context).modelSectionVendorInfo, nc: nc),
             _RoundedCard(
               nc: nc,
               children: [
-                _InfoRow(label: '名称', value: vendor.name, nc: nc),
+                _InfoRow(label: AppLocalizations.of(context).modelVendorName, value: vendor.name, nc: nc),
                 _InfoRow(label: 'Base URL', value: vendor.baseUrl, nc: nc),
                 _InfoRow(
                   label: 'API Key',
                   value:
-                      '${vendor.apiKey.substring(0, vendor.apiKey.length.clamp(0, 8))}...',
+                      // Never show key characters: screenshots leak them.
+                      '•••••••• (${vendor.apiKey.length})',
                   nc: nc,
                 ),
               ],

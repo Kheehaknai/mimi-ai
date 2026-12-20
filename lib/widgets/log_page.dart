@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../core/app_config.dart';
+import '../l10n/locale_controller.dart';
 import 'package:flutter/services.dart';
 import '../core/agent_colors.dart';
 import '../core/service_locator.dart';
@@ -53,31 +55,31 @@ class _LogPageState extends State<LogPage> {
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new, color: nc.textPrimary, size: 22),
           onPressed: () => Navigator.pop(context),
-          tooltip: '返回',
+          tooltip: currentL10n().commonBack,
         ),
-        title: '运行日志',
+        title: currentL10n().logTitle,
         actions: [
           IconButton(
             icon: Icon(Icons.share, color: nc.textSecondary),
-            tooltip: '导出为 Markdown 并分享',
+            tooltip: currentL10n().logExportTooltip,
             onPressed: _logs.isEmpty
                 ? null
                 : () async {
                     final path = await log.exportMarkdownReport();
                     if (path == null) {
-                      AppToast.show(context, '暂无日志可导出');
+                      AppToast.show(context, currentL10n().logNothingToExport);
                       return;
                     }
                     await getIt<ExportService>()
-                        .shareFileByPath(path, 'text/markdown', 'DWeis 运行日志');
-                    AppToast.show(context, '已生成 Markdown 报告，请选择发送方式');
+                        .shareFileByPath(path, 'text/markdown', currentL10n().logShareTitle(AppConfig.appName));
+                    AppToast.show(context, currentL10n().logReportReady);
                   },
           ),
           IconButton(
             icon: Icon(Icons.content_copy, color: nc.textSecondary),
             onPressed: () {
               Clipboard.setData(ClipboardData(text: _logs));
-              AppToast.show(context, '已复制日志');
+              AppToast.show(context, currentL10n().logCopied);
             },
           ),
           IconButton(
@@ -102,12 +104,12 @@ class _LogPageState extends State<LogPage> {
                       Icon(Icons.description, size: 16, color: nc.textSecondary),
                       SizedBox(width: 8),
                       Text(
-                        '日志大小：${_formatSize(_logSize)}',
+                        currentL10n().logSize(_formatSize(_logSize)),
                         style: TextStyle(fontSize: 13, color: nc.textSecondary),
                       ),
                       Spacer(),
                       Text(
-                        '${_logs.split('\n').length} 行',
+                        currentL10n().logLines(_logs.split('\n').length),
                         style: TextStyle(fontSize: 13, color: nc.textSecondary),
                       ),
                     ],
@@ -119,7 +121,7 @@ class _LogPageState extends State<LogPage> {
                   child: _logs.isEmpty
                       ? Center(
                           child: Text(
-                            '暂无日志',
+                            currentL10n().logEmpty,
                             style: TextStyle(color: nc.textSecondary, fontSize: 14),
                           ),
                         )

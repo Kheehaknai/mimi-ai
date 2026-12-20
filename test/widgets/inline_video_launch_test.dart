@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_agent_app/core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
 import 'package:personal_agent_app/widgets/inline_content.dart';
+import 'package:personal_agent_app/l10n/app_localizations.dart';
 
 void main() {
   group('inline video playback', () {
@@ -35,6 +36,9 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
           theme: ThemeData(extensions: [AgentColors.light()]),
           home: Scaffold(
             body: Builder(
@@ -91,6 +95,9 @@ void main() {
     Future<void> buildImage(WidgetTester tester, String markdown) async {
       await tester.pumpWidget(
         MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
           theme: ThemeData(extensions: [AgentColors.light()]),
           home: Scaffold(
             body: Builder(

@@ -4,8 +4,56 @@
 /// without telling lane A: `delegate_task` matches agents by exact team name.
 library;
 
+import 'package:flutter/material.dart' show Color, IconData, Icons;
+
 /// Department groups used for office desks, colors and icons.
-enum StudioGroup { frontOffice, management, advisor, production, quality }
+///
+/// [color] is the group accent color, [icon] its Material icon, [nameTh] /
+/// [nameEn] the display label (UI should prefer localized ARB strings).
+enum StudioGroup {
+  frontOffice(
+    color: Color(0xFFEC6B8E),
+    icon: Icons.support_agent,
+    nameTh: 'หน้าบ้าน',
+    nameEn: 'Front office',
+  ),
+  management(
+    color: Color(0xFF5C6BC0),
+    icon: Icons.assignment,
+    nameTh: 'บริหาร',
+    nameEn: 'Management',
+  ),
+  advisor(
+    color: Color(0xFF26A69A),
+    icon: Icons.lightbulb,
+    nameTh: 'ที่ปรึกษา',
+    nameEn: 'Advisors',
+  ),
+  production(
+    color: Color(0xFFFF8F3D),
+    icon: Icons.palette,
+    nameTh: 'ผลิต',
+    nameEn: 'Production',
+  ),
+  quality(
+    color: Color(0xFF43A047),
+    icon: Icons.verified,
+    nameTh: 'ตรวจสอบ',
+    nameEn: 'Quality',
+  );
+
+  final Color color;
+  final IconData icon;
+  final String nameTh;
+  final String nameEn;
+
+  const StudioGroup({
+    required this.color,
+    required this.icon,
+    required this.nameTh,
+    required this.nameEn,
+  });
+}
 
 class StudioAgentSpec {
   /// Stable key: asset file `assets/agents/<key>.md`, color/icon lookup.
@@ -15,6 +63,10 @@ class StudioAgentSpec {
   final String name;
   final StudioGroup group;
   final bool isCoordinator;
+
+  /// Accent color / icon of this agent's group (convenience for UI and office).
+  Color get color => group.color;
+  IconData get icon => group.icon;
 
   const StudioAgentSpec({
     required this.key,

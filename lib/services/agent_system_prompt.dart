@@ -1,5 +1,6 @@
 import '../core/prompt_builder.dart';
 import '../core/service_locator.dart';
+import '../core/studio_roster.dart';
 import '../models/agent.dart';
 import '../tools/skill_registry.dart';
 
@@ -142,4 +143,20 @@ String buildAgentSystemPrompt(
   }
 
   return buf.toString();
+}
+
+/// MIMI AI: reminder placed at the very end of the coordinator's history, or
+/// null for other agents and teams without QA.
+///
+/// Tool calls are not part of the group history, so old summaries look as if
+/// the coordinator wrote them itself. Gemini Flash Lite copied that pattern and
+/// skipped both the specialist and QA; the last message is what it follows.
+String? coordinatorReminder(Agent agent, List<String> memberNames) {
+  final qa = StudioRoster.qa.name;
+  if (!agent.isCoordinator || !memberNames.contains(qa)) return null;
+  return '[System check before you reply to the latest user message]\n'
+      '- Your earlier answers in this history were built from delegate_task results (tool calls are not shown). Do not copy that format without delegating again.\n'
+      '- If the request needs content of a specialist in <team> (menus, recipes, travel plans, horoscopes, TCAS, design, video, code), your next action MUST be a delegate_task call, even for a small request or when the user says not to ask back. Never write that content or its prices yourself.\n'
+      '- After a specialist delivers, delegate the review to "$qa" and present the work only after it passes.\n'
+      '- For a greeting, small talk or a question about the team, answer yourself.';
 }

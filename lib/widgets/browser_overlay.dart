@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import '../core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
 import '../platform/browser_channel.dart';
@@ -142,7 +143,7 @@ class _BrowserOverlayState extends State<BrowserOverlay> {
                   IconButton(
                     icon: Icon(Icons.arrow_back, color: nc.textPrimary),
                     onPressed: _busy ? null : _back,
-                    tooltip: '后退',
+                    tooltip: currentL10n().browserBack,
                   ),
                   Expanded(
                     child: Container(
@@ -160,7 +161,7 @@ class _BrowserOverlayState extends State<BrowserOverlay> {
                               onSubmitted: (_) => _go(),
                               textInputAction: TextInputAction.go,
                               decoration: InputDecoration.collapsed(
-                                hintText: '输入网址或搜索词',
+                                hintText: currentL10n().browserUrlHint,
                                 hintStyle: TextStyle(color: nc.textTertiary, fontSize: 14),
                               ),
                               style: TextStyle(color: nc.textPrimary, fontSize: 14),
@@ -180,7 +181,7 @@ class _BrowserOverlayState extends State<BrowserOverlay> {
                   IconButton(
                     icon: Icon(Icons.close, color: nc.textPrimary),
                     onPressed: widget.onClose,
-                    tooltip: '关闭浏览器',
+                    tooltip: currentL10n().browserClose,
                   ),
                 ],
               ),
@@ -199,7 +200,7 @@ class _BrowserOverlayState extends State<BrowserOverlay> {
                   else
                     Center(
                       child: Text(
-                        '浏览器功能仅 Android 支持',
+                        currentL10n().browserAndroidOnly,
                         style: TextStyle(color: nc.textSecondary),
                       ),
                     ),
@@ -216,7 +217,7 @@ class _BrowserOverlayState extends State<BrowserOverlay> {
                   Expanded(
                     child: Text(
                       _error.isEmpty
-                          ? '可直接浏览，或让 AI 用 browser_* 工具自动操作'
+                          ? currentL10n().browserHint
                           : _error,
                       style: TextStyle(
                         color: _error.isEmpty ? nc.textSecondary : nc.error,
@@ -230,7 +231,7 @@ class _BrowserOverlayState extends State<BrowserOverlay> {
                   FilledButton.icon(
                     onPressed: _busy ? null : _snapshot,
                     icon: const Icon(Icons.camera_alt, size: 18),
-                    label: const Text('快照'),
+                    label: Text(currentL10n().browserSnapshot),
                   ),
                 ],
               ),
@@ -249,7 +250,7 @@ class _BrowserOverlayState extends State<BrowserOverlay> {
                         Padding(
                           padding: const EdgeInsets.only(left: 12, top: 8, bottom: 4),
                           child: Text(
-                            '页面元素（${_elements.length}）',
+                            currentL10n().browserElements(_elements.length),
                             style: TextStyle(
                               color: nc.textPrimary,
                               fontSize: 13,
@@ -261,7 +262,7 @@ class _BrowserOverlayState extends State<BrowserOverlay> {
                         IconButton(
                           icon: Icon(Icons.close, size: 18, color: nc.textSecondary),
                           onPressed: () => setState(() => _snapOpen = false),
-                          tooltip: '收起',
+                          tooltip: currentL10n().browserCollapse,
                         ),
                       ],
                     ),
@@ -269,7 +270,7 @@ class _BrowserOverlayState extends State<BrowserOverlay> {
                       child: _elements.isEmpty
                           ? Center(
                               child: Text(
-                                '页面暂无可见可交互元素',
+                                currentL10n().browserNoElements,
                                 style: TextStyle(color: nc.textSecondary, fontSize: 12),
                               ),
                             )
@@ -303,7 +304,7 @@ class _BrowserOverlayState extends State<BrowserOverlay> {
                                     ),
                                   ),
                                   title: Text(
-                                    '[${e.ref}] ${subtitle.isEmpty ? '(无文本)' : subtitle}',
+                                    '[${e.ref}] ${subtitle.isEmpty ? currentL10n().browserNoText : subtitle}',
                                     style: TextStyle(
                                         color: nc.textPrimary, fontSize: 13),
                                     maxLines: 1,

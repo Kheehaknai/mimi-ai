@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'log_service.dart';
+import '../l10n/locale_controller.dart';
 
 /// 主题服务（Claude Design System 版）。
 ///
@@ -73,8 +74,8 @@ class ThemeService extends ChangeNotifier {
   }
 
   String get label => _mode == ThemeMode.dark
-      ? '深色'
+      ? currentL10n().themeDark
       : _mode == ThemeMode.system
-      ? '跟随系统'
-      : '浅色';
+      ? currentL10n().themeSystem
+      : currentL10n().themeLight;
 }

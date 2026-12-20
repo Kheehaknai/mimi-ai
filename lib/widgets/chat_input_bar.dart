@@ -7,6 +7,7 @@ import '../core/app_config.dart';
 import 'ai_settings_sheet.dart';
 import 'attachment_picker.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
+import '../l10n/app_localizations.dart';
 
 class ChatInputBar extends StatefulWidget {
   final double bottomSafe;
@@ -134,10 +135,10 @@ class _ChatInputBarState extends State<ChatInputBar> {
                       ),
                       decoration: InputDecoration(
                         hintText: widget.isCompressing
-                            ? '上下文压缩中...'
+                            ? AppLocalizations.of(context).chatInputCompressing
                             : widget.isAwaitingReply
-                                ? '回复以继续…'
-                                : (hasFile ? '添加描述（可选）' : '给 ${AppConfig.appName} 发消息'),
+                                ? AppLocalizations.of(context).chatInputReplyToContinue
+                                : (hasFile ? AppLocalizations.of(context).chatInputAddCaption : AppLocalizations.of(context).chatInputMessageTo(AppConfig.appName)),
                         hintStyle: TextStyle(
                           color: widget.isCompressing
                               ? nc.primary
@@ -180,7 +181,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
         Padding(
           padding: EdgeInsets.only(bottom: widget.bottomSafe + 6),
           child: Text(
-            '大模型也会出错，请谨慎核对内容',
+            AppLocalizations.of(context).chatAiDisclaimer,
             style: TextStyle(
               fontSize: 12,
               color: nc.textDisabled,
@@ -332,7 +333,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    isImage ? '图片 · 点击加号更换' : '文档 · 点击加号更换',
+                    isImage ? AppLocalizations.of(context).chatAttachmentImageHint : AppLocalizations.of(context).chatAttachmentDocHint,
                     style: TextStyle(fontSize: 11, color: nc.textSecondary),
                   ),
                 ],

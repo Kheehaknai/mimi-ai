@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import 'package:flutter/services.dart';
 import '../core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
@@ -54,20 +55,20 @@ class _RemindersViewState extends State<RemindersView> {
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new, color: nc.textPrimary, size: 22),
           onPressed: () => Navigator.pop(context),
-          tooltip: '返回',
+          tooltip: currentL10n().commonBack,
         ),
-        title: '定时任务',
+        title: currentL10n().remindersTitle,
       ),
       body: !_loaded
           ? StatePlaceholder.loading()
           : _reminders.isEmpty
           ? StatePlaceholder.empty(
               icon: Icons.alarm,
-              title: '没有定时任务',
-              subtitle: '在聊天中让 DWeis 帮你设置提醒',
+              title: currentL10n().remindersEmptyTitle,
+              subtitle: currentL10n().remindersEmptySubtitle,
             )
           : ListView.builder(
-              physics: const BouncingScrollPhysics(),
+              physics: const ClampingScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               itemCount: _reminders.length,
               itemBuilder: (_, i) => _reminderCard(_reminders[i], nc),
@@ -84,10 +85,10 @@ class _RemindersViewState extends State<RemindersView> {
         ? nc.textSecondary.withValues(alpha: 0.4)
         : nc.success;
     final statusText = r.isCompleted
-        ? '已完成'
+        ? currentL10n().reminderDone
         : isPast
-        ? '已过期'
-        : '等待中';
+        ? currentL10n().reminderExpired
+        : currentL10n().reminderWaiting;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -174,7 +175,7 @@ class _RemindersViewState extends State<RemindersView> {
                       borderRadius: BorderRadius.circular(RadiusToken.sm),
                     ),
                     child: Text(
-                      '取消',
+                      currentL10n().reminderCancel,
                       style: TextStyle(
                         fontSize: 12,
                         color: nc.error,
@@ -195,12 +196,12 @@ class _RemindersViewState extends State<RemindersView> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('取消提醒'),
-        content: Text('确定要取消「${r.title}」吗？'),
+        title: Text(currentL10n().reminderCancelTitle),
+        content: Text(currentL10n().reminderCancelConfirm(r.title)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('返回'),
+            child: Text(currentL10n().commonBack),
           ),
           TextButton(
             onPressed: () async {
@@ -208,7 +209,7 @@ class _RemindersViewState extends State<RemindersView> {
               await ReminderTool.cancelReminder(r.id);
               _load();
             },
-            child: Text('取消提醒', style: TextStyle(color: AgentColors.of(ctx).error)),
+            child: Text(currentL10n().reminderCancelTitle, style: TextStyle(color: AgentColors.of(ctx).error)),
           ),
         ],
       ),
@@ -218,9 +219,9 @@ class _RemindersViewState extends State<RemindersView> {
   String _formatTime(DateTime dt) {
     final now = DateTime.now();
     final diff = dt.difference(now);
-    if (diff.isNegative) return '已过期';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}分钟后';
-    if (diff.inHours < 24) return '${diff.inHours}小时后';
+    if (diff.isNegative) return currentL10n().reminderExpired;
+    if (diff.inMinutes < 60) return currentL10n().reminderInMinutes(diff.inMinutes);
+    if (diff.inHours < 24) return currentL10n().reminderInHours(diff.inHours);
     return '${dt.month}/${dt.day} ${dt.hour}:${dt.minute.toString().padLeft(2, '0')}';
   }
 }

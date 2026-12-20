@@ -5,7 +5,9 @@ import 'package:personal_agent_app/core/service_locator.dart';
 import 'package:personal_agent_app/models/chat_message.dart';
 import 'package:personal_agent_app/models/chat_session.dart';
 import 'package:personal_agent_app/screens/chat_screen.dart';
+import 'package:personal_agent_app/services/ai_service_base.dart';
 import 'package:personal_agent_app/services/chat_controller_cache.dart';
+import 'package:personal_agent_app/widgets/rate_limit_banner.dart';
 import 'package:personal_agent_app/services/chat_storage.dart';
 import 'package:personal_agent_app/services/connectivity_service.dart';
 import 'package:personal_agent_app/services/context_doc_service.dart';
@@ -16,6 +18,9 @@ import '../fakes/fake_chat_storage.dart';
 import '../fakes/fake_ai_settings.dart';
 import '../fakes/fake_connectivity.dart';
 import '../fakes/fake_context_doc_service.dart';
+import 'package:personal_agent_app/l10n/app_localizations.dart';
+
+final _l = lookupAppLocalizations(const Locale('th'));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -48,13 +53,16 @@ void main() {
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+localizationsDelegates: AppLocalizations.localizationsDelegates,
+supportedLocales: AppLocalizations.supportedLocales,
+locale: const Locale('th'),
         theme: ThemeData(extensions: [AgentColors.light()]),
         home: const ChatScreen(sessionId: 'sA'),
       ),
     );
     // 进入 sA：控制器已就绪，直接显示真实列表，无冷启动骨架。
     await tester.pumpAndSettle();
-    expect(find.text('加载对话中'), findsNothing);
+    expect(find.text(_l.chatLoadingConversation), findsNothing);
 
     // 打开平推侧边栏：点击顶栏菜单按钮（Icons.list）。
     await tester.tap(find.byIcon(Icons.list));
@@ -68,21 +76,46 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 150)); // 总共 350ms，动画完成
     // 侧边栏关完→骨架屏出现
-    expect(find.text('加载对话中'), findsOneWidget);
+    expect(find.text(_l.chatLoadingConversation), findsOneWidget);
 
     // 模拟 DB 加载耗时（fake 故意延迟 300ms），骨架屏持续显示。
     // 骨架屏 shimmer 是无限动画，不能用 pumpAndSettle（会挂起），小步循环 pump。
     for (var i = 0;
-        i < 30 && find.text('加载对话中').evaluate().isNotEmpty;
+        i < 30 && find.text(_l.chatLoadingConversation).evaluate().isNotEmpty;
         i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     // 切换完成后骨架屏消失。
-    expect(find.text('加载对话中'), findsNothing);
+    expect(find.text(_l.chatLoadingConversation), findsNothing);
 
     // 控制器确实切到了 sB。
     final controller = getIt<ChatControllerCache>().obtain('sA');
     expect(controller.currentSessionId, 'sB');
+  });
+
+  testWidgets('Chat 页面在 AiHttpClient 等待 429 重试时显示配额等待条', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('th'),
+        theme: ThemeData(extensions: [AgentColors.light()]),
+        home: const ChatScreen(sessionId: 'sA'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(RateLimitBanner), findsNothing);
+
+    AiHttpClient.rateLimitWait.value =
+        const RateLimitWait(2, 5, Duration(seconds: 12));
+    addTearDown(() => AiHttpClient.rateLimitWait.value = null);
+    await tester.pump();
+    expect(find.byType(RateLimitBanner), findsOneWidget);
+    expect(find.text(_l.rateLimitWaiting(12, 2, 5)), findsOneWidget);
+
+    AiHttpClient.rateLimitWait.value = null;
+    await tester.pump();
+    expect(find.byType(RateLimitBanner), findsNothing);
   });
 }
 

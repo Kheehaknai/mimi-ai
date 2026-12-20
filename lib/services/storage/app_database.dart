@@ -110,7 +110,7 @@ class AppDatabase {
   // ── 通用查询 ──────────────────────────────────────────────
 
   Database get db {
-    if (_db == null) throw StateError('AppDatabase 未初始化，请先调用 initialize()');
+    if (_db == null) throw StateError('AppDatabase is not initialized; call initialize() first');
     return _db!;
   }
 

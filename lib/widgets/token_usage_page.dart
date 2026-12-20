@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import '../core/agent_colors.dart';
 import '../core/design_tokens.dart';
 import '../services/token_usage_tracker.dart';
@@ -67,7 +68,7 @@ class _TokenUsagePageState extends State<TokenUsagePage> {
     return Scaffold(
       backgroundColor: nc.bgSubtle,
       appBar: AppTopBar(
-        title: 'Token 消耗统计',
+        title: currentL10n().tokenTitle,
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: nc.textPrimary),
           onPressed: () => Navigator.pop(context),
@@ -83,7 +84,7 @@ class _TokenUsagePageState extends State<TokenUsagePage> {
       body: entries.isEmpty
           ? _Empty(nc: nc)
           : ListView(
-              physics: const BouncingScrollPhysics(),
+              physics: const ClampingScrollPhysics(),
               padding: const EdgeInsets.symmetric(
                 horizontal: SpaceToken.lg,
                 vertical: SpaceToken.lg,
@@ -106,12 +107,12 @@ class _TokenUsagePageState extends State<TokenUsagePage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('模型明细',
+                    Text(currentL10n().tokenModelDetails,
                         style: TextStyle(
                             fontSize: FontToken.title,
                             fontWeight: WeightToken.semibold,
                             color: nc.textPrimary)),
-                    Text('点击卡片编辑单价',
+                    Text(currentL10n().tokenTapToEdit,
                         style: TextStyle(
                             fontSize: FontToken.small,
                             color: nc.textSecondary)),
@@ -154,20 +155,20 @@ class _TokenUsagePageState extends State<TokenUsagePage> {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: nc.surface,
-        title: Text('清空全部统计', style: TextStyle(color: nc.textPrimary)),
-        content: Text('将清空所有厂商/模型的 token 与成本统计（单价保留）。',
+        title: Text(currentL10n().tokenClearAllTitle, style: TextStyle(color: nc.textPrimary)),
+        content: Text(currentL10n().tokenClearAllBody,
             style: TextStyle(color: nc.textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c),
-            child: Text('取消', style: TextStyle(color: nc.textSecondary)),
+            child: Text(currentL10n().commonCancel, style: TextStyle(color: nc.textSecondary)),
           ),
           TextButton(
             onPressed: () {
               _tracker.clearAll();
               Navigator.pop(c);
             },
-            child: Text('清空', style: TextStyle(color: nc.error)),
+            child: Text(currentL10n().tokenClear, style: TextStyle(color: nc.error)),
           ),
         ],
       ),
@@ -180,13 +181,13 @@ class _TokenUsagePageState extends State<TokenUsagePage> {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: nc.surface,
-        title: Text('清空该模型', style: TextStyle(color: nc.textPrimary)),
-        content: Text('将清空「$model」的 token 与成本统计（单价保留）。',
+        title: Text(currentL10n().tokenClearModelTitle, style: TextStyle(color: nc.textPrimary)),
+        content: Text(currentL10n().tokenClearModelBody(model),
             style: TextStyle(color: nc.textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c),
-            child: Text('取消', style: TextStyle(color: nc.textSecondary)),
+            child: Text(currentL10n().commonCancel, style: TextStyle(color: nc.textSecondary)),
           ),
           TextButton(
             onPressed: () {
@@ -196,7 +197,7 @@ class _TokenUsagePageState extends State<TokenUsagePage> {
               }
               Navigator.pop(c);
             },
-            child: Text('清空', style: TextStyle(color: nc.error)),
+            child: Text(currentL10n().tokenClear, style: TextStyle(color: nc.error)),
           ),
         ],
       ),
@@ -249,14 +250,14 @@ class _TokenUsagePageState extends State<TokenUsagePage> {
 
           return AlertDialog(
             backgroundColor: nc.surface,
-            title: Text('编辑单价 · $model',
+            title: Text(currentL10n().tokenEditPricing(model),
                 style: TextStyle(color: nc.textPrimary)),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('计费方式',
+                  Text(currentL10n().tokenBillingMode,
                       style: TextStyle(
                           fontSize: FontToken.small,
                           color: nc.textSecondary)),
@@ -273,7 +274,7 @@ class _TokenUsagePageState extends State<TokenUsagePage> {
                       children: [
                         Expanded(
                           child: _BillingSegment(
-                            label: '按 token',
+                            label: currentL10n().tokenPerToken,
                             selected: mode == BillingMode.token,
                             onTap: () =>
                                 setD(() => mode = BillingMode.token),
@@ -282,7 +283,7 @@ class _TokenUsagePageState extends State<TokenUsagePage> {
                         ),
                         Expanded(
                           child: _BillingSegment(
-                            label: '按次',
+                            label: currentL10n().tokenPerRequest,
                             selected: mode == BillingMode.count,
                             onTap: () =>
                                 setD(() => mode = BillingMode.count),
@@ -293,7 +294,7 @@ class _TokenUsagePageState extends State<TokenUsagePage> {
                     ),
                   ),
                   const SizedBox(height: SpaceToken.md),
-                  Text('单价以 ¥ 填写',
+                  Text(currentL10n().tokenPriceInCny,
                       style: TextStyle(
                           fontSize: FontToken.small,
                           color: nc.textSecondary)),
@@ -301,23 +302,23 @@ class _TokenUsagePageState extends State<TokenUsagePage> {
                   if (mode == BillingMode.token) ...[
                     _PriceField(
                       nc: nc,
-                      label: '输入单价 (¥/1M)',
+                      label: currentL10n().tokenInputPrice,
                       controller: inputC,
                     ),
                     _PriceField(
                       nc: nc,
-                      label: '缓存输入单价 (¥/1M)',
+                      label: currentL10n().tokenCachedInputPrice,
                       controller: cachedC,
                     ),
                     _PriceField(
                       nc: nc,
-                      label: '输出单价 (¥/1M)',
+                      label: currentL10n().tokenOutputPrice,
                       controller: outputC,
                     ),
                   ] else
                     _PriceField(
                       nc: nc,
-                      label: '每次请求价 (¥)',
+                      label: currentL10n().tokenRequestPrice,
                       controller: perRequestC,
                     ),
                 ],
@@ -326,11 +327,11 @@ class _TokenUsagePageState extends State<TokenUsagePage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: Text('取消', style: TextStyle(color: nc.textSecondary)),
+                child: Text(currentL10n().commonCancel, style: TextStyle(color: nc.textSecondary)),
               ),
               TextButton(
                 onPressed: save,
-                child: Text('保存', style: TextStyle(color: nc.primary)),
+                child: Text(currentL10n().commonSave, style: TextStyle(color: nc.primary)),
               ),
             ],
           );
@@ -371,7 +372,7 @@ class _SummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('消耗汇总',
+          Text(currentL10n().tokenSummary,
               style: TextStyle(
                   fontSize: FontToken.title,
                   fontWeight: WeightToken.bold,
@@ -382,17 +383,17 @@ class _SummaryCard extends StatelessWidget {
             children: [
               _Metric(
                 nc: nc,
-                label: '总 Token',
+                label: currentL10n().tokenTotal,
                 value: _fmtInt(totalTokens),
               ),
               _Metric(
                 nc: nc,
-                label: '请求次数',
+                label: currentL10n().tokenRequests,
                 value: _fmtInt(requests),
               ),
               _Metric(
                 nc: nc,
-                label: '总成本',
+                label: currentL10n().tokenTotalCost,
                 value: _fmtCny(costCny),
               ),
             ],
@@ -400,12 +401,12 @@ class _SummaryCard extends StatelessWidget {
           const SizedBox(height: SpaceToken.md),
           const Divider(height: 0.5),
           const SizedBox(height: SpaceToken.sm),
-          _Line(nc: nc, label: '输入 Token', value: _fmtInt(inputTokens)),
-          _Line(nc: nc, label: '输出 Token', value: _fmtInt(outputTokens)),
-          _Line(nc: nc, label: '缓存命中 Token', value: _fmtInt(cachedTokens)),
+          _Line(nc: nc, label: currentL10n().tokenInput, value: _fmtInt(inputTokens)),
+          _Line(nc: nc, label: currentL10n().tokenOutput, value: _fmtInt(outputTokens)),
+          _Line(nc: nc, label: currentL10n().tokenCacheHit, value: _fmtInt(cachedTokens)),
           _Line(
             nc: nc,
-            label: '缓存命中率',
+            label: currentL10n().tokenCacheHitRate,
             value: inputTokens > 0
                 ? '${(cachedTokens / inputTokens * 100).toStringAsFixed(1)}%'
                 : '—',
@@ -510,7 +511,7 @@ class _DistributionSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('模型用量分布',
+        Text(currentL10n().tokenDistribution,
             style: TextStyle(
                 fontSize: FontToken.title,
                 fontWeight: WeightToken.semibold,
@@ -644,7 +645,7 @@ class _ModelCard extends StatelessWidget {
                         onPressed: onReset,
                         icon: Icon(Icons.delete_outline,
                             size: 18, color: nc.error),
-                        tooltip: '清空该模型',
+                        tooltip: currentL10n().tokenClearModelTitle,
                         visualDensity: VisualDensity.compact,
                       ),
                       Icon(Icons.edit, size: 16, color: nc.textSecondary),
@@ -656,13 +657,13 @@ class _ModelCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _Cell(nc: nc, label: '请求', value: _fmtInt(record.requestCount)),
-                  _Cell(nc: nc, label: '输入', value: _fmtInt(record.inputTokens)),
-                  _Cell(nc: nc, label: '输出', value: _fmtInt(record.outputTokens)),
+                  _Cell(nc: nc, label: currentL10n().tokenCellRequests, value: _fmtInt(record.requestCount)),
+                  _Cell(nc: nc, label: currentL10n().tokenCellInput, value: _fmtInt(record.inputTokens)),
+                  _Cell(nc: nc, label: currentL10n().tokenCellOutput, value: _fmtInt(record.outputTokens)),
                   if (record.cachedInputTokens > 0)
                     _Cell(
                         nc: nc,
-                        label: '缓存',
+                        label: currentL10n().tokenCellCache,
                         value: _fmtInt(record.cachedInputTokens)),
                 ],
               ),
@@ -673,7 +674,7 @@ class _ModelCard extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('成本',
+                      Text(currentL10n().tokenCellCost,
                           style: TextStyle(
                               fontSize: FontToken.small, color: nc.textSecondary)),
                       Text(_fmtCny(costCny),
@@ -692,7 +693,7 @@ class _ModelCard extends StatelessWidget {
                       color: isToken ? nc.brandSoft : nc.primarySurface,
                       borderRadius: BorderRadius.circular(RadiusToken.xs),
                     ),
-                    child: Text(isToken ? '按 token' : '按次',
+                    child: Text(isToken ? currentL10n().tokenPerToken : currentL10n().tokenPerRequest,
                         style: TextStyle(
                             fontSize: 11,
                             color: isToken
@@ -821,10 +822,10 @@ class _Empty extends StatelessWidget {
             Icon(Icons.analytics,
                 size: 48, color: nc.textSecondary.withValues(alpha: 0.3)),
             const SizedBox(height: 12),
-            Text('暂无 token 统计',
+            Text(currentL10n().tokenEmptyTitle,
                 style: TextStyle(color: nc.textSecondary, fontSize: 14)),
             const SizedBox(height: 4),
-            Text('发起对话后自动按厂商+模型累计',
+            Text(currentL10n().tokenEmptySubtitle,
                 style: TextStyle(fontSize: 12, color: nc.textSecondary.withValues(alpha: 0.5))),
           ],
         ),
@@ -845,7 +846,7 @@ class _CompressionSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('压缩记录',
+        Text(currentL10n().tokenCompression,
             style: TextStyle(
                 fontSize: FontToken.title,
                 fontWeight: WeightToken.semibold,
@@ -906,7 +907,8 @@ class _CompressionSection extends StatelessWidget {
 String _fmtInt(int v) => v.toString().replaceAllMapped(
     RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
 
-String _fmtCny(double v) => '¥${v.toStringAsFixed(2)}';
+/// Cost is hidden ('—') until the user has configured a price.
+String _fmtCny(double v) => v > 0 ? v.toStringAsFixed(2) : '—';
 
 String _fmtEditable(double v) => v.toStringAsFixed(4).replaceAllMapped(
     RegExp(r'0+$'), (m) => '').replaceAll(RegExp(r'\.$'), '');

@@ -8,6 +8,7 @@ import 'chat_stream_event.dart';
 import 'log_service.dart';
 import 'token_usage_tracker.dart';
 import 'sse_parser.dart';
+import '../l10n/locale_controller.dart';
 
 /// OpenAI 协议实现
 class OpenAiProtocol {
@@ -49,6 +50,32 @@ class OpenAiProtocol {
     'Authorization': 'Bearer $apiKey',
   };
 
+  /// Gemini's OpenAI-compatible endpoint answers HTTP 400 to unknown fields.
+  bool get _isGoogle =>
+      (Uri.tryParse(normalizeUrl(baseUrl))?.host ?? '') ==
+      'generativelanguage.googleapis.com';
+
+  /// `chat_template_kwargs` is a vLLM/Qwen-style extension: never for Gemini.
+  Map<String, dynamic> get _thinkingParams => {
+    if (thinkingEffort != 'low' && !_isGoogle)
+      'chat_template_kwargs': {'enable_thinking': true},
+    if (thinkingEffort.isNotEmpty) 'reasoning_effort': thinkingEffort,
+  };
+
+  /// Gemini's `extra_content` (thought signature) must go back to Gemini, but
+  /// other providers may reject it when the user switches vendor mid-chat.
+  Map<String, dynamic> _withoutForeignExtras(Map<String, dynamic> m) {
+    final calls = m['tool_calls'];
+    if (_isGoogle || calls is! List) return m;
+    return {
+      ...m,
+      'tool_calls': [
+        for (final c in calls)
+          if (c is Map) ({...c}..remove('extra_content')) else c,
+      ],
+    };
+  }
+
   /// 非流式请求（用于工具调用检测）
   Future<AiResponse> callNonStreaming(
     List<Map<String, dynamic>> messages,
@@ -70,7 +97,7 @@ class OpenAiProtocol {
             ],
           };
         }
-        return m;
+        return _withoutForeignExtras(m);
       }).toList();
       final response = await AiHttpClient.retryPost(
         url,
@@ -80,9 +107,7 @@ class OpenAiProtocol {
           'messages': patchedMessages,
           'tools': tools,
           'max_tokens': maxTokens,
-          if (thinkingEffort != 'low')
-            'chat_template_kwargs': {'enable_thinking': true},
-          if (thinkingEffort.isNotEmpty) 'reasoning_effort': thinkingEffort,
+          ..._thinkingParams,
         },
       );
 
@@ -90,7 +115,7 @@ class OpenAiProtocol {
       final statusCode = response.statusCode;
       if (statusCode == null || statusCode >= 400) {
         final errorData = response.data;
-        String errorMsg = '请求失败($statusCode)';
+        String errorMsg = currentL10n().errRequestFailedCode('$statusCode');
         if (errorData is Map) {
           final error = errorData['error'];
           if (error is Map) {
@@ -120,7 +145,7 @@ class OpenAiProtocol {
       final text =
           (message['content'] as String? ?? '') +
           (choice['finish_reason'] == 'length'
-              ? '\n\n[回复被长度限制截断，请简化问题或分多次询问]'
+              ? '\n\n[${currentL10n().errTruncated}]'
               : '');
       final toolCallsRaw = message['tool_calls'] as List?;
       final toolCalls = toolCallsRaw
@@ -130,7 +155,7 @@ class OpenAiProtocol {
     } on DioException catch (e) {
       return AiResponse(text: friendlyError(e));
     } catch (e) {
-      return AiResponse(text: '请求异常: $e');
+      return AiResponse(text: currentL10n().errRequestException('$e'));
     }
   }
 
@@ -156,7 +181,7 @@ class OpenAiProtocol {
             ],
           };
         }
-        return m;
+        return _withoutForeignExtras(m);
       }).toList();
       final response = await AiHttpClient.retryPost(
         url,
@@ -170,9 +195,7 @@ class OpenAiProtocol {
           'stream_options': {'include_usage': true},
           'max_tokens': maxTokens,
           if (tools != null && tools.isNotEmpty) 'tools': tools,
-          if (thinkingEffort != 'low')
-            'chat_template_kwargs': {'enable_thinking': true},
-          if (thinkingEffort.isNotEmpty) 'reasoning_effort': thinkingEffort,
+          ..._thinkingParams,
         },
       );
 
@@ -180,7 +203,7 @@ class OpenAiProtocol {
       final statusCode = response.statusCode;
       if (statusCode == null || statusCode >= 400) {
         // 读取错误响应
-        String errorMsg = '请求失败($statusCode)';
+        String errorMsg = currentL10n().errRequestFailedCode('$statusCode');
         try {
           final errorBody = await response.data.stream.bytesToString();
           final errorData = jsonDecode(errorBody);
@@ -218,7 +241,7 @@ class OpenAiProtocol {
             final choice = firstChoice(decoded);
             final finishReason = choice?['finish_reason'] as String?;
             if (finishReason == 'length') {
-              yield ErrorEvent('回复被长度限制截断，请简化问题或分多次询问');
+              yield ErrorEvent(currentL10n().errTruncated);
             }
             final delta = choice?['delta'];
             if (delta == null) continue;
@@ -279,7 +302,7 @@ class OpenAiProtocol {
     } on DioException catch (e) {
       yield ErrorEvent(friendlyError(e));
     } catch (e) {
-      yield ErrorEvent('未知错误: $e');
+      yield ErrorEvent(currentL10n().errUnknownWithDetail('$e'));
     }
   }
 
@@ -300,7 +323,7 @@ class OpenAiProtocol {
         );
       }
     } catch (e) {
-      log.w('OpenAiProtocol', '记录 token 用量失败: $e');
+      log.w('OpenAiProtocol', 'Failed to record token usage: $e');
     }
   }
 }

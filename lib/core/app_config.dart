@@ -16,7 +16,8 @@ class AppConfig {
   /// 构建号。
   static String get buildNumber => _buildNumber;
 
-  static const String appName = 'DWeis';
+  static const String appName = 'MIMI AI';
+  static const String tagline = 'Your Personal Multi-Agent Assistant';
 
   /// 应用启动时调用，从平台读取真实版本号。
   static Future<void> init() async {

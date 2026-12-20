@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../core/app_animations.dart';
 import '../models/agent.dart';
 import '../models/agent_group.dart';
+import '../office/office_screen.dart';
+import '../office/task_monitor/task_monitor_screen.dart';
 import '../screens/agent_chat_screen.dart';
 import '../screens/agent_contact_page.dart';
 import '../screens/agent_edit_page.dart';
@@ -59,6 +61,13 @@ class AppRouter {
       push(context, AgentChatScreen(agent: agent));
 
   // ── 侧边栏入口 ──
+  // ── Office / Task Monitor (lane D) ──
+  static Future<void> toOffice(BuildContext context) =>
+      push(context, const OfficeScreen());
+
+  static Future<void> toTaskMonitor(BuildContext context) =>
+      push(context, const TaskMonitorScreen());
+
   static Future<void> toNotes(BuildContext context) =>
       push(context, const NotesPage());
 

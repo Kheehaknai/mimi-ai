@@ -10,6 +10,7 @@ import '../services/agent_storage.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/skeleton.dart';
 import '../widgets/state_placeholder.dart';
+import '../l10n/app_localizations.dart';
 
 /// Agent 通讯录页面（类似微信通讯录）
 class AgentContactPage extends StatefulWidget {
@@ -47,7 +48,7 @@ class _AgentContactPageState extends State<AgentContactPage> {
     return Scaffold(
       backgroundColor: nc.background,
       appBar: AppTopBar(
-        title: 'Agent',
+        title: AppLocalizations.of(context).agentsTitle,
         actions: [
           IconButton(
             icon: Icon(Icons.add_circle_outline, color: nc.textPrimary),
@@ -60,15 +61,15 @@ class _AgentContactPageState extends State<AgentContactPage> {
           : (_agents.isEmpty && _groups.isEmpty)
               ? StatePlaceholder.empty(
                   icon: Icons.smart_toy_outlined,
-                  title: '还没有 Agent',
-                  subtitle: '点击右上角 + 创建你的第一个 Agent',
+                  title: AppLocalizations.of(context).contactEmptyTitle,
+                  subtitle: AppLocalizations.of(context).contactEmptySubtitle,
                 )
               : ListView(
-                  physics: const BouncingScrollPhysics(),
+                  physics: const ClampingScrollPhysics(),
                   children: [
                 // 群聊入口
                 if (_groups.isNotEmpty) ...[
-                  SectionHeader(title: '群聊', nc: nc, count: _groups.length),
+                  SectionHeader(title: AppLocalizations.of(context).contactGroupsHeader, nc: nc, count: _groups.length),
                   ..._groups.map((g) => _GroupTile(
                     group: g,
                     nc: nc,
@@ -77,7 +78,7 @@ class _AgentContactPageState extends State<AgentContactPage> {
                   Divider(height: 0.5, thickness: 0.5, color: nc.divider, indent: SpaceToken.lg),
                 ],
                 // Agent 列表
-                SectionHeader(title: 'Agent', nc: nc, count: _agents.length),
+                SectionHeader(title: AppLocalizations.of(context).agentsTitle, nc: nc, count: _agents.length),
                 ..._agents.map((a) => _AgentTile(
                   agent: a,
                   nc: nc,
@@ -119,12 +120,12 @@ class _AgentContactPageState extends State<AgentContactPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: nc.surface,
-        title: Text('删除 Agent', style: TextStyle(color: nc.textPrimary)),
-        content: Text('确定删除「${agent.name}」？', style: TextStyle(color: nc.textSecondary)),
+        title: Text(AppLocalizations.of(ctx).contactDeleteAgentTitle, style: TextStyle(color: nc.textPrimary)),
+        content: Text(AppLocalizations.of(ctx).contactDeleteAgentConfirm(agent.name), style: TextStyle(color: nc.textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('取消', style: TextStyle(color: nc.textSecondary)),
+            child: Text(AppLocalizations.of(ctx).commonCancel, style: TextStyle(color: nc.textSecondary)),
           ),
           TextButton(
             onPressed: () async {
@@ -140,7 +141,7 @@ class _AgentContactPageState extends State<AgentContactPage> {
               await getIt<AgentStorage>().remove(agent.id);
               _load();
             },
-            child: Text('删除', style: TextStyle(color: nc.error)),
+            child: Text(AppLocalizations.of(ctx).commonDelete, style: TextStyle(color: nc.error)),
           ),
         ],
       ),
@@ -185,12 +186,12 @@ class _AgentContactPageState extends State<AgentContactPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: nc.surface,
-        title: Text('删除群聊', style: TextStyle(color: nc.textPrimary)),
-        content: Text('确定删除「${group.name}」？', style: TextStyle(color: nc.textSecondary)),
+        title: Text(AppLocalizations.of(ctx).contactDeleteGroupTitle, style: TextStyle(color: nc.textPrimary)),
+        content: Text(AppLocalizations.of(ctx).contactDeleteGroupConfirm(group.name), style: TextStyle(color: nc.textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('取消', style: TextStyle(color: nc.textSecondary)),
+            child: Text(AppLocalizations.of(ctx).commonCancel, style: TextStyle(color: nc.textSecondary)),
           ),
           TextButton(
             onPressed: () async {
@@ -198,7 +199,7 @@ class _AgentContactPageState extends State<AgentContactPage> {
               await getIt<AgentGroupStorage>().delete(group.id);
               _load();
             },
-            child: Text('删除', style: TextStyle(color: nc.error)),
+            child: Text(AppLocalizations.of(ctx).commonDelete, style: TextStyle(color: nc.error)),
           ),
         ],
       ),
@@ -210,7 +211,7 @@ class _AgentContactPageState extends State<AgentContactPage> {
     showAddMenu(context, nc, [
       AddMenuItem(
         icon: Icons.smart_toy_outlined,
-        label: '新建 Agent',
+        label: AppLocalizations.of(context).contactNewAgent,
         nc: nc,
         onTap: () async {
           Navigator.pop(context);
@@ -471,7 +472,7 @@ class _AgentCardSheet extends StatelessWidget {
                             borderRadius: BorderRadius.circular(RadiusToken.md),
                           ),
                         ),
-                        child: const Text('删除'),
+                        child: Text(AppLocalizations.of(context).commonDelete),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -486,7 +487,7 @@ class _AgentCardSheet extends StatelessWidget {
                             borderRadius: BorderRadius.circular(RadiusToken.md),
                           ),
                         ),
-                        child: const Text('编辑'),
+                        child: Text(AppLocalizations.of(context).commonEdit),
                       ),
                     ),
                   ],
@@ -583,7 +584,7 @@ class _GroupCardSheet extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                             ),
                           Text(
-                            '${group.agentIds.length} 位成员',
+                            AppLocalizations.of(context).groupMemberCount(group.agentIds.length),
                             style: TextStyle(
                               fontSize: FontToken.caption,
                               color: nc.textDisabled,
@@ -610,7 +611,7 @@ class _GroupCardSheet extends StatelessWidget {
                             borderRadius: BorderRadius.circular(RadiusToken.md),
                           ),
                         ),
-                        child: const Text('删除'),
+                        child: Text(AppLocalizations.of(context).commonDelete),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -625,7 +626,7 @@ class _GroupCardSheet extends StatelessWidget {
                             borderRadius: BorderRadius.circular(RadiusToken.md),
                           ),
                         ),
-                        child: const Text('编辑'),
+                        child: Text(AppLocalizations.of(context).commonEdit),
                       ),
                     ),
                   ],

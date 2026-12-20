@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'l10n/app_localizations.dart';
+import 'l10n/locale_controller.dart';
 import 'core/agent_colors.dart';
+import 'core/app_scroll_behavior.dart';
 import 'core/design_tokens.dart';
 import 'core/service_locator.dart';
-import 'screens/chat_screen.dart';
+import 'screens/main_shell.dart';
 import 'services/theme_service.dart';
 import 'widgets/ai_settings_sheet.dart';
 import 'widgets/onboarding_page.dart';
@@ -54,7 +57,6 @@ ThemeData buildAppTheme(Brightness brightness) {
     colorScheme: colorScheme,
     scaffoldBackgroundColor: agentColors.background,
     textTheme: textTheme,
-    fontFamily: '-apple-system',
     appBarTheme: AppBarTheme(
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -180,6 +182,8 @@ class _AppState extends State<App> {
   void initState() {
     super.initState();
     _themeService.addListener(_onThemeChanged);
+    LocaleController.instance.addListener(_onThemeChanged);
+    LocaleController.instance.load();
     final aiSettings = getIt<AISettings>();
     _themeService.load().then((_) async {
       await aiSettings.load();
@@ -191,7 +195,7 @@ class _AppState extends State<App> {
         _showOnboarding = !aiSettings.hasVendor;
       });
     }, onError: (e, st) {
-      debugPrint('主题/设置加载失败: $e');
+      debugPrint('Failed to load theme/settings: $e');
     });
   }
 
@@ -200,14 +204,28 @@ class _AppState extends State<App> {
   @override
   void dispose() {
     _themeService.removeListener(_onThemeChanged);
+    LocaleController.instance.removeListener(_onThemeChanged);
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'DWeis',
+      onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appTitle,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: LocaleController.instance.locale,
+      localeResolutionCallback: (device, supported) {
+        if (device != null) {
+          for (final l in supported) {
+            if (l.languageCode == device.languageCode) return l;
+          }
+        }
+        return const Locale('th');
+      },
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const NoGlowNoBounceScrollBehavior(),
+      builder: clampTextScale,
       theme: buildAppTheme(Brightness.light),
       darkTheme: buildAppTheme(Brightness.dark),
       themeMode: _loaded ? _themeService.mode : ThemeMode.light,
@@ -215,7 +233,7 @@ class _AppState extends State<App> {
           ? OnboardingPage(
               onComplete: () => setState(() => _showOnboarding = false),
             )
-          : const ChatScreen(),
+          : const MainShell(),
     );
   }
 }

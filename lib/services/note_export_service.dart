@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import '../models/note.dart';
+import '../l10n/locale_controller.dart';
 
 class NoteExportService {
   static const _channel = MethodChannel('com.example/share_file');
@@ -11,7 +12,7 @@ class NoteExportService {
 
     final dir = await getApplicationDocumentsDirectory();
     final fileName =
-        '笔记_${note.title}_${DateTime.now().millisecondsSinceEpoch}.html';
+        '${currentL10n().noteExportFilePrefix}_${note.title}_${DateTime.now().millisecondsSinceEpoch}.html';
     final file = File('${dir.path}/$fileName');
     await file.writeAsString(html);
 
@@ -35,7 +36,7 @@ class NoteExportService {
     buffer.writeln('<title>${_escapeHtml(note.title)}</title>');
     buffer.writeln('<style>');
     buffer.writeln(
-      'body { font-family: "Microsoft YaHei", "微软雅黑", sans-serif; max-width: 800px; margin: 0 auto; padding: 40px; color: #333; line-height: 1.8; }',
+      'body { font-family: "Microsoft YaHei", "Noto Sans Thai", sans-serif; max-width: 800px; margin: 0 auto; padding: 40px; color: #333; line-height: 1.8; }',
     );
     buffer.writeln(
       'h1 { font-size: 24px; border-bottom: 2px solid #0F7B6C; padding-bottom: 10px; color: #37352F; }',
@@ -69,7 +70,7 @@ class NoteExportService {
     final dateStr =
         '${note.createdAt.year}/${note.createdAt.month.toString().padLeft(2, '0')}/${note.createdAt.day.toString().padLeft(2, '0')} '
         '${note.createdAt.hour.toString().padLeft(2, '0')}:${note.createdAt.minute.toString().padLeft(2, '0')}';
-    buffer.writeln('<div class="date">创建于 $dateStr</div>');
+    buffer.writeln('<div class="date">${currentL10n().noteExportCreatedOn(dateStr)}</div>');
 
     final lines = note.content.split('\n');
     for (final line in lines) {

@@ -1,14 +1,19 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'package:personal_agent_app/models/agent.dart';
 import 'package:personal_agent_app/models/chat_message.dart';
 import 'package:personal_agent_app/screens/chat_helpers.dart';
 import 'package:personal_agent_app/services/agent_runner.dart';
+import 'package:personal_agent_app/services/ai_service_base.dart'
+    show AiHttpClient;
 import 'package:personal_agent_app/services/chat_stream_event.dart';
 import 'package:personal_agent_app/tools/base_tool.dart';
 import 'package:personal_agent_app/tools/task_plan_tool.dart';
 import 'package:personal_agent_app/services/typewriter_buffer.dart';
 import 'package:personal_agent_app/widgets/vendor_config.dart';
+import '../../l10n/locale_controller.dart';
 
 /// 剥离模型偶发产出的控制标记（如 [[reply_to_current]]），
 /// 这些 token 在群里没有实际语义，却会泄漏到气泡文本里。
@@ -24,6 +29,72 @@ String stripArtifactTokens(String text) {
 /// 单个 Agent 执行的挂死保护超时：超过即自动以「[连接超时]」收尾，
 /// delegate_task 场景中子 Agent 可能需多轮工具调用 + LLM 思考，90s 过短。
 const _agentRunTimeout = Duration(seconds: 180);
+
+/// MIMI AI: hard cap in real (wall-clock) time, even while the timer is paused.
+const _agentRunWallCap = Duration(minutes: 15);
+
+/// Test hooks for the run timer (production keeps 180 s / 1 s / 15 min).
+@visibleForTesting
+Duration debugAgentRunTimeout = _agentRunTimeout;
+@visibleForTesting
+Duration debugAgentRunTick = const Duration(seconds: 1);
+@visibleForTesting
+Duration debugAgentRunWallCap = _agentRunWallCap;
+
+/// MIMI AI: a timeout that counts only *active* time.
+///
+/// Time does not count while [isPaused] returns true (the coordinator while a
+/// delegated sub-agent runs on its own timer) or while the app waits to retry
+/// after HTTP 429 ([AiHttpClient.rateLimitWait]). Always fires after
+/// [wallCap] of real time. Call [cancel] when the run ends.
+class ActiveTimeout {
+  ActiveTimeout(
+    this.budget, {
+    this.isPaused,
+    required this.wallCap,
+    required Duration tick,
+  }) {
+    _live++;
+    _wall.start();
+    _timer = Timer.periodic(tick, (_) {
+      final paused =
+          (isPaused?.call() ?? false) ||
+          AiHttpClient.rateLimitWait.value != null;
+      if (!paused) _active += tick;
+      if (_active >= budget || _wall.elapsed >= wallCap) {
+        cancel();
+        if (!_done.isCompleted) _done.complete();
+      }
+    });
+  }
+
+  final Duration budget;
+  final Duration wallCap;
+  final bool Function()? isPaused;
+  final _done = Completer<void>();
+  final _wall = Stopwatch();
+  var _active = Duration.zero;
+  late final Timer _timer;
+  var _cancelled = false;
+
+  static int _live = 0;
+
+  /// Timers not yet cancelled (tests assert this returns to 0).
+  @visibleForTesting
+  static int get liveCount => _live;
+
+  /// Completes when the budget (or the wall-clock cap) is used up.
+  Future<void> get future => _done.future;
+
+  Duration get activeElapsed => _active;
+
+  void cancel() {
+    if (_cancelled) return;
+    _cancelled = true;
+    _timer.cancel();
+    _live--;
+  }
+}
 
 /// 子 Agent 一次执行的结局，供调用方更新 [AgentStatus]（错误/超时/被终止可见）。
 enum ChildOutcome {
@@ -62,6 +133,7 @@ Future<(String, ChildOutcome)> runGroupAgentMessage({
   List<AgentTool>? dispatchTools,
   required Completer<void>? abortSignal,
   void Function(ChildOutcome)? onFinish,
+  bool Function()? pauseTimeout,
 }) async {
   VendorConfig? vendor;
   if (agent.vendorId.isNotEmpty) {
@@ -69,7 +141,7 @@ Future<(String, ChildOutcome)> runGroupAgentMessage({
   }
   vendor ??= selectedVendor ?? (vendors.isNotEmpty ? vendors.first : null);
   if (vendor == null || vendor.apiKey.isEmpty) {
-    final errText = '${agent.name} 没有可用的 AI 后端';
+    final errText = currentL10n().systemAgentNoBackend(agent.name);
     placeholder.isStreaming = false;
     placeholder.text = errText;
     onChanged();
@@ -87,6 +159,7 @@ Future<(String, ChildOutcome)> runGroupAgentMessage({
   final completer = Completer<void>();
   final aborted = Completer<void>();
   var timedOut = false;
+  ActiveTimeout? deadline;
   try {
     final stream = runner.run(
       agent: agent,
@@ -131,7 +204,7 @@ Future<(String, ChildOutcome)> runGroupAgentMessage({
                 label: '$detailLabel$suffix',
                 type: TimelineStepType.tool,
                 status: TimelineStepStatus.running,
-                detail: '工具: $name',
+                detail: currentL10n().stepToolDetail(name),
                 toolId: id,
               ),
             );
@@ -147,7 +220,7 @@ Future<(String, ChildOutcome)> runGroupAgentMessage({
               );
               if (idx >= 0) {
                 currentSteps![idx].status = TimelineStepStatus.done;
-                currentSteps![idx].detail = '执行成功';
+                currentSteps![idx].detail = currentL10n().stepSucceeded;
               }
               if (!currentSteps!.any(
                 (s) =>
@@ -209,8 +282,8 @@ Future<(String, ChildOutcome)> runGroupAgentMessage({
             );
             break;
           case ErrorEvent(:final message):
-            buf.write('\n\n[错误: $message]');
-            typewriter.append('\n\n[错误: $message]');
+            buf.write('\n\n[Error: $message]');
+            typewriter.append('\n\n[Error: $message]');
             break;
         }
         placeholder.text = typewriter.visibleText;
@@ -241,8 +314,8 @@ Future<(String, ChildOutcome)> runGroupAgentMessage({
       onError: (e) {
         typewriterTimer?.cancel();
         typewriterTimer = null;
-        buf.write('\n\n[错误: $e]');
-        typewriter.append('\n\n[错误: $e]');
+        buf.write('\n\n[Error: $e]');
+        typewriter.append('\n\n[Error: $e]');
         typewriter.revealAll();
         placeholder.text = stripArtifactTokens(buf.toString());
         completer.complete();
@@ -254,26 +327,30 @@ Future<(String, ChildOutcome)> runGroupAgentMessage({
     // abortSignal 由外部（用户停止 / 主 Agent 终止子 Agent）完成即立即中断；
     // 超过 _agentRunTimeout 仍未结束则自动以「[连接超时]」收尾。
     abortSignal?.future.then((_) => aborted.complete());
-    await Future.any([
-      completer.future,
-      aborted.future,
-      Future.delayed(_agentRunTimeout),
-    ]);
+    deadline = ActiveTimeout(
+      debugAgentRunTimeout,
+      isPaused: pauseTimeout,
+      wallCap: debugAgentRunWallCap,
+      tick: debugAgentRunTick,
+    );
+    await Future.any([completer.future, aborted.future, deadline.future]);
     if (aborted.isCompleted && !completer.isCompleted) {
       await sub.cancel();
-      buf.write('\n\n[已被终止]');
-      typewriter.append('\n\n[已被终止]');
+      buf.write('\n\n[Stopped]');
+      typewriter.append('\n\n[Stopped]');
       typewriter.revealAll();
       placeholder.text = stripArtifactTokens(buf.toString());
     } else if (!completer.isCompleted) {
       timedOut = true;
       await sub.cancel();
-      buf.write('\n\n[连接超时，已自动结束]');
-      typewriter.append('\n\n[连接超时，已自动结束]');
+      buf.write('\n\n[Timed out]');
+      typewriter.append('\n\n[Timed out]');
       typewriter.revealAll();
       placeholder.text = stripArtifactTokens(buf.toString());
     }
   } finally {
+    // Every exit (done, stop, error, timeout) stops the periodic timer.
+    deadline?.cancel();
     await sub?.cancel();
     typewriterTimer?.cancel();
     if (sub != null) activeSubs.remove(sub);
@@ -282,7 +359,7 @@ Future<(String, ChildOutcome)> runGroupAgentMessage({
     if (steps != null && steps.isNotEmpty) {
       finishRunningSteps(steps);
       if (steps.last.type == TimelineStepType.thinking) {
-        steps.last.label = '任务完成';
+        steps.last.label = currentL10n().stepTaskDone;
       }
       placeholder.steps = steps;
     }
@@ -296,7 +373,7 @@ Future<(String, ChildOutcome)> runGroupAgentMessage({
       ? ChildOutcome.cancelled
       : timedOut
           ? ChildOutcome.timeout
-          : buf.toString().contains('[错误:')
+          : buf.toString().contains('[Error:')
               ? ChildOutcome.error
               : ChildOutcome.ok;
   onFinish?.call(outcome);

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import '../core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
 import 'common_widgets.dart';
@@ -47,19 +48,19 @@ class _ImageCachePageState extends State<ImageCachePage> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: nc.surface,
-        title: Text('清除缓存', style: TextStyle(color: nc.textPrimary)),
+        title: Text(currentL10n().imageCacheClear, style: TextStyle(color: nc.textPrimary)),
         content: Text(
-          '确定要清除图片缓存吗？\n这将删除 $_imageCount 张图片的缓存。',
+          currentL10n().imageCacheClearConfirm(_imageCount),
           style: TextStyle(color: nc.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('取消', style: TextStyle(color: nc.textSecondary)),
+            child: Text(currentL10n().commonCancel, style: TextStyle(color: nc.textSecondary)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text('清除', style: TextStyle(color: nc.error)),
+            child: Text(currentL10n().tokenClear, style: TextStyle(color: nc.error)),
           ),
         ],
       ),
@@ -76,7 +77,7 @@ class _ImageCachePageState extends State<ImageCachePage> {
       PaintingBinding.instance.imageCache.clear();
       await _loadCacheInfo();
       if (mounted) {
-        AppToast.show(context, '缓存已清除', type: ToastType.success);
+        AppToast.show(context, currentL10n().imageCacheCleared, type: ToastType.success);
       }
     }
   }
@@ -96,9 +97,9 @@ class _ImageCachePageState extends State<ImageCachePage> {
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new, color: nc.textPrimary, size: 22),
           onPressed: () => Navigator.pop(context),
-          tooltip: '返回',
+          tooltip: currentL10n().commonBack,
         ),
-        title: '图片缓存',
+        title: currentL10n().imageCacheTitle,
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -130,7 +131,7 @@ class _ImageCachePageState extends State<ImageCachePage> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '$_imageCount 张图片',
+                        currentL10n().imageCacheCount(_imageCount),
                         style: TextStyle(
                           fontSize: 15,
                           color: nc.textSecondary,
@@ -146,7 +147,7 @@ class _ImageCachePageState extends State<ImageCachePage> {
                   child: OutlinedButton.icon(
                     onPressed: _clearCache,
                     icon: Icon(Icons.delete, size: 18),
-                    label: const Text('清除缓存'),
+                    label: Text(currentL10n().imageCacheClear),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: nc.error,
                       side: BorderSide(color: nc.error.withValues(alpha: 0.3)),
@@ -169,7 +170,7 @@ class _ImageCachePageState extends State<ImageCachePage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '关于缓存',
+                        currentL10n().imageCacheAbout,
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
@@ -178,7 +179,7 @@ class _ImageCachePageState extends State<ImageCachePage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        '图片缓存用于加速图片加载。清除缓存后，图片需要重新下载。',
+                        currentL10n().imageCacheAboutBody,
                         style: TextStyle(
                           fontSize: 13,
                           color: nc.textSecondary,

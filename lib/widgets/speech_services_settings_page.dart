@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import 'package:flutter/services.dart';
 import '../core/agent_colors.dart';
 import '../core/design_tokens.dart';
@@ -38,7 +39,6 @@ class _SpeechServicesSettingsPageState
 
   bool _speaking = false;
 
-  static const _sample = '这是一段语音合成测试，用于试听当前语音服务配置。';
 
   @override
   void initState() {
@@ -76,14 +76,14 @@ class _SpeechServicesSettingsPageState
     _cfg.voiceId = _voiceIdC.text.trim();
     await _cfg.apply();
     if (mounted) {
-      AppToast.show(context, '已保存语音服务配置', type: ToastType.success);
+      AppToast.show(context, currentL10n().speechSaved, type: ToastType.success);
     }
   }
 
   Future<void> _preview() async {
     // 保存最新配置并接线，确保试听用当前参数。
     await _save();
-    final res = await _tts.speak(_sample);
+    final res = await _tts.speak(currentL10n().speechSample);
     if (mounted && res.warning != null) {
       AppToast.show(context, res.warning!, type: ToastType.error);
     }
@@ -96,18 +96,18 @@ class _SpeechServicesSettingsPageState
     return Scaffold(
       backgroundColor: nc.bgSubtle,
       appBar: AppTopBar(
-        title: '语音服务',
+        title: currentL10n().speechTitle,
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: nc.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
       ),
       body: ListView(
-        physics: const BouncingScrollPhysics(),
+        physics: const ClampingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: SpaceToken.lg),
         children: [
           const SizedBox(height: SpaceToken.sm),
-          SectionHeader(title: '厂商', nc: nc),
+          SectionHeader(title: currentL10n().speechSectionVendor, nc: nc),
           _VendorSegmented(
             selected: _cfg.type,
             onPick: _onPickType,
@@ -128,7 +128,7 @@ class _SpeechServicesSettingsPageState
                 child: FilledButton.icon(
                   onPressed: () => _tts.stop(),
                   icon: const Icon(Icons.stop),
-                  label: const Text('停止朗读'),
+                  label: Text(currentL10n().speechStop),
                 ),
               ),
             )
@@ -141,7 +141,7 @@ class _SpeechServicesSettingsPageState
                       child: FilledButton.icon(
                         onPressed: _save,
                         icon: const Icon(Icons.save_outlined),
-                        label: const Text('保存配置'),
+                        label: Text(currentL10n().speechSaveConfig),
                       ),
                     ),
                     const SizedBox(width: SpaceToken.md),
@@ -149,7 +149,7 @@ class _SpeechServicesSettingsPageState
                       child: FilledButton.icon(
                         onPressed: _preview,
                         icon: const Icon(Icons.volume_up),
-                        label: const Text('试听'),
+                        label: Text(currentL10n().speechPreview),
                       ),
                     ),
                   ],
@@ -168,8 +168,8 @@ class _SpeechServicesSettingsPageState
             children: [
               _Field(label: 'Base URL', hint: 'https://api.openai.com/v1', controller: _baseUrlC),
               _Field(label: 'API Key', hint: 'sk-...', controller: _apiKeyC, obscure: true),
-              _Field(label: '模型', hint: 'gpt-4o-mini-tts / 等', controller: _modelC),
-              _Field(label: 'Voice ID', hint: '留空用厂商默认（如 alloy）', controller: _voiceIdC),
+              _Field(label: currentL10n().speechModel, hint: currentL10n().speechModelHint, controller: _modelC),
+              _Field(label: 'Voice ID', hint: currentL10n().speechVoiceIdHint, controller: _voiceIdC),
             ],
           ),
         ),
@@ -181,8 +181,8 @@ class _SpeechServicesSettingsPageState
           children: [
             _SettingRow(
               icon: Icons.record_voice_over,
-              label: '朗读语音',
-              trailing: TtsSettings().selectedVoiceName ?? '默认',
+              label: currentL10n().speechReadVoice,
+              trailing: TtsSettings().selectedVoiceName ?? currentL10n().speechDefault,
               onTap: () {
                 HapticFeedback.lightImpact();
                 AppRouter.push(context, const TtsSettingsPage());
@@ -197,8 +197,8 @@ class _SpeechServicesSettingsPageState
             ),
             _SettingRow(
               icon: Icons.settings_voice,
-              label: '安装语音包',
-              trailing: '系统设置',
+              label: currentL10n().speechInstallVoices,
+              trailing: currentL10n().speechSystemSettings,
               onTap: () async {
                 HapticFeedback.lightImpact();
                 await openSystemTtsSettings();
@@ -216,7 +216,7 @@ class _SpeechServicesSettingsPageState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _SliderRow(
-                label: '语速',
+                label: currentL10n().speechRate,
                 value: _cfg.rate,
                 onChanged: (v) {
                   _cfg.rate = v;
@@ -226,7 +226,7 @@ class _SpeechServicesSettingsPageState
               ),
               const SizedBox(height: SpaceToken.md),
               _SliderRow(
-                label: '音调',
+                label: currentL10n().speechPitch,
                 value: _cfg.pitch,
                 onChanged: (v) {
                   _cfg.pitch = v;
@@ -388,12 +388,12 @@ class _VendorSegmented extends StatelessWidget {
     required this.nc,
   });
 
-  static const _items = [
-    (TtsProviderType.system, '系统'),
+  static List<(TtsProviderType, String)> get _items => [
+    (TtsProviderType.system, currentL10n().speechSystem),
     (TtsProviderType.openai, 'OpenAI'),
     (TtsProviderType.minimax, 'MiniMax'),
     (TtsProviderType.siliconflow, 'SiliconFlow'),
-    (TtsProviderType.doubao, '豆包'),
+    (TtsProviderType.doubao, 'Doubao'),
   ];
 
   @override

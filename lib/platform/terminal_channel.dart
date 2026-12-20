@@ -142,11 +142,11 @@ class TerminalChannel {
       return result as T;
     } on PlatformException catch (e) {
       throw TerminalException(
-        e.message ?? '终端操作失败: $method',
+        e.message ?? 'Terminal operation failed: $method',
         e,
       );
     } on MissingPluginException catch (e) {
-      throw TerminalException('终端原生模块未就绪（请使用 Android 构建）', e);
+      throw TerminalException('Terminal native module is not ready (use an Android build)', e);
     }
   }
 }

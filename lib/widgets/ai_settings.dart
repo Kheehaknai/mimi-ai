@@ -83,14 +83,14 @@ class AISettings extends ChangeNotifier {
   }
 
   void addVendor(VendorConfig v) {
-    vendors.add(v);
+    vendors.add(v.copyWith(apiKey: cleanApiKey(v.apiKey)));
     selectedVendorId = v.id;
     save();
   }
 
   void updateVendor(VendorConfig v) {
     final i = vendors.indexWhere((x) => x.id == v.id);
-    if (i >= 0) vendors[i] = v;
+    if (i >= 0) vendors[i] = v.copyWith(apiKey: cleanApiKey(v.apiKey));
     save();
   }
 
@@ -161,7 +161,15 @@ class AISettings extends ChangeNotifier {
       try {
         final key = await storage.read('vendor_key_${v.id}');
         if (key != null && key.isNotEmpty) {
-          vendors[i] = v.copyWith(apiKey: key);
+          final clean = cleanApiKey(key);
+          vendors[i] = v.copyWith(apiKey: clean);
+          // Length and the 3-character type prefix only: never log the key.
+          log.i(
+            'AISettings',
+            'key check ${v.name}: stored=${key.length} clean=${clean.length} '
+            'prefix=${clean.length >= 20 ? clean.substring(0, 3) : '-'} '
+            'unusual=${clean.replaceAll(RegExp(r'[A-Za-z0-9._-]'), '').length}',
+          );
         }
       } catch (_) { /* SecureStorage 不可用 */ }
     }

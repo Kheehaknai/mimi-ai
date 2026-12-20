@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/agent_colors.dart';
+import '../l10n/app_localizations.dart';
 
 /// 统一的空态 / 加载态 / 错误态占位组件。
 class StatePlaceholder extends StatelessWidget {
@@ -45,12 +46,12 @@ class StatePlaceholder extends StatelessWidget {
     Key? key,
     String? title,
     String? subtitle,
-    String retryLabel = '重试',
+    String? retryLabel,
     required VoidCallback onRetry,
   }) => StatePlaceholder(
     key: key,
     icon: const Icon(Icons.warning, size: 48),
-    title: title ?? '出错了',
+    title: title,
     subtitle: subtitle,
     retryLabel: retryLabel,
     onRetry: onRetry,
@@ -59,6 +60,8 @@ class StatePlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nc = AgentColors.of(context);
+    final l = AppLocalizations.of(context);
+    final effectiveTitle = title ?? (onRetry != null ? l.stateErrorTitle : null);
 
     return Center(
       child: Column(
@@ -79,10 +82,10 @@ class StatePlaceholder extends StatelessWidget {
               child: icon!,
             ),
           ],
-          if (title != null && title!.isNotEmpty) ...[
+          if (effectiveTitle != null && effectiveTitle.isNotEmpty) ...[
             const SizedBox(height: 16),
             Text(
-              title!,
+              effectiveTitle,
               style: TextStyle(
                 fontSize: 15,
                 color: onRetry != null ? nc.textPrimary : nc.textSecondary.withValues(alpha: 0.6),
@@ -105,7 +108,7 @@ class StatePlaceholder extends StatelessWidget {
             TextButton.icon(
               onPressed: onRetry,
               icon: Icon(Icons.refresh, size: 16, color: nc.primary),
-              label: Text(retryLabel ?? '重试', style: TextStyle(color: nc.primary)),
+              label: Text(retryLabel ?? l.commonRetry, style: TextStyle(color: nc.primary)),
             ),
           ],
         ],

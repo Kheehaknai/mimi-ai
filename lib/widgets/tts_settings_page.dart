@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import 'package:flutter/services.dart';
 import '../core/agent_colors.dart';
 import '../core/design_tokens.dart';
@@ -64,7 +65,7 @@ class _TtsSettingsPageState extends State<TtsSettingsPage> {
     if (!ok) {
       AppToast.show(
         context,
-        '无法打开系统语音设置，请手动前往：系统设置 → 文字转语音(TTS)输出',
+        currentL10n().ttsOpenSettingsFailed,
         type: ToastType.error,
       );
     }
@@ -76,18 +77,18 @@ class _TtsSettingsPageState extends State<TtsSettingsPage> {
     return Scaffold(
       backgroundColor: nc.bgSubtle,
       appBar: AppTopBar(
-        title: '朗读语音',
+        title: currentL10n().speechReadVoice,
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: nc.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
       ),
       body: ListView(
-        physics: const BouncingScrollPhysics(),
+        physics: const ClampingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: SpaceToken.lg),
         children: [
           const SizedBox(height: SpaceToken.sm),
-          SectionHeader(title: '当前选择', nc: nc),
+          SectionHeader(title: currentL10n().ttsCurrent, nc: nc),
           ElevatedCard(
             nc: nc,
             child: Column(
@@ -95,16 +96,16 @@ class _TtsSettingsPageState extends State<TtsSettingsPage> {
                 _Row(
                   nc: nc,
                   label: _selected == null
-                      ? '默认（跟随系统可用中文）'
+                      ? currentL10n().ttsDefaultVoice
                       : '${_selected!['name']}  ·  ${_selected!['locale']}',
                   onTap: _clear,
-                  actionLabel: '清除',
+                  actionLabel: currentL10n().ttsClear,
                 ),
               ],
             ),
           ),
           const SizedBox(height: SpaceToken.xl),
-          SectionHeader(title: '可用语音', nc: nc),
+          SectionHeader(title: currentL10n().ttsAvailable, nc: nc),
           if (_loading)
             Padding(
               padding: const EdgeInsets.all(SpaceToken.lg),
@@ -123,7 +124,7 @@ class _TtsSettingsPageState extends State<TtsSettingsPage> {
             Padding(
               padding: const EdgeInsets.all(SpaceToken.lg),
               child: Text(
-                '未读到任何 TTS 语音。请点击下方按钮在系统设置中安装语音包。',
+                currentL10n().ttsNoVoices,
                 style: TextStyle(color: nc.textSecondary, fontSize: FontToken.small),
               ),
             )
@@ -158,10 +159,10 @@ class _TtsSettingsPageState extends State<TtsSettingsPage> {
             nc: nc,
             child: _Row(
               nc: nc,
-              label: '打开系统语音设置',
-              sub: '在系统里安装 / 选择更多语言语音包',
+              label: currentL10n().ttsOpenSystem,
+              sub: currentL10n().ttsOpenSystemSub,
               onTap: _openSystem,
-              actionLabel: '前往',
+              actionLabel: currentL10n().ttsGo,
               actionColor: nc.primary,
             ),
           ),
@@ -169,9 +170,7 @@ class _TtsSettingsPageState extends State<TtsSettingsPage> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: SpaceToken.lg),
             child: Text(
-              '提示：Android 不允许 App 直接下载 TTS 语音数据，语音包由系统'
-              '「文字转语音(TTS)输出」管理（如 Google 文字转语音引擎）。在此页'
-              '选择本机已有语音，或点上方按钮去系统安装中文语音包。',
+              currentL10n().ttsTip,
               style: TextStyle(color: nc.textDisabled, fontSize: FontToken.micro),
             ),
           ),
@@ -282,7 +281,7 @@ class _VoiceTile extends StatelessWidget {
                     color: nc.primarySurface,
                     borderRadius: BorderRadius.circular(RadiusToken.xs),
                   ),
-                  child: Text('中文', style: TextStyle(fontSize: FontToken.micro, color: nc.primary)),
+                  child: Text(currentL10n().ttsChineseBadge, style: TextStyle(fontSize: FontToken.micro, color: nc.primary)),
                 ),
               if (selected)
                 Icon(Icons.check_circle, size: 20, color: nc.primary)

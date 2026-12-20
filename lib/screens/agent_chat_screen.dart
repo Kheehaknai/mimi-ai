@@ -20,6 +20,7 @@ import '../widgets/chat_bubble.dart';
 import '../core/error_handler.dart';
 import '../widgets/chat_input_bar.dart';
 import 'chat_helpers.dart';
+import '../l10n/app_localizations.dart';
 
 /// Agent 单聊页面
 class AgentChatScreen extends StatefulWidget {
@@ -154,7 +155,7 @@ class _AgentChatScreenState extends State<AgentChatScreen>
     final vendor = _aiSettings.selectedVendor ??
         (_aiSettings.vendors.isNotEmpty ? _aiSettings.vendors.first : null);
     if (vendor == null || vendor.apiKey.isEmpty) {
-      final cfgMsg = ChatMessage(text: '请先在设置中配置 AI 后端', isUser: false);
+      final cfgMsg = ChatMessage(text: AppLocalizations.of(context).agentChatNeedConfig, isUser: false);
       cfgMsg.isError = true;
       setState(() {
         _messages.add(cfgMsg);
@@ -242,7 +243,7 @@ class _AgentChatScreenState extends State<AgentChatScreen>
       await completer.future.timeout(
         const Duration(minutes: 5),
         onTimeout: () {
-          typewriter.append('\n\n[连接超时，请重试]');
+          typewriter.append('\n\n${AppLocalizations.of(context).agentChatTimeout}');
           typewriter.revealAll();
           placeholder.text = typewriter.visibleText;
         },
@@ -284,7 +285,7 @@ class _AgentChatScreenState extends State<AgentChatScreen>
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new, color: nc.textPrimary, size: 22),
           onPressed: _handleBack,
-          tooltip: '返回',
+          tooltip: AppLocalizations.of(context).commonBack,
         ),
         titleWidget: Row(
           mainAxisSize: MainAxisSize.min,
@@ -350,7 +351,7 @@ class _AgentChatScreenState extends State<AgentChatScreen>
                           ),
                           const SizedBox(height: 16),
                           Text(
-                            '开始和${widget.agent.name}聊天吧~',
+                            AppLocalizations.of(context).agentChatStart(widget.agent.name),
                             style: TextStyle(
                               fontSize: 16,
                               color: nc.textSecondary,

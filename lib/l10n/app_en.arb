@@ -3,5 +3,1224 @@
   "appTitle": "MIMI AI",
   "@appTitle": {
     "description": "Application name shown in the title bar and launcher."
-  }
+  },
+  "appTagline": "Your Personal Multi-Agent Assistant",
+  "settingsLanguage": "Language",
+  "settingsLanguageSubtitle": "Choose the app display language",
+  "languageThai": "ไทย",
+  "languageEnglish": "English",
+  "languageSystem": "Follow system",
+  "agentStatusIdle": "Idle",
+  "agentStatusThinking": "Thinking",
+  "agentStatusReplied": "Replied",
+  "agentStatusError": "Error",
+  "agentStatusTimeout": "Timed out",
+  "agentStatusCancelled": "Stopped",
+  "systemErrorGeneric": "Something went wrong: {error}",
+  "@systemErrorGeneric": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "systemStopped": "Stopped by user",
+  "systemTimeout": "No response, timed out",
+  "systemGroupJoined": "{name} joined the group",
+  "@systemGroupJoined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "systemAgentError": "{name} ran into an error: {error}",
+  "@systemAgentError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "systemAgentTimeout": "{name} did not respond in time",
+  "@systemAgentTimeout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "systemAgentCancelled": "{name} was stopped",
+  "@systemAgentCancelled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyFreeTierNotice": "During testing/demo, use fictional data only. The Gemini free tier may use your data to improve its services.",
+  "@privacyFreeTierNotice": {
+    "description": "Privacy notice about the free Gemini tier."
+  },
+  "rateLimitWaiting": "Waiting for quota, retrying in {seconds}s (attempt {attempt}/{max})",
+  "@rateLimitWaiting": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      },
+      "attempt": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "rateLimitQueued": "Pacing requests to stay within the per-minute limit, sending in {seconds}s",
+  "@rateLimitQueued": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "rateLimitFailed": "Too many requests (429). Retried {max} times without success; please wait a minute and try again.",
+  "@rateLimitFailed": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "rateLimitDaily": "Daily quota for this model is used up (429). Try again tomorrow or switch model/vendor in Settings.",
+  "commonCancel": "Cancel",
+  "commonDelete": "Delete",
+  "commonRetry": "Retry",
+  "commonSave": "Save",
+  "commonBack": "Back",
+  "stateErrorTitle": "Something went wrong",
+  "chatMenuMore": "More",
+  "chatMenuBrowser": "Browser",
+  "chatMenuTerminal": "Terminal sandbox",
+  "chatMenuNewChat": "New chat",
+  "chatMenuSessionInfo": "Session info",
+  "chatLoadingConversation": "Loading conversation…",
+  "chatLoadOlder": "Load earlier messages",
+  "chatLoadNewer": "Load latest messages",
+  "chatInputCompressing": "Compressing context…",
+  "chatInputReplyToContinue": "Reply to continue…",
+  "chatInputAddCaption": "Add a description (optional)",
+  "chatInputMessageTo": "Message {appName}",
+  "@chatInputMessageTo": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAiDisclaimer": "AI can make mistakes. Please double-check important information.",
+  "chatAttachmentImageHint": "Image · tap + to change",
+  "chatAttachmentDocHint": "Document · tap + to change",
+  "drawerAgnesCredit": "Image and video generation powered by Agnes-AI",
+  "drawerNotes": "Notes",
+  "drawerMedia": "Media",
+  "drawerAgentGroup": "Agent Group",
+  "drawerRecent": "Recent",
+  "drawerNoConversations": "No conversations yet",
+  "drawerNewChat": "New chat",
+  "drawerDeleteTitle": "Delete conversation",
+  "drawerDeleteConfirm": "Delete \"{title}\"?",
+  "@drawerDeleteConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "groupLoadEarlier": "View earlier messages",
+  "groupLoadEarlierCount": "View earlier messages ({count})",
+  "@groupLoadEarlierCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupEmptyHint": "Send a message and the system will dispatch agents to reply.\nYou can also @name an agent to join the discussion.",
+  "groupInputNoMembers": "Add agents to the group first",
+  "groupInputHint": "Say something, @name to summon an agent",
+  "groupInputFooter": "Just send a message; agents are dispatched automatically",
+  "groupParticipants": "{count} participating",
+  "@groupParticipants": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupRoundBadge": "Round {round}",
+  "@groupRoundBadge": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "groupMentionTitle": "Choose an agent to @",
+  "toolWeather": "Weather",
+  "toolSearxng": "SearXNG search",
+  "toolTavily": "Tavily search",
+  "toolWebFetch": "Fetch web page",
+  "toolToolSearch": "Discover tools",
+  "toolDeferExecute": "Run deferred tool",
+  "toolGenerateImage": "Generate image",
+  "toolGenerateVideo": "Generate video",
+  "toolNone": "No tools available",
+  "chatUnreadMessages": "{count} new messages",
+  "@chatUnreadMessages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agentChatNeedConfig": "Please configure an AI backend in Settings first",
+  "agentChatTimeout": "[Connection timed out, please retry]",
+  "agentChatStart": "Start chatting with {name}~",
+  "@agentChatStart": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "agentEditNameRequired": "Please enter an agent name",
+  "agentEditTitleNew": "New agent",
+  "agentEditTitleEdit": "Edit agent",
+  "agentEditName": "Name",
+  "agentEditNameHint": "e.g. Product manager",
+  "agentEditRole": "Role description",
+  "agentEditRoleHint": "One line about what it is good at",
+  "agentEditPromptSubtitle": "Define the agent's role, style and behavior rules",
+  "agentEditPromptHint": "<role>\nYou are...\n</role>",
+  "agentEditBackend": "AI backend",
+  "agentEditFollowGlobal": "Follow global default",
+  "agentEditModel": "Model",
+  "agentEditModelHint": "e.g. gpt-4o, claude-3-opus",
+  "agentEditTools": "Available tools",
+  "agentEditToolsSubtitle": "Choose the tools this agent may use",
+  "contactEmptyTitle": "No agents yet",
+  "contactEmptySubtitle": "Tap + at the top right to create your first agent",
+  "contactGroupsHeader": "Groups",
+  "contactDeleteGroupConfirm": "Delete \"{name}\"?",
+  "@contactDeleteGroupConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactDeleteAgentTitle": "Delete agent",
+  "contactDeleteAgentConfirm": "Delete \"{name}\"?",
+  "@contactDeleteAgentConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactDeleteGroupTitle": "Delete group",
+  "contactNewAgent": "New agent",
+  "commonEdit": "Edit",
+  "groupMemberCount": "{count} members",
+  "@groupMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupEditNameRequired": "Please enter a group name",
+  "groupEditTitleNew": "New group",
+  "groupEditTitleEdit": "Edit group",
+  "groupEditName": "Group name",
+  "groupEditDesc": "Description (optional)",
+  "groupEditPickAgents": "Choose agents",
+  "groupEditNoAgents": "The agent library is empty. Create one first",
+  "messagesTitle": "Messages",
+  "messagesEmptyTitle": "No messages yet",
+  "messagesEmptySubtitle": "Tap + at the top right to create a group chat, or open the Agent page to start chatting",
+  "messagesYouPrefix": "You: {text}",
+  "@messagesYouPrefix": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "messagesDeleteGroup": "Delete group",
+  "messagesDeleteHistory": "Delete chat history",
+  "messagesDeleteGroupConfirm": "Delete \"{name}\"?",
+  "@messagesDeleteGroupConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messagesDeleteHistoryConfirm": "Delete your chat history with \"{name}\"?",
+  "@messagesDeleteHistoryConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messagesCreateGroup": "Create group chat",
+  "timeJustNow": "Just now",
+  "timeMinutesAgo": "{count} min ago",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "{count} h ago",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekdayShort": "{day, select, mon{Mon} tue{Tue} wed{Wed} thu{Thu} fri{Fri} sat{Sat} other{Sun}}",
+  "@weekdayShort": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "toolLabel00": "Get location",
+  "toolLabel01": "SearXNG search",
+  "toolLabel02": "Tavily search",
+  "toolLabel03": "Deep search",
+  "toolLabel04": "Fetch web page",
+  "toolLabel05": "Set reminder",
+  "toolLabel06": "Generate image",
+  "toolLabel07": "Generate video",
+  "toolLabel08": "Save note",
+  "toolLabel09": "View notes",
+  "toolLabel10": "Read note",
+  "toolLabel11": "Update note",
+  "toolLabel12": "Delete note",
+  "toolLabel13": "Rich note",
+  "toolLabel14": "View calendar",
+  "toolLabel15": "Add calendar event",
+  "toolLabel16": "Delete calendar event",
+  "toolLabel17": "AI daily digest",
+  "toolLabel18": "List directory",
+  "toolLabel19": "Read file",
+  "toolLabel20": "Write file",
+  "toolLabel21": "Create directory",
+  "toolLabel22": "Delete file",
+  "toolLabel23": "Walk directory",
+  "toolLabel24": "View skills",
+  "toolLabel25": "Read skill",
+  "toolLabel26": "Read steps",
+  "toolLabel27": "Create skill",
+  "toolLabel28": "Match skill",
+  "toolLabel29": "Task plan · create",
+  "toolLabel30": "Task plan · update",
+  "toolLabel31": "Task plan · advance",
+  "toolLabel32": "Task plan · view",
+  "toolLabel33": "Task plan · verify",
+  "toolLabel34": "Task plan · clear",
+  "toolLabel35": "Discover tools",
+  "toolLabel36": "Run deferred tool",
+  "toolLabel37": "Get time",
+  "toolLabel38": "Ask the user",
+  "toolLabel39": "Browser navigate",
+  "toolLabel40": "Page snapshot",
+  "toolLabel41": "Click element",
+  "toolLabel42": "Type text",
+  "toolLabel43": "Fill form",
+  "toolLabel44": "Run script",
+  "toolLabel45": "Browser back",
+  "toolLabel46": "Close browser",
+  "toolLabel47": "Browser screenshot",
+  "toolLabel48": "Read page text",
+  "toolLabel49": "Extract article",
+  "toolLabel50": "Page info",
+  "toolLabel51": "Find elements",
+  "toolLabel52": "Scroll page",
+  "toolLabel53": "Wait for load",
+  "toolLabel54": "Search",
+  "toolLabel55": "Set user agent",
+  "toolLabel56": "Set viewport",
+  "toolLabel57": "Read cookies",
+  "toolLabel58": "Set cookies",
+  "toolLabel59": "Hover element",
+  "toolLabel60": "DOM outline",
+  "toolLabel61": "Scroll and collect",
+  "toolLabel62": "Check weather",
+  "toolLabelCtxRead": "Context doc · read",
+  "toolLabelCtxWrite": "Context doc · write",
+  "toolLabelDelegate": "Delegate task",
+  "toolLabelDelegateTo": "Delegate task to \"{agent}\"",
+  "@toolLabelDelegateTo": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "docLabelKnowledge": "Knowledge base",
+  "settingsTitle": "Settings",
+  "settingsSectionApp": "Application",
+  "settingsTheme": "Theme",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSystem": "Follow system",
+  "settingsModel": "Model",
+  "settingsManage": "Manage",
+  "settingsImageCache": "Image cache",
+  "settingsSectionSpeech": "Speech service",
+  "settingsSpeechService": "Speech service",
+  "speechSystem": "System",
+  "settingsSectionDebug": "Debug",
+  "settingsEnableLog": "Enable logging",
+  "settingsEnableLogSubtitle": "Record run logs for troubleshooting",
+  "settingsSectionAbout": "About",
+  "settingsCheckUpdate": "Check for updates",
+  "settingsRunLog": "Run log",
+  "settingsOn": "On",
+  "settingsOff": "Off",
+  "settingsTokenUsage": "Token usage",
+  "settingsTokenUsageSubtitle": "Cost by vendor/model",
+  "settingsAbout": "About",
+  "settingsAcknowledgements": "Acknowledgements",
+  "settingsBubbleColor": "Chat bubble color",
+  "bubbleDefault": "Default",
+  "bubbleGraphite": "Graphite",
+  "bubbleIndigo": "Indigo",
+  "bubbleTeal": "Teal",
+  "bubbleGreen": "Green",
+  "bubbleOrange": "Orange",
+  "bubblePink": "Pink",
+  "bubblePurple": "Purple",
+  "updateChecking": "Checking for updates…",
+  "updateCheckFailed": "Update check failed",
+  "updateRetryLater": "Please try again later",
+  "updateUpToDate": "You are up to date",
+  "updateCurrentVersion": "Current v{version}",
+  "@updateCurrentVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "commonOk": "OK",
+  "updateNewVersion": "New version v{version} available",
+  "@updateNewVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCurrentVersionLine": "Current version: {version}",
+  "@updateCurrentVersionLine": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateLater": "Later",
+  "updateNow": "Update now",
+  "updateNoPackage": "No installer available",
+  "updateCheckNetwork": "Please check your network and try again",
+  "updateDownloadDone": "Download complete",
+  "updateDownloading": "Downloading update…",
+  "updatePreparingInstall": "Preparing to install…",
+  "updateConnecting": "Connecting…",
+  "updateDownloadFailed": "Download failed",
+  "updateInstalling": "Installing…",
+  "updateInstallFailed": "Install failed",
+  "updateInstallManually": "Please install manually or check permission settings",
+  "modelTitle": "Model",
+  "modelSectionChat": "Chat settings",
+  "modelVendor": "AI vendor",
+  "modelNotConfigured": "Not configured",
+  "modelChatModel": "Chat model",
+  "modelNotSet": "Not set",
+  "modelThinkingEffort": "Thinking effort",
+  "modelThinkingHint": "Controls reasoning depth; only applies to models that support reasoning",
+  "thinkingLow": "Low",
+  "thinkingMedium": "Medium",
+  "thinkingHigh": "High",
+  "thinkingLowDesc": "Fast responses, good for simple tasks",
+  "thinkingMediumDesc": "Balanced speed and depth (recommended)",
+  "thinkingHighDesc": "Deep thinking, good for complex reasoning",
+  "modelContextWindow": "Context window",
+  "modelContextWindowHint": "Sets the model context window size. Context is compressed automatically at about 80% usage (small windows reserve output space and compress earlier).",
+  "modelCustom": "Custom",
+  "modelCustomTokensHint": "Enter a custom token count",
+  "modelCustomContextTitle": "Custom context window",
+  "modelEnterTokens": "Enter token count",
+  "modelSectionVendorInfo": "Vendor info",
+  "modelVendorName": "Name",
+  "bubbleCopied": "Copied",
+  "bubbleCopy": "Copy",
+  "bubbleSpeak": "Read aloud",
+  "bubbleRegenerate": "Regenerate",
+  "bubbleSpeakFailed": "Read aloud failed: {error}",
+  "@bubbleSpeakFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bubbleUnknownError": "Unknown error",
+  "bubbleImageLoadFailed": "Image failed to load",
+  "bubbleDocAttachment": "Document attachment",
+  "bubbleThinking": "Thinking",
+  "bubbleStepFailed": "{label} (failed)",
+  "@bubbleStepFailed": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "bubbleThinkingAndTools": "Thinking and tool calls",
+  "mediaPlayerOpenFailed": "Unable to open the system player",
+  "mediaVideo": "Video",
+  "mediaLoadFailed": "Failed to load",
+  "mediaLoading": "Loading…",
+  "mediaCopiedToClipboard": "Copied to clipboard",
+  "mediaSavedToGallery": "Saved to gallery",
+  "mediaSaveFailed": "Save failed: {error}",
+  "@mediaSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaTapToPlay": "Tap to play with the system player",
+  "mediaPlayFailed": "Unable to play: {error}",
+  "@mediaPlayFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaOpenWithPlayer": "Open with player",
+  "modelPickerTitle": "Choose model",
+  "modelPickerAuto": "Auto select",
+  "modelPickerManual": "Enter manually",
+  "modelPickerSwitchManual": "Switch to manual entry",
+  "modelPickerNoModels": "No available models found",
+  "modelPickerEnterName": "Enter model name",
+  "modelPickerNameHint": "e.g. gpt-4o, claude-3-5-sonnet",
+  "modelPickerUse": "Use",
+  "sessionInfoNearThreshold": "Near the compression threshold; auto-compress soon",
+  "sessionInfoHigh": "Usage is high; watch context length",
+  "sessionInfoNormal": "Usage is normal",
+  "sessionInfoTitle": "Session info",
+  "sessionInfoContextUsage": "Context window usage",
+  "sessionInfoApprox": "About {used} / {total}",
+  "@sessionInfoApprox": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInfoEstimateNote": "Values are estimates (not real tokenization); context is compressed automatically at about {percent}% usage",
+  "@sessionInfoEstimateNote": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "scratchTitle": "AI scratchpad",
+  "attachAdd": "Add attachment",
+  "attachImage": "Image",
+  "attachDocument": "Document",
+  "attachPickFailed": "Failed to pick file: {error}",
+  "@attachPickFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "taskPlanDone": "Done",
+  "taskPlanPendingVerify": "Pending verification",
+  "ctxDocSoul": "AI persona",
+  "ctxDocUser": "User profile",
+  "ctxDocAgent": "Task experience",
+  "ctxDocMemory": "Long-term memory",
+  "ctxDocKnowledge": "Knowledge base",
+  "ctxDocSoulDesc": "The AI's persona and style",
+  "ctxDocUserDesc": "Your info and preferences",
+  "ctxDocAgentDesc": "Task experience and tips",
+  "ctxDocMemoryDesc": "Long-term memory across scenarios",
+  "ctxDocKnowledgeDesc": "Reference knowledge base",
+  "scratchReadFailed": "Failed to read",
+  "scratchEmptyFile": "(empty file)",
+  "scratchEmptyTitle": "The scratchpad is empty",
+  "scratchEmptySubtitle": "Intermediate results from complex AI tasks are written here",
+  "terminalTitle": "Terminal sandbox",
+  "terminalClear": "Clear",
+  "terminalClose": "Close terminal",
+  "terminalHint": "Type commands in the sandbox, or let the AI run them with the terminal_run tool",
+  "terminalStreamError": "Terminal output stream error: {error}",
+  "@terminalStreamError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "terminalNotReady": "Terminal environment is not ready (bash did not start). {diag}",
+  "@terminalNotReady": {
+    "placeholders": {
+      "diag": {
+        "type": "String"
+      }
+    }
+  },
+  "terminalDiag": "\nDiagnostics: {diag}",
+  "@terminalDiag": {
+    "placeholders": {
+      "diag": {
+        "type": "String"
+      }
+    }
+  },
+  "browserBack": "Back",
+  "browserUrlHint": "Enter a URL or search term",
+  "browserClose": "Close browser",
+  "browserAndroidOnly": "The browser is only supported on Android",
+  "browserHint": "Browse directly, or let the AI drive it with browser_* tools",
+  "browserSnapshot": "Snapshot",
+  "browserElements": "Page elements ({count})",
+  "@browserElements": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "browserCollapse": "Collapse",
+  "browserNoElements": "No visible interactive elements on this page",
+  "browserNoText": "(no text)",
+  "searchTypeChat": "Chat",
+  "searchTypeNote": "Note",
+  "searchMessageCount": "{count} messages",
+  "@searchMessageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHint": "Search chats, notes…",
+  "searchEmptyTitle": "Type a keyword to search",
+  "searchEmptySubtitle": "Search chats and notes",
+  "searchNoResults": "No results found",
+  "searchSearching": "Searching…",
+  "tokenTitle": "Token usage",
+  "tokenModelDetails": "Model details",
+  "tokenTapToEdit": "Tap a card to edit pricing",
+  "tokenClearAllTitle": "Clear all stats",
+  "tokenClearAllBody": "Clears token and cost stats for all vendors/models (pricing is kept).",
+  "tokenClear": "Clear",
+  "tokenClearModelTitle": "Clear this model",
+  "tokenClearModelBody": "Clears token and cost stats for \"{model}\" (pricing is kept).",
+  "@tokenClearModelBody": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenEditPricing": "Edit pricing · {model}",
+  "@tokenEditPricing": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "tokenBillingMode": "Billing mode",
+  "tokenPerToken": "Per token",
+  "tokenPerRequest": "Per request",
+  "tokenPriceInCny": "Prices use a currency unit of your choice",
+  "tokenInputPrice": "Input price (per 1M)",
+  "tokenCachedInputPrice": "Cached input price (per 1M)",
+  "tokenOutputPrice": "Output price (per 1M)",
+  "tokenRequestPrice": "Price per request",
+  "tokenSummary": "Summary",
+  "tokenTotal": "Total tokens",
+  "tokenRequests": "Requests",
+  "tokenTotalCost": "Total cost",
+  "tokenInput": "Input tokens",
+  "tokenOutput": "Output tokens",
+  "tokenCacheHit": "Cache-hit tokens",
+  "tokenCacheHitRate": "Cache hit rate",
+  "tokenDistribution": "Model usage distribution",
+  "tokenCellRequests": "Req",
+  "tokenCellInput": "In",
+  "tokenCellOutput": "Out",
+  "tokenCellCache": "Cache",
+  "tokenCellCost": "Cost",
+  "tokenEmptyTitle": "No token stats yet",
+  "tokenEmptySubtitle": "Stats accumulate by vendor + model after you chat",
+  "tokenCompression": "Compression history",
+  "aboutTitle": "About",
+  "aboutTagline": "Your Personal Multi-Agent Assistant",
+  "aboutSectionInfo": "App info",
+  "aboutVersion": "Version",
+  "aboutBuild": "Build",
+  "aboutFramework": "Framework",
+  "aboutSectionCapabilities": "Capabilities",
+  "aboutCapChat": "AI chat",
+  "aboutCapImage": "Image generation",
+  "aboutCapVideo": "Video generation",
+  "aboutCapWeb": "Web search",
+  "aboutCapMemory": "Memory system",
+  "aboutCapNotes": "Note management",
+  "aboutSectionLicense": "Open source",
+  "aboutViewLicenses": "View open-source licenses",
+  "ackTitle": "Acknowledgements",
+  "ackSapiens": "Sapiens AI is the parent company of Agnes AI. It builds advanced multimodal AI models and infrastructure to power the next generation of intelligent, creative and interactive products.",
+  "ackSlogan": "World-class AI for everyone.",
+  "ackMission": "Through Agnes AI we want to lower the barrier to high-quality AI, so developers, creators, startups and enterprises can bring advanced AI into their products and businesses more simply, reliably and affordably.",
+  "ackBelief": "We believe world-class AI should not belong to a few large institutions, but be a foundation every developer can use, every product can integrate, and every user can benefit from.",
+  "ackAgnesSlogan": "Agnes AI — world-class AI for everyone.",
+  "ackMediaCredit": "Image and video generation in this project is powered by large models made freely available by Agnes AI.",
+  "ackThanks": "Thank you, Sapiens AI, for opening world-class AI to everyone.",
+  "speechTitle": "Speech service",
+  "speechSample": "This is a speech synthesis test to preview the current voice service.",
+  "speechSaved": "Speech service settings saved",
+  "speechSectionVendor": "Vendor",
+  "speechStop": "Stop reading",
+  "speechSaveConfig": "Save settings",
+  "speechPreview": "Preview",
+  "speechModel": "Model",
+  "speechModelHint": "gpt-4o-mini-tts, etc.",
+  "speechVoiceIdHint": "Leave blank for the vendor default (e.g. alloy)",
+  "speechReadVoice": "Reading voice",
+  "speechDefault": "Default",
+  "speechInstallVoices": "Install voice packs",
+  "speechSystemSettings": "System settings",
+  "speechRate": "Speech rate",
+  "speechPitch": "Pitch",
+  "ttsOpenSettingsFailed": "Unable to open system speech settings. Please go to: System settings → Text-to-speech output",
+  "ttsCurrent": "Current selection",
+  "ttsDefaultVoice": "Default (follows system)",
+  "ttsClear": "Clear",
+  "ttsAvailable": "Available voices",
+  "ttsNoVoices": "No TTS voices found. Tap the button below to install a voice pack in system settings.",
+  "ttsOpenSystem": "Open system speech settings",
+  "ttsOpenSystemSub": "Install / choose more language voice packs in the system",
+  "ttsGo": "Go",
+  "ttsTip": "Tip: Android does not let apps download TTS voice data directly; voice packs are managed by the system \"Text-to-speech output\" (e.g. Google TTS engine). Pick an installed voice here, or use the button above to install more voices in the system.",
+  "ttsChineseBadge": "Chinese",
+  "mediaTitle": "Media",
+  "mediaEmptyTitle": "No images or videos yet",
+  "mediaEmptySubtitle": "Ask the assistant in chat to generate some",
+  "mediaDeleteConfirm": "Delete this media file?",
+  "mediaFileMissing": "File does not exist",
+  "remindersTitle": "Scheduled tasks",
+  "remindersEmptyTitle": "No scheduled tasks",
+  "remindersEmptySubtitle": "Ask the assistant in chat to set a reminder",
+  "reminderDone": "Completed",
+  "reminderExpired": "Expired",
+  "reminderWaiting": "Waiting",
+  "reminderCancel": "Cancel",
+  "reminderCancelTitle": "Cancel reminder",
+  "reminderCancelConfirm": "Cancel \"{title}\"?",
+  "@reminderCancelConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderInMinutes": "in {count} min",
+  "@reminderInMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderInHours": "in {count} h",
+  "@reminderInHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imageCacheTitle": "Image cache",
+  "imageCacheClear": "Clear cache",
+  "imageCacheClearConfirm": "Clear the image cache?\nThis deletes the cache of {count} images.",
+  "@imageCacheClearConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imageCacheCleared": "Cache cleared",
+  "imageCacheCount": "{count} images",
+  "@imageCacheCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imageCacheAbout": "About the cache",
+  "imageCacheAboutBody": "The image cache speeds up image loading. After clearing it, images need to be downloaded again.",
+  "logTitle": "Run log",
+  "logExportTooltip": "Export as Markdown and share",
+  "logNothingToExport": "No logs to export",
+  "logShareTitle": "{app} run log",
+  "@logShareTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "logReportReady": "Markdown report generated; choose how to send it",
+  "logCopied": "Log copied",
+  "logSize": "Log size: {size}",
+  "@logSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "logLines": "{count} lines",
+  "@logLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logEmpty": "No logs",
+  "skillEmptyTitle": "No skills yet",
+  "skillEmptyHint": "Just tell the AI in chat: \"create a Skill for me\"",
+  "skillEnabled": "Enabled",
+  "skillDescription": "Description",
+  "skillTriggers": "Trigger keywords",
+  "notesTitle": "Notes",
+  "notesEmptyTitle": "No notes yet",
+  "notesEmptySubtitle": "Tap + at the bottom right to create one, or ask the assistant in chat to take notes",
+  "notesDeleteTitle": "Delete note",
+  "notesDeleteConfirm": "Delete \"{title}\"?",
+  "@notesDeleteConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notesExportFailed": "Export failed: {error}",
+  "@notesExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesCreatedAt": "{date} {time} created",
+  "@notesCreatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notesEditTitle": "Edit note",
+  "notesNewTitle": "New note",
+  "notesTitleHint": "Title",
+  "notesBodyHint": "Start writing…\n\nMarkdown is supported",
+  "notesMarkdownHint": "Markdown supported",
+  "notesUntitled": "Untitled",
+  "notesSaved": "Saved",
+  "notesSaveFailed": "Save failed: {error}",
+  "@notesSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesDiscardTitle": "Discard changes?",
+  "notesDiscardBody": "Unsaved changes will be lost",
+  "notesDiscard": "Discard",
+  "timeDaysAgo": "{count} d ago",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpAddTitle": "Add MCP server",
+  "mcpManualAdd": "Add manually",
+  "mcpCustomInfo": "Custom server details",
+  "mcpTesting": "Testing connection…",
+  "mcpConnected": "Connection successful",
+  "mcpConnectedTo": "Connected to {name}",
+  "@mcpConnectedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpToolsFound": "Found {count} tools:",
+  "@mcpToolsFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpConnectFailed": "Connection failed",
+  "mcpDeleteTitle": "Delete server",
+  "mcpDeleteConfirm": "Delete \"{name}\"?",
+  "@mcpDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpEmptyTitle": "No MCP servers",
+  "mcpEmptyHint": "Tap + at the bottom right to add a server",
+  "mcpStatusConnected": "Connected",
+  "mcpStatusDisconnected": "Not connected",
+  "mcpStatusDisabled": "Disabled",
+  "mcpTest": "Test",
+  "mcpFieldName": "Name",
+  "mcpFieldNameHint": "e.g. GitHub MCP",
+  "mcpFieldUrl": "Server URL",
+  "mcpFieldEndpoint": "Request path (default /)",
+  "mcpFieldEndpointHint": "/ or /mcp",
+  "mcpFieldApiKey": "API Key (optional)",
+  "mcpAdd": "Add",
+  "mcpEditTitle": "Edit MCP server",
+  "tabOffice": "Office",
+  "tabTeamTasks": "Team tasks",
+  "tabChat": "Chat",
+  "onboardingWelcome": "Welcome to MIMI AI",
+  "onboardingSubtitle": "Your personal multi-agent assistant. Chat, search, take notes and set reminders.",
+  "onboardingStart": "Get started",
+  "onboardingLater": "Set up later",
+  "onboardingBackendTitle": "Set up AI",
+  "onboardingBackendHint": "Choose a provider and enter an API key",
+  "onboardingFinish": "Finish",
+  "vendorPickTitle": "Choose an AI provider",
+  "vendorDeleteTitle": "Delete provider",
+  "vendorDeleteConfirm": "Delete \"{name}\"?",
+  "@vendorDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorAddTitle": "Add API provider",
+  "vendorEditTitle": "Edit API provider",
+  "vendorConfigureAgnes": "Configure Agnes",
+  "vendorAgnesDesc": "Agnes is built in and generates images and video",
+  "vendorName": "Provider name",
+  "vendorNameHint": "e.g. Gemini, OpenAI",
+  "vendorBaseUrlOptional": "Base URL (optional)",
+  "vendorBuiltIn": "Built in",
+  "vendorModelNotSet": "No model set",
+  "vendorProtocol": "API format",
+  "vendorFormatOpenAI": "OpenAI format",
+  "vendorFormatAnthropic": "Anthropic format",
+  "vendorAddButton": "Add provider",
+  "commonAdd": "Add",
+  "systemGroupLeft": "{name} left the group",
+  "@systemGroupLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "systemNoNetwork": "No internet connection. Check it and try again",
+  "systemConfigureBackendFirst": "Set up AI in Settings first",
+  "systemAgentNoBackend": "{name} has no AI backend available",
+  "@systemAgentNoBackend": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stepToolDetail": "Tool: {name}",
+  "@stepToolDetail": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stepSucceeded": "Succeeded",
+  "stepTaskDone": "Task done",
+  "chatStopped": "Stopped",
+  "stepWaitingInput": "Waiting for your input",
+  "stepWaitingVerify": "Waiting for verification",
+  "chatThinkingTooLong": "The model took too long to think and the connection was closed. Please try again.",
+  "chatNoResponse": "(no response)",
+  "mediaPreparing": "Preparing…",
+  "mediaTaskDone": "Done",
+  "mediaTaskFailed": "Failed",
+  "errNetwork": "The network connection is unstable. Check it and try again.",
+  "errTimeout": "The request timed out. Please try again shortly.",
+  "errAuth": "Backend authentication failed. Check your API key settings.",
+  "errRateLimitShort": "Too many requests. Wait a moment and try again.",
+  "errQuota": "Your account quota is insufficient. Check your plan.",
+  "errContextLength": "The content exceeds the model length limit. Try sending it in parts.",
+  "errGeneric": "Something went wrong. Please try again later.",
+  "errPageTitle": "This page ran into an error",
+  "errPageBody": "Restart the app or go back and try again. The full error was logged and you can export the log.",
+  "errExportShareLog": "Export and share run log",
+  "errApiKeyInvalid": "The API key is invalid or expired (401)",
+  "errForbidden": "No permission or access denied (403)",
+  "errNotFound": "The API URL or model does not exist (404). Check the URL and model name.",
+  "errServerDown": "The server is temporarily unavailable ({code})",
+  "@errServerDown": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "errNetTimeout": "Network timeout. Check your network or Base URL.",
+  "errCannotConnect": "Cannot connect to the server. Check your network or API URL.",
+  "errUnknown": "Unknown error",
+  "errRequestFailedCheckNet": "Request failed{code}. Check your network connection.",
+  "@errRequestFailedCheckNet": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errRequestFailedCode": "Request failed ({code})",
+  "@errRequestFailedCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errRequestException": "Request error: {error}",
+  "@errRequestException": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errUnknownWithDetail": "Unknown error: {error}",
+  "@errUnknownWithDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errTruncated": "The reply was cut off by the length limit. Simplify the question or ask in several parts.",
+  "errModelListAnthropic": "Anthropic does not support listing models",
+  "errModelListUnsupported": "This provider does not support listing models",
+  "errModelListFailed": "Failed to fetch models: {error}",
+  "@errModelListFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toolBatchRunning": "Running {count} tools",
+  "@toolBatchRunning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toolBatchProgress": "Completed {done}/{count}",
+  "@toolBatchProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportChatTitle": "=== {app} chat transcript ===",
+  "@exportChatTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "exportSession": "Session: {title}",
+  "@exportSession": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "exportTime": "Time: {time}",
+  "@exportTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "exportRoleUser": "User",
+  "exportNotesTitle": "=== {app} notes export ===",
+  "@exportNotesTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "exportExportedAt": "Exported at: {time}",
+  "@exportExportedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "exportNotesCount": "{count} notes",
+  "@exportNotesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportCreated": "Created: {time}",
+  "@exportCreated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "exportUpdated": "Updated: {time}",
+  "@exportUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "exportShareTitle": "{app} export",
+  "@exportShareTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "foregroundRunning": "{app} is running",
+  "@foregroundRunning": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "foregroundMessage": "Keeping the network connection and notifications alive",
+  "noteExportCreatedOn": "Created on {date}",
+  "@noteExportCreatedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noteExportFilePrefix": "note",
+  "updateServerReturned": "The server returned {code}",
+  "@updateServerReturned": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "updateBadFormat": "Invalid update information format",
+  "updateNetworkError": "Network error: {error}",
+  "@updateNetworkError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "ttsNoChineseWarning": "No Chinese voice pack is installed, so Chinese text may not be read correctly. Install one in System settings → Text-to-speech output (e.g. the Google TTS engine).",
+  "quickStartTitle": "Quick start",
+  "quickStartSubtitle": "Tap a card to fill the message box, edit it if you like, then press send.",
+  "quickStartTripTitle": "Trip poster",
+  "quickStartTripDesc": "Plan a short trip and design a poster",
+  "quickStartTripPrompt": "Plan a 3-day 2-night trip to Chiang Mai for 2 people with a sample budget of 8,000 THB, relaxed style, and make a poster for the trip.",
+  "quickStartFortuneTitle": "Daily fortune card",
+  "quickStartFortuneDesc": "Just for fun, a daily fortune card",
+  "quickStartFortunePrompt": "Make a fun daily fortune card for someone born on a Monday (for entertainment only), with a lucky color and a short motto.",
+  "quickStartTcasTitle": "TCAS portfolio",
+  "quickStartTcasDesc": "Outline a portfolio for university admission",
+  "quickStartTcasPrompt": "Help me outline a portfolio for a TCAS application. Sample student: Mali, Grade 12, interested in design, with 3 sample poster works. Tell me what to check on the official sources.",
+  "quickStartClipTitle": "Trip recap clip",
+  "quickStartClipDesc": "A short storyboard for a trip recap video",
+  "quickStartClipPrompt": "Write a storyboard for a 30-second recap clip of the sample Chiang Mai trip: 5 scenes with captions.",
+  "aboutSectionCredits": "Credits",
+  "aboutCreditsDweis": "MIMI AI is derived from the DWeis project, licensed under the MIT License. Copyright (c) 2026 3d-jq.",
+  "aboutCreditsTerminal": "The terminal sandbox module (operit_terminal) is adapted from Operit under LGPL-3.0 and bundles busybox (GPL-2.0), proot (GPL-2.0-or-later) and bash (GPL-3.0-or-later). Source code: https://github.com/3d-jq/personal-agent-app (folder android/operit_terminal).",
+  "aboutCreditsLibraries": "Open-source libraries used by the app are listed under \"View open-source licenses\".",
+  "agentsTitle": "Agents",
+  "navChats": "Chats"
 }

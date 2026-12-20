@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../l10n/locale_controller.dart';
 import 'package:flutter/services.dart';
 import '../core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
@@ -43,20 +44,20 @@ class _MediaViewState extends State<MediaView> {
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new, color: nc.textPrimary, size: 22),
           onPressed: () => Navigator.pop(context),
-          tooltip: '返回',
+          tooltip: currentL10n().commonBack,
         ),
-        title: '图视',
+        title: currentL10n().mediaTitle,
       ),
       body: !_loaded
           ? StatePlaceholder.loading()
           : _items.isEmpty
           ? StatePlaceholder.empty(
               icon: Icons.photo_library,
-              title: '还没有图片和视频',
-              subtitle: '在聊天中让 DWeis 帮你生成',
+              title: currentL10n().mediaEmptyTitle,
+              subtitle: currentL10n().mediaEmptySubtitle,
             )
           : GridView.builder(
-              physics: const BouncingScrollPhysics(),
+              physics: const ClampingScrollPhysics(),
               padding: const EdgeInsets.all(16),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
@@ -117,7 +118,7 @@ class _MediaViewState extends State<MediaView> {
                       color: const Color(0xAA000000),
                       borderRadius: BorderRadius.circular(RadiusToken.sm),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
@@ -127,7 +128,7 @@ class _MediaViewState extends State<MediaView> {
                         ),
                         SizedBox(width: 2),
                         Text(
-                          '视频',
+                          currentL10n().mediaVideo,
                           style: TextStyle(fontSize: 10, color: Colors.white70),
                         ),
                       ],
@@ -172,12 +173,12 @@ class _MediaViewState extends State<MediaView> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('删除'),
-        content: const Text('确定要删除这个媒体文件吗？'),
+        title: Text(currentL10n().commonDelete),
+        content: Text(currentL10n().mediaDeleteConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('取消'),
+            child: Text(currentL10n().commonCancel),
           ),
           TextButton(
             onPressed: () async {
@@ -185,7 +186,7 @@ class _MediaViewState extends State<MediaView> {
               await _storage.remove(item.id);
               _load();
             },
-            child: Text('删除', style: TextStyle(color: AgentColors.of(ctx).error)),
+            child: Text(currentL10n().commonDelete, style: TextStyle(color: AgentColors.of(ctx).error)),
           ),
         ],
       ),
@@ -211,7 +212,7 @@ class _MediaDetail extends StatelessWidget {
       );
     } catch (e) {
       if (context.mounted) {
-        AppToast.show(context, '无法播放: $e', type: ToastType.error);
+        AppToast.show(context, currentL10n().mediaPlayFailed('$e'), type: ToastType.error);
       }
     }
   }
@@ -249,22 +250,22 @@ class _MediaDetail extends StatelessWidget {
                     'name': 'dweis_video_${DateTime.now().millisecondsSinceEpoch}.mp4',
                   });
                   if (context.mounted) {
-                    AppToast.show(context, '已保存到相册', type: ToastType.success);
+                    AppToast.show(context, currentL10n().mediaSavedToGallery, type: ToastType.success);
                   }
                 } catch (e) {
                   if (context.mounted) {
-                    AppToast.show(context, '保存失败: $e', type: ToastType.error);
+                    AppToast.show(context, currentL10n().mediaSaveFailed('$e'), type: ToastType.error);
                   }
                 }
               },
               icon: const Icon(Icons.download),
-              tooltip: '保存',
+              tooltip: currentL10n().commonSave,
             ),
         ],
       ),
       body: Center(
         child: !exists
-            ? const Text('文件不存在', style: TextStyle(color: Colors.white54))
+            ? Text(currentL10n().mediaFileMissing, style: TextStyle(color: Colors.white54))
             : isVideo
                 ? GestureDetector(
                     onTap: () => _launchSystemPlayer(context, item.filePath),
@@ -293,8 +294,8 @@ class _MediaDetail extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 12),
-                              const Text(
-                                '点击用系统播放器播放',
+                              Text(
+                                currentL10n().mediaTapToPlay,
                                 style: TextStyle(
                                   color: Colors.white70,
                                   fontSize: 15,
@@ -307,7 +308,8 @@ class _MediaDetail extends StatelessWidget {
                     ),
                   )
                 : InteractiveViewer(
-                    minScale: 0.5,
+                    scaleEnabled: false,
+                    minScale: 1.0,
                     maxScale: 4.0,
                     child: Image.file(file, fit: BoxFit.contain),
                   ),

@@ -10,6 +10,7 @@ import '../widgets/app_toast.dart';
 import '../models/agent.dart';
 import '../widgets/ai_settings_sheet.dart';
 import '../widgets/agent_group/agent_group_theme.dart';
+import '../l10n/app_localizations.dart';
 
 /// Agent 编辑页面
 class AgentEditPage extends StatefulWidget {
@@ -43,7 +44,7 @@ class _AgentEditPageState extends State<AgentEditPage> {
 
   Future<void> _save() async {
     if (_name.text.trim().isEmpty) {
-      AppToast.show(context, '请填写 Agent 名字', type: ToastType.error);
+      AppToast.show(context, AppLocalizations.of(context).agentEditNameRequired, type: ToastType.error);
       return;
     }
     final a = Agent(
@@ -69,11 +70,11 @@ class _AgentEditPageState extends State<AgentEditPage> {
           icon: Icon(Icons.arrow_back, color: nc.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
-        title: widget.existing == null ? '新建 Agent' : '编辑 Agent',
+        title: widget.existing == null ? AppLocalizations.of(context).agentEditTitleNew : AppLocalizations.of(context).agentEditTitleEdit,
         actions: [
           TextButton(
             onPressed: _save,
-            child: Text('保存', style: TextStyle(color: nc.success)),
+            child: Text(AppLocalizations.of(context).commonSave, style: TextStyle(color: nc.success)),
           ),
         ],
       ),
@@ -103,19 +104,19 @@ class _AgentEditPageState extends State<AgentEditPage> {
           const SizedBox(height: SpaceToken.x2),
           // 名字
           _EditField(
-            label: '名字',
+            label: AppLocalizations.of(context).agentEditName,
             ctrl: _name,
             nc: nc,
-            hint: '例如：产品经理',
+            hint: AppLocalizations.of(context).agentEditNameHint,
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 16),
           // 职能描述
           _EditField(
-            label: '职能描述',
+            label: AppLocalizations.of(context).agentEditRole,
             ctrl: _role,
             nc: nc,
-            hint: '一句话说明擅长什么',
+            hint: AppLocalizations.of(context).agentEditRoleHint,
             maxLines: 2,
           ),
           const SizedBox(height: 16),
@@ -130,7 +131,7 @@ class _AgentEditPageState extends State<AgentEditPage> {
           ),
           const SizedBox(height: SpaceToken.xs),
           Text(
-            '定义 Agent 的角色、风格和行为规则',
+            AppLocalizations.of(context).agentEditPromptSubtitle,
             style: TextStyle(fontSize: FontToken.caption, color: nc.textSecondary),
           ),
           const SizedBox(height: SpaceToken.md),
@@ -151,7 +152,7 @@ class _AgentEditPageState extends State<AgentEditPage> {
               maxLines: 15,
               style: TextStyle(fontSize: FontToken.body, color: nc.textPrimary, height: 1.6),
               decoration: InputDecoration(
-                hintText: '<role>\n你是...\n</role>',
+                hintText: AppLocalizations.of(context).agentEditPromptHint,
                 hintStyle: TextStyle(
                   color: nc.textDisabled,
                   fontSize: FontToken.body,
@@ -170,7 +171,7 @@ class _AgentEditPageState extends State<AgentEditPage> {
           const SizedBox(height: 20),
           // AI 后端
           Text(
-            'AI 后端',
+            AppLocalizations.of(context).agentEditBackend,
             style: TextStyle(
               fontSize: FontToken.body,
               fontWeight: WeightToken.medium,
@@ -184,7 +185,7 @@ class _AgentEditPageState extends State<AgentEditPage> {
             child: Column(
               children: [
                 _VendorOption(
-                  label: '跟随全局默认',
+                  label: AppLocalizations.of(context).agentEditFollowGlobal,
                   selected: _vendorId.isEmpty,
                   nc: nc,
                   isFirst: true,
@@ -206,7 +207,7 @@ class _AgentEditPageState extends State<AgentEditPage> {
           if (_vendorId.isNotEmpty) ...[
             const SizedBox(height: 16),
             Text(
-              '模型',
+              AppLocalizations.of(context).agentEditModel,
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
@@ -230,7 +231,7 @@ class _AgentEditPageState extends State<AgentEditPage> {
                 onChanged: (v) => _model = v,
                 style: TextStyle(fontSize: 15, color: nc.textPrimary),
                 decoration: InputDecoration(
-                  hintText: '例如：gpt-4o、claude-3-opus',
+                  hintText: AppLocalizations.of(context).agentEditModelHint,
                   hintStyle: TextStyle(color: nc.textDisabled, fontSize: 15),
                   filled: true,
                   fillColor: nc.primarySurface,
@@ -246,7 +247,7 @@ class _AgentEditPageState extends State<AgentEditPage> {
           const SizedBox(height: 20),
           // 可用工具
           Text(
-            '可用工具',
+            AppLocalizations.of(context).agentEditTools,
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w500,
@@ -255,7 +256,7 @@ class _AgentEditPageState extends State<AgentEditPage> {
           ),
           const SizedBox(height: 4),
           Text(
-            '选择 Agent 可以使用的工具',
+            AppLocalizations.of(context).agentEditToolsSubtitle,
             style: TextStyle(fontSize: 12, color: nc.textSecondary),
           ),
           const SizedBox(height: 8),
@@ -305,7 +306,7 @@ class _AgentEditPageState extends State<AgentEditPage> {
                               ),
                               const SizedBox(width: 12),
                               Text(
-                                o.label,
+                                toolOptionLabel(AppLocalizations.of(context), o.name),
                                 style: TextStyle(
                                   fontSize: 15,
                                   color: sel ? nc.textPrimary : nc.textSecondary,

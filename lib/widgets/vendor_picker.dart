@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../l10n/app_localizations.dart';
 import '../core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
 import 'ai_settings.dart';
 import 'common_widgets.dart';
 import 'vendor_config.dart';
+import 'vendor_presets.dart';
 
 void showBackendPicker(BuildContext context, AISettings s, VoidCallback cb) {
   final nc = AgentColors.of(context);
@@ -31,7 +33,7 @@ void showBackendPicker(BuildContext context, AISettings s, VoidCallback cb) {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Text(
-              '选择 AI 厂商',
+              AppLocalizations.of(context).vendorPickTitle,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -57,16 +59,16 @@ void showBackendPicker(BuildContext context, AISettings s, VoidCallback cb) {
                 final ok = await showDialog<bool>(
                   context: context,
                   builder: (c) => AlertDialog(
-                    title: const Text('删除厂商'),
-                    content: Text('确定要删除「${v.name}」吗？'),
+                    title: Text(AppLocalizations.of(context).vendorDeleteTitle),
+                    content: Text(AppLocalizations.of(context).vendorDeleteConfirm(v.name)),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(c, false),
-                        child: const Text('取消'),
+                        child: Text(AppLocalizations.of(context).commonCancel),
                       ),
                       TextButton(
                         onPressed: () => Navigator.pop(c, true),
-                        child: const Text('删除'),
+                        child: Text(AppLocalizations.of(context).commonDelete),
                       ),
                     ],
                   ),
@@ -129,6 +131,25 @@ class _AddVendorBody extends StatefulWidget {
 
 class _AddVendorBodyState extends State<_AddVendorBody> {
   String _protocol = 'openai';
+
+  /// MIMI AI: preset picked from the chips; fills name/URL and gives a model.
+  VendorPreset? _preset;
+
+  void _applyPreset(VendorPreset p) {
+    setState(() {
+      _preset = p;
+      _protocol = 'openai';
+      widget.nameCtrl.text = p.name;
+      widget.urlCtrl.text = p.baseUrl;
+    });
+  }
+
+  VendorPreset? get _matchingPreset {
+    final p = _preset;
+    if (p == null) return null;
+    return widget.nameCtrl.text.trim() == p.name ? p : null;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -143,21 +164,44 @@ class _AddVendorBodyState extends State<_AddVendorBody> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              '添加 API 厂商',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            Text(
+              AppLocalizations.of(context).vendorAddTitle,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: kVendorPresets
+                  .map(
+                    (p) => ChoiceChip(
+                      label: Text(p.name),
+                      selected: _preset?.name == p.name,
+                      onSelected: (_) => _applyPreset(p),
+                    ),
+                  )
+                  .toList(),
+            ),
+            if (_preset?.freeTierDataNotice == true) ...[
+              const SizedBox(height: 8),
+              Text(
+                AppLocalizations.of(context).privacyFreeTierNotice,
+                style: const TextStyle(fontSize: 12),
+              ),
+            ],
             const SizedBox(height: 16),
             TextField(
               controller: widget.nameCtrl,
-              decoration: const InputDecoration(
-                labelText: '厂商名称',
-                hintText: '例如: DeepSeek, OpenAI',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).vendorName,
+                hintText: AppLocalizations.of(context).vendorNameHint,
               ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: widget.keyCtrl,
+              // MIMI AI: hide the key so it never shows in screenshots/demo clips.
+              obscureText: true,
               decoration: const InputDecoration(
                 labelText: 'API Key',
                 hintText: 'sk-...',
@@ -166,8 +210,8 @@ class _AddVendorBodyState extends State<_AddVendorBody> {
             const SizedBox(height: 12),
             TextField(
               controller: widget.urlCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Base URL（可选）',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).vendorBaseUrlOptional,
                 hintText: 'https://api.openai.com/v1',
               ),
             ),
@@ -179,8 +223,12 @@ class _AddVendorBodyState extends State<_AddVendorBody> {
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: () {
-                final n = widget.nameCtrl.text.trim(),
-                    k = widget.keyCtrl.text.trim();
+                final preset = _matchingPreset;
+                final n = widget.nameCtrl.text.trim();
+                var k = cleanApiKey(widget.keyCtrl.text);
+                if (k.isEmpty && preset != null && !preset.needsKey) {
+                  k = VendorPreset.placeholderKey;
+                }
                 if (n.isEmpty || k.isEmpty) return;
                 final u = widget.urlCtrl.text.trim().isNotEmpty
                     ? widget.urlCtrl.text.trim()
@@ -191,14 +239,14 @@ class _AddVendorBodyState extends State<_AddVendorBody> {
                     name: n,
                     apiKey: k,
                     baseUrl: u,
-                    model: '',
+                    model: preset?.model ?? '',
                     protocol: _protocol,
                   ),
                 );
                 widget.onChanged();
                 Navigator.of(context).pop();
               },
-              child: const Text('添加'),
+              child: Text(AppLocalizations.of(context).commonAdd),
             ),
           ],
         ),
@@ -257,6 +305,7 @@ class _EditVendorBodyState extends State<_EditVendorBody> {
     super.initState();
     _protocol = widget.vendor.protocol;
   }
+
   @override
   Widget build(BuildContext context) {
     final nc = AgentColors.of(context);
@@ -274,7 +323,7 @@ class _EditVendorBodyState extends State<_EditVendorBody> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              isBuiltIn ? '配置 Agnes' : '编辑 API 厂商',
+              isBuiltIn ? AppLocalizations.of(context).vendorConfigureAgnes : AppLocalizations.of(context).vendorEditTitle,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -284,7 +333,7 @@ class _EditVendorBodyState extends State<_EditVendorBody> {
             const SizedBox(height: 16),
             if (isBuiltIn)
               Text(
-                'Agnes 是内置 AI 服务，提供图片和视频生成能力。',
+                AppLocalizations.of(context).vendorAgnesDesc,
                 style: TextStyle(fontSize: 13, color: nc.textSecondary),
               ),
             const SizedBox(height: 12),
@@ -292,7 +341,7 @@ class _EditVendorBodyState extends State<_EditVendorBody> {
               TextField(
                 controller: widget.nameCtrl,
                 decoration: InputDecoration(
-                  labelText: '厂商名称',
+                  labelText: AppLocalizations.of(context).vendorName,
                   labelStyle: TextStyle(color: nc.textSecondary),
                 ),
               ),
@@ -300,7 +349,7 @@ class _EditVendorBodyState extends State<_EditVendorBody> {
               TextField(
                 controller: widget.urlCtrl,
                 decoration: InputDecoration(
-                  labelText: 'Base URL（可选）',
+                  labelText: AppLocalizations.of(context).vendorBaseUrlOptional,
                   labelStyle: TextStyle(color: nc.textSecondary),
                 ),
               ),
@@ -313,6 +362,7 @@ class _EditVendorBodyState extends State<_EditVendorBody> {
             ],
             TextField(
               controller: widget.keyCtrl,
+              obscureText: true,
               decoration: InputDecoration(
                 labelText: isBuiltIn ? 'Agnes API Key' : 'API Key',
                 labelStyle: TextStyle(color: nc.textSecondary),
@@ -321,7 +371,7 @@ class _EditVendorBodyState extends State<_EditVendorBody> {
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: () {
-                final k = widget.keyCtrl.text.trim();
+                final k = cleanApiKey(widget.keyCtrl.text);
                 if (k.isEmpty) return;
                 final n = isBuiltIn
                     ? widget.vendor.name
@@ -342,7 +392,7 @@ class _EditVendorBodyState extends State<_EditVendorBody> {
                 widget.onChanged();
                 Navigator.of(context).pop();
               },
-              child: const Text('保存'),
+              child: Text(AppLocalizations.of(context).commonSave),
             ),
           ],
         ),
@@ -392,7 +442,7 @@ class _VendorTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(RadiusToken.sm),
               ),
               child: Text(
-                '内置',
+                AppLocalizations.of(context).vendorBuiltIn,
                 style: TextStyle(
                   fontSize: 10,
                   color: nc.success,
@@ -405,8 +455,8 @@ class _VendorTile extends StatelessWidget {
       ),
       subtitle: Text(
         vendor.isBuiltIn
-            ? (vendor.model.isNotEmpty ? vendor.model : '未设置模型')
-            : '${vendor.model.isNotEmpty ? vendor.model : '未设置模型'} · ${vendor.protocol == 'anthropic' ? 'Anthropic 格式' : 'OpenAI 格式'}',
+            ? (vendor.model.isNotEmpty ? vendor.model : AppLocalizations.of(context).vendorModelNotSet)
+            : '${vendor.model.isNotEmpty ? vendor.model : AppLocalizations.of(context).vendorModelNotSet} · ${vendor.protocol == 'anthropic' ? AppLocalizations.of(context).vendorFormatAnthropic : AppLocalizations.of(context).vendorFormatOpenAI}',
         style: TextStyle(fontSize: 12, color: nc.textSecondary),
       ),
       trailing: Row(
@@ -450,7 +500,7 @@ class _AddVendorTile extends StatelessWidget {
         size: 22,
       ),
       title: Text(
-        '添加厂商',
+        AppLocalizations.of(context).vendorAddButton,
         style: TextStyle(fontSize: 15, color: nc.textSecondary),
       ),
       onTap: onTap,
@@ -462,20 +512,17 @@ class _AddVendorTile extends StatelessWidget {
 class _ProtocolSelector extends StatelessWidget {
   final String value;
   final ValueChanged<String> onChanged;
-  const _ProtocolSelector({
-    required this.value,
-    required this.onChanged,
-  });
+  const _ProtocolSelector({required this.value, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
     return SegmentedControl<String>(
-      title: '接口协议',
+      title: AppLocalizations.of(context).vendorProtocol,
       value: value,
       onChanged: onChanged,
-      options: const [
-        (value: 'openai', label: 'OpenAI 格式'),
-        (value: 'anthropic', label: 'Anthropic 格式'),
+      options: [
+        (value: 'openai', label: AppLocalizations.of(context).vendorFormatOpenAI),
+        (value: 'anthropic', label: AppLocalizations.of(context).vendorFormatAnthropic),
       ],
     );
   }

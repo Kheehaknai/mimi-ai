@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import 'package:personal_agent_app/core/service_locator.dart';
+import 'package:personal_agent_app/core/studio_roster.dart';
 import 'package:personal_agent_app/models/agent.dart';
 import 'package:personal_agent_app/models/agent_group.dart';
 import 'package:personal_agent_app/models/chat_message.dart';
@@ -10,6 +11,8 @@ import 'package:personal_agent_app/services/agent_group_storage.dart';
 import 'package:personal_agent_app/services/agent_runner.dart';
 import 'package:personal_agent_app/services/agent_storage.dart';
 import 'package:personal_agent_app/services/ai_service.dart';
+import 'package:personal_agent_app/services/ai_service_base.dart'
+    show AiHttpClient;
 import 'package:personal_agent_app/services/chat_stream_event.dart';
 import 'package:personal_agent_app/services/connectivity_service.dart';
 import 'package:personal_agent_app/services/history_manager.dart';
@@ -23,6 +26,8 @@ import 'package:personal_agent_app/widgets/agent_group/group_chat_runner.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_dispatch_models.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_message_window.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_context_usage.dart';
+import 'package:personal_agent_app/widgets/agent_group/qa_flow.dart';
+import '../../l10n/locale_controller.dart';
 
 /// 群聊的「状态 + 编排」控制器。
 ///
@@ -72,7 +77,11 @@ class GroupChatController extends ChangeNotifier {
   // ── 派活工具串行锁与上限（工具调用派活模式用） ──
   final _dispatchLock = SerialLock();
   int _dispatchCount = 0;
-  static const int _maxDelegates = 5;
+  /// MIMI AI: one job with 2 reworks needs 6 (work + QA, three times).
+  static const int _maxDelegates = 12;
+
+  /// QA gate state of the current user message.
+  final QaFlow _qa = QaFlow();
 
   /// 本轮协调者调用 delegate_task 的派发记录（用于把协调者气泡转为派发卡片）。
   final List<DispatchRecord> _activeDispatches = [];
@@ -160,6 +169,7 @@ class GroupChatController extends ChangeNotifier {
       groupId: groupId,
       coordinatorId: _members.where((a) => a.isCoordinator).firstOrNull?.id,
       statuses: Map.of(_agentStatus),
+      agentNames: {for (final a in _members) a.id: a.name},
     );
   }
 
@@ -233,7 +243,7 @@ class GroupChatController extends ChangeNotifier {
       final agent = allAgents.where((a) => a.id == id).firstOrNull;
       if (agent != null) {
         _messages.add(ChatMessage(
-          text: '${agent.name} 加入了群聊',
+          text: currentL10n().systemGroupJoined(agent.name),
           isUser: false,
           speakerId: 'system',
         ));
@@ -243,7 +253,7 @@ class GroupChatController extends ChangeNotifier {
       final agent = allAgents.where((a) => a.id == id).firstOrNull;
       if (agent != null) {
         _messages.add(ChatMessage(
-          text: '${agent.name} 离开了群聊',
+          text: currentL10n().systemGroupLeft(agent.name),
           isUser: false,
           speakerId: 'system',
         ));
@@ -282,7 +292,7 @@ class GroupChatController extends ChangeNotifier {
 
     if (!await getIt<ConnectivityService>().check()) {
       _messages.add(ChatMessage(
-        text: '当前无网络连接，请检查网络后重试',
+        text: currentL10n().systemNoNetwork,
         isUser: false,
         speakerId: 'system',
       ));
@@ -295,7 +305,7 @@ class GroupChatController extends ChangeNotifier {
 
     if (!_aiSettings.hasVendor) {
       _messages.add(ChatMessage(
-        text: '请先在侧边栏设置中配置 AI 后端',
+        text: currentL10n().systemConfigureBackendFirst,
         isUser: false,
         speakerId: 'system',
       ));
@@ -305,6 +315,11 @@ class GroupChatController extends ChangeNotifier {
       _busy = false;
       return;
     }
+
+    // MIMI AI: measure the real cost of this user message (requests incl. retries).
+    final runRequestsStart = AiHttpClient.requestCount.value;
+    final runLimitedStart = AiHttpClient.rateLimitedCount.value;
+    final runWatch = Stopwatch()..start();
 
     // ── 混合协作引擎 ──
     // 每次发消息前刷新 MCP 工具，确保新连接的服务器能被大模型发现
@@ -349,6 +364,7 @@ class GroupChatController extends ChangeNotifier {
     _discussionRound = 0;
     _participatedAgents.clear();
     _dispatchCount = 0;
+    _qa.reset();
     // 初始化所有 Agent 状态为 idle
     _agentStatus = {for (final m in _members) m.id: AgentStatus.idle};
     _notify();
@@ -422,6 +438,15 @@ class GroupChatController extends ChangeNotifier {
       }
     } finally {
       _busy = false;
+      final metrics = RunMetrics(
+        groupId: groupId,
+        requests: AiHttpClient.requestCount.value - runRequestsStart,
+        rateLimited: AiHttpClient.rateLimitedCount.value - runLimitedStart,
+        delegations: _dispatchCount,
+        duration: runWatch.elapsed,
+      );
+      log.i('GroupRunMetrics', metrics.toString());
+      _hub?.reportRun(metrics);
       _notify();
       // _saveGroup 已在 _runOneAndAppend 中调用，此处不再重复
     }
@@ -504,6 +529,11 @@ class GroupChatController extends ChangeNotifier {
       return 'Delegation failed: no sub-agent named "$agentName". Known members: $known. '
           'Use the exact member name.';
     }
+    final isQa = child.name == StudioRoster.qa.name;
+    if (!isQa && _qa.isReworkExhausted(child.name)) {
+      return 'Rework limit (${QaFlow.maxRework}) reached for "$agentName". Do not delegate it again. '
+          'Tell the user honestly what still fails QA and ask how to continue.';
+    }
     _dispatchCount++;
     _activeDispatches.add(DispatchRecord(agentName, brief));
     final taskId = _hub?.startTask(
@@ -512,9 +542,11 @@ class GroupChatController extends ChangeNotifier {
       agentId: child.id,
       agentName: child.name,
       brief: brief,
+      attempt: isQa ? 1 : _qa.attemptOf(child.name),
     );
     ChildOutcome? childOutcome;
     String? childResult;
+    QaVerdict? verdict;
     // 注册可取消的子任务句柄：供「停止」在派活执行期间中断它。
     // 该子 Agent 作为协调者可调度的「任务」，出错/超时/被终止时把结果回灌协调者。
     final childAbort = Completer<void>();
@@ -532,7 +564,7 @@ class GroupChatController extends ChangeNotifier {
         final coordinatorId =
             _members.where((a) => a.isCoordinator).firstOrNull?.id ?? '';
         final briefMsg = ChatMessage(
-          text: brief,
+          text: isQa ? _qa.reviewBrief(brief) : brief,
           isUser: false,
           speakerId: coordinatorId,
         );
@@ -548,10 +580,30 @@ class GroupChatController extends ChangeNotifier {
         );
         final text = result.text;
         childResult = text;
+        // Inside the lock, so a queued QA review always sees this work.
+        if (!isQa && childOutcome == ChildOutcome.ok) {
+          _qa.recordWork(child.name, text);
+        }
         _agentStatus[child.id] = AgentStatus.replied;
         _notify();
         return text;
       });
+      if (isQa && childOutcome == ChildOutcome.ok) {
+        verdict = QaFlow.parseVerdict(childText);
+        final note = _qa.applyReview(childText, [
+          for (final m in _members)
+            if (!m.isCoordinator && m.id != child.id) m.name,
+        ]);
+        return '$childText\n\n$note';
+      }
+      if (isQa) {
+        return '$childText\n\n[System] The QA review did not finish. Do not tell the user this work passed QA.';
+      }
+      if (childText.isNotEmpty &&
+          childOutcome == ChildOutcome.ok &&
+          _byName.containsKey(StudioRoster.qa.name)) {
+        return '$childText\n\n[System] Not reviewed yet. When the work is complete, delegate the review to "${StudioRoster.qa.name}" before presenting it.';
+      }
       return childText.isNotEmpty ? childText : '(The sub-agent returned no text.)';
     } catch (_) {
       childOutcome ??= ChildOutcome.error;
@@ -568,6 +620,7 @@ class GroupChatController extends ChangeNotifier {
             ChildOutcome.ok || null => TaskState.done,
           },
           result: childResult,
+          verdict: verdict,
         );
       }
     }
@@ -736,6 +789,11 @@ class GroupChatController extends ChangeNotifier {
       dispatchTools: dispatchTools,
       abortSignal: abortSignal,
       onFinish: onFinish,
+      // MIMI AI: coordinator only — its clock stops while a delegated child
+      // runs (the child has its own 180 s budget).
+      pauseTimeout: dispatchTools != null
+          ? () => _activeChildRuns.isNotEmpty
+          : null,
     );
     // 每个 Agent 回复后立即保存，防止中途崩溃丢失数据
     await saveGroup();

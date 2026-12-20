@@ -154,7 +154,7 @@ class HistoryManager {
     }
 
     log.d('HistoryManager', 'Starting compression for ${messages.length} messages');
-    perf.compression('开始', '${messages.length} 条消息');
+    perf.compression('start', '${messages.length} messages');
 
     // 从后往前遍历，找到保留 keepTokens 的分割点
     int totalTokens = 0;
@@ -186,10 +186,10 @@ class HistoryManager {
     }
 
     log.d('HistoryManager', 'Compression done: ${summaryText.length} chars summary');
-    perf.compression('完成', '${summaryText.length} 字符摘要');
+    perf.compression('done', '${summaryText.length} chars of summary');
 
     final summaryMessage = ChatMessage(
-      text: '[历史摘要]\n$summaryText',
+      text: '[Conversation summary]\n$summaryText',
       isUser: false,
     );
 
@@ -207,7 +207,7 @@ class HistoryManager {
       if (total > (contextWindowSize * 0.9).round() && i > 0) {
         final kept = messages.sublist(i);
         log.w('HistoryManager',
-            '截断完成：${messages.length}→${kept.length} 条消息保留 (~${estimateMessagesTokens(kept)} token)');
+            'Truncation done: ${messages.length}→${kept.length} messages kept (~${estimateMessagesTokens(kept)} tokens)');
         return kept;
       }
     }
@@ -219,7 +219,7 @@ class HistoryManager {
     final buffer = StringBuffer();
     buffer.writeln(summaryTemplate);
     buffer.writeln();
-    buffer.writeln('--- 对话记录 ---');
+    buffer.writeln('--- Conversation ---');
     buffer.writeln();
 
     for (final m in messages) {
@@ -235,38 +235,38 @@ class HistoryManager {
 }
 
 /// 结构化摘要模板（参考 opencode）
-const summaryTemplate = '''请对以下对话进行结构化摘要，严格按照以下 Markdown 格式输出，保持章节顺序不变。
+const summaryTemplate = '''Summarize the following conversation in a structured way. Output strictly in the Markdown format below and keep the section order unchanged. Write the summary in the same language the user used in the conversation.
 
 ## Goal
-- [单句话总结任务目标]
+- [One sentence stating the task goal]
 
 ## Constraints & Preferences
-- [用户约束、偏好、规格要求，或 "(none)"]
+- [User constraints, preferences, requirements, or "(none)"]
 
 ## Progress
 ### Done
-- [已完成的工作，或 "(none)"]
+- [Completed work, or "(none)"]
 
 ### In Progress
-- [当前进行中的工作，或 "(none)"]
+- [Work in progress, or "(none)"]
 
 ### Blocked
-- [阻塞项，或 "(none)"]
+- [Blockers, or "(none)"]
 
 ## Key Decisions
-- [决策及原因，或 "(none)"]
+- [Decisions and why, or "(none)"]
 
 ## Next Steps
-- [有序的下一步行动，或 "(none)"]
+- [Ordered next actions, or "(none)"]
 
 ## Critical Context
-- [重要的技术事实、错误信息、待解决的问题，或 "(none)"]
+- [Important technical facts, error messages, open questions, or "(none)"]
 
 ## Relevant Files
-- [文件或目录路径：重要性说明，或 "(none)"]
+- [File or directory path: why it matters, or "(none)"]
 
-规则：
-- 保留所有章节，即使为空。
-- 使用简洁的要点，不要写段落。
-- 保留准确的文件路径、命令、错误字符串和标识符。
-- 不要提及摘要过程或上下文已被压缩。''';
+Rules:
+- Keep every section, even if empty.
+- Use concise bullet points, not paragraphs.
+- Preserve exact file paths, commands, error strings and identifiers.
+- Do not mention the summarization process or that the context was compressed.''';
