@@ -89,7 +89,7 @@ class OfficeSnapshot {
         StudioRoster.tcas.key: AgentStatus.idle,
         StudioRoster.food.key: AgentStatus.idle,
         StudioRoster.dev.key: AgentStatus.timeout,
-        StudioRoster.video.key: AgentStatus.cancelled,
+        StudioRoster.video.key: AgentStatus.idle,
       },
     );
   }

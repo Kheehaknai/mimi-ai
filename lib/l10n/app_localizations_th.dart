@@ -15,6 +15,148 @@ class AppLocalizationsTh extends AppLocalizations {
   String get appTagline => 'สตูดิโอไลฟ์สไตล์ครบวงจร';
 
   @override
+  String get officeTaskMonitorTitle => 'มอนิเตอร์งาน';
+
+  @override
+  String get officeTitle => 'ออฟฟิศ';
+
+  @override
+  String get officeMockBadge => 'จำลอง';
+
+  @override
+  String get officeMockBanner =>
+      'จำลอง — ข้อมูลตัวอย่าง ไม่ใช่งานจริง (ยังไม่มีงานจากทีม)';
+
+  @override
+  String get officeAgentsHeader => 'สถานะทีม';
+
+  @override
+  String get officeTasksHeader => 'รายการงาน';
+
+  @override
+  String get officeNoTasks => 'ยังไม่มีงานที่มอบหมาย';
+
+  @override
+  String get officeStatusUnknown => 'ยังไม่ทราบ';
+
+  @override
+  String get officeStarted => 'เริ่ม';
+
+  @override
+  String get officeFinished => 'จบ';
+
+  @override
+  String get officeDuration => 'ใช้เวลา';
+
+  @override
+  String get officeResult => 'ผลลัพธ์';
+
+  @override
+  String get officeError => 'ข้อผิดพลาด';
+
+  @override
+  String get officeRunning => 'กำลังทำ';
+
+  @override
+  String get officeRequests => 'คำขอ AI';
+
+  @override
+  String get officeVerdictPass => 'QA ผ่าน';
+
+  @override
+  String get officeVerdictFail => 'QA ไม่ผ่าน';
+
+  @override
+  String officeRework(int count) {
+    return 'ถูกตีกลับ แก้ครั้งที่ $count';
+  }
+
+  @override
+  String get officeAttempt => 'ครั้งที่';
+
+  @override
+  String get officeCurrentTask => 'งานปัจจุบัน';
+
+  @override
+  String get officeLastTask => 'งานล่าสุด';
+
+  @override
+  String get officeNothingYet => 'ยังไม่มีงาน';
+
+  @override
+  String get officeAgentIdle => 'ว่าง';
+
+  @override
+  String get officeAgentThinking => 'กำลังคิด';
+
+  @override
+  String get officeAgentReplied => 'ตอบแล้ว';
+
+  @override
+  String get officeAgentError => 'ผิดพลาด';
+
+  @override
+  String get officeAgentTimeout => 'หมดเวลา';
+
+  @override
+  String get officeAgentCancelled => 'ถูกยกเลิก';
+
+  @override
+  String get officeTaskQueued => 'รอคิว';
+
+  @override
+  String get officeTaskRunning => 'กำลังทำ';
+
+  @override
+  String get officeTaskDone => 'เสร็จ';
+
+  @override
+  String get officeTaskError => 'ผิดพลาด';
+
+  @override
+  String get officeTaskTimeout => 'หมดเวลา';
+
+  @override
+  String get officeTaskCancelled => 'ถูกยกเลิก';
+
+  @override
+  String get officeZoomIn => 'ขยาย';
+
+  @override
+  String get officeZoomOut => 'ย่อ';
+
+  @override
+  String get officeZoomFit => 'พอดีจอ';
+
+  @override
+  String get officeGroupFront => 'หน้าบ้าน';
+
+  @override
+  String get officeGroupManagement => 'บริหาร';
+
+  @override
+  String get officeGroupAdvisor => 'ที่ปรึกษา';
+
+  @override
+  String get officeGroupProduction => 'ผลิต';
+
+  @override
+  String get officeGroupQuality => 'ตรวจสอบ';
+
+  @override
+  String officeDurationSeconds(int s) {
+    return '$s วินาที';
+  }
+
+  @override
+  String officeDurationMinutes(int m, int s) {
+    return '$m นาที $s วินาที';
+  }
+
+  @override
+  String get officeCommandTeam => 'สั่งงานทีม';
+
+  @override
   String get settingsLanguage => 'ภาษา';
 
   @override

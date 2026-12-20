@@ -34,6 +34,9 @@ class TavilySearchTool extends AgentTool {
   );
 
   @override
+  bool get isConfigured => dotenv.isInitialized && _tavilyApiKey.isNotEmpty;
+
+  @override
   Future<String> execute(Map<String, dynamic> args) async {
     final query = args['query'] as String?;
     if (query == null || query.isEmpty) return 'Error: please provide search keywords';

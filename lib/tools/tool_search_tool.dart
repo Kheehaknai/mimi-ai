@@ -35,6 +35,15 @@ class ToolSearchTool extends AgentTool {
     final query = (args['query'] as String?)?.trim() ?? '';
     if (query.isEmpty) return 'Error: please provide query';
 
+    // MIMI AI: a model that searches for a tool it already has wastes one
+    // request per attempt, so name the direct call instead of "not found".
+    final asked = query.toLowerCase();
+    for (final tool in registry.all) {
+      if (asked.contains(tool.name.toLowerCase())) {
+        return '"${tool.name}" is already loaded. Do not search again; call ${tool.name} directly.';
+      }
+    }
+
     final matches = registry.searchDiscoverable(query);
     if (matches.isEmpty) {
       return 'No deferred tool matches "$query".';

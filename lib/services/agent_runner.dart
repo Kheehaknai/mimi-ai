@@ -76,6 +76,8 @@ class AgentRunner {
 
   final Map<String, ToolRegistry> _scopedCache = {};
 
+  static const int _maxPreloadedDiscoverable = 8;
+
   @visibleForTesting
   ToolRegistry scopedRegistryForTest(
     Agent agent, {
@@ -105,24 +107,30 @@ class AgentRunner {
         if (!agent.isCoordinator && !tool.readOnly) continue;
         // 禁用 AskUserTool（群聊中没有 onAsk 回调，会卡死）
         if (tool.name == 'ask_user') continue;
+        if (!tool.isConfigured) continue;
         scoped.register(tool);
       }
 
       // 如果 Agent 允许 tool_search / defer_execute_tool，
       // 把 discoverable 工具也注入，让 AI 能按需发现。
+      // MIMI AI: a dispatching coordinator gets a small set directly. Searching
+      // first cost it up to three requests of the free quota per task.
+      final preload =
+          dispatchTools != null &&
+          baseRegistry.discoverable.length <= _maxPreloadedDiscoverable;
       for (final tool in baseRegistry.discoverable) {
         if (!canDiscover && !allowed.contains(tool.name)) continue;
         if (!agent.isCoordinator && !tool.readOnly) continue;
         // 禁用 AskUserTool
         if (tool.name == 'ask_user') continue;
-        scoped.registerDiscoverable(tool);
+        scoped.register(tool, discoverable: !preload);
       }
 
       // MIMI AI: search/execute only within this agent's filtered tools.
-      if (allowed.contains('tool_search') && baseRegistry.has('tool_search')) {
+      if (!preload && allowed.contains('tool_search') && baseRegistry.has('tool_search')) {
         scoped.register(ToolSearchTool(registry: scoped));
       }
-      if (allowed.contains('defer_execute_tool') && baseRegistry.has('defer_execute_tool')) {
+      if (!preload && allowed.contains('defer_execute_tool') && baseRegistry.has('defer_execute_tool')) {
         scoped.register(DeferExecuteTool(registry: scoped));
       }
 
@@ -151,8 +159,13 @@ class AgentRunner {
     bool isGroupChat = false,
   }) async* {
     try {
+      final scopedRegistry = _scopedRegistry(agent, dispatchTools: dispatchTools);
       final systemPrompt = buildAgentSystemPrompt(
         agent,
+        canSearchWeb:
+            scopedRegistry.has('searxng_search') ||
+            scopedRegistry.has('tavily_search'),
+        canSearchTools: scopedRegistry.has('tool_search'),
         memberNames: memberNames,
         memberRoles: memberRoles,
         isGroupChat: isGroupChat,
@@ -185,7 +198,6 @@ class AgentRunner {
         now: DateTime.now(),
         reminder: isGroupChat ? coordinatorReminder(agent, memberNames) : null,
       );
-      final scopedRegistry = _scopedRegistry(agent, dispatchTools: dispatchTools);
       // 每个 Agent 每次执行前重置工具调用计数：配额归该 Agent 当轮独占，
       // 避免群里权限相同的子 Agent 共用同一缓存 registry、且群聊从不 resetCallCounts
       // 导致的「跨 Agent / 跨轮次累积撞 10 次上限」问题（见 v1.4.15）。

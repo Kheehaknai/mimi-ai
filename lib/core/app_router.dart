@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import '../core/app_animations.dart';
+import '../core/service_locator.dart';
+import '../core/studio_roster.dart';
+import '../services/agent_group_storage.dart';
 import '../models/agent.dart';
 import '../models/agent_group.dart';
 import '../office/office_screen.dart';
@@ -62,8 +65,21 @@ class AppRouter {
 
   // ── 侧边栏入口 ──
   // ── Office / Task Monitor (lane D) ──
-  static Future<void> toOffice(BuildContext context) =>
-      push(context, const OfficeScreen());
+  static Future<void> toOffice(BuildContext context) => push(
+        context,
+        OfficeScreen(onCommandTeam: () => toStudioGroupChat(context)),
+      );
+
+  /// Opens the MIMI Studio group chat (the quick-start cards show while it has
+  /// no messages). Falls back to the message list if the group is missing.
+  static Future<void> toStudioGroupChat(BuildContext context) async {
+    final groups = await getIt<AgentGroupStorage>().loadAll();
+    if (!context.mounted) return;
+    final studio =
+        groups.where((g) => g.name == StudioRoster.groupName).firstOrNull;
+    if (studio == null) return toMessages(context);
+    return toGroupChat(context, groupId: studio.id);
+  }
 
   static Future<void> toTaskMonitor(BuildContext context) =>
       push(context, const TaskMonitorScreen());

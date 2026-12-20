@@ -13,6 +13,8 @@ String buildAgentSystemPrompt(
   required List<String> memberNames,
   required Map<String, String> memberRoles,
   required bool isGroupChat,
+  bool canSearchWeb = true,
+  bool canSearchTools = true,
   String groupName = '',
   String groupDesc = '',
 }) {
@@ -72,8 +74,14 @@ String buildAgentSystemPrompt(
     buf.writeln('[@ mentions] @name only references a member; it does not make them speak. Do not use @ as a way to assign work — only the coordinator assigns work, through delegate_task.');
     buf.writeln('[Collaboration] You may mention members naturally, but task assignment is handled centrally by the coordinator via delegate_task; sub-agents do not assign work to each other.');
   }
-  buf.writeln('[No hallucination] For current events, data, places, people, versions or anything you are not 100% sure about, verify with searxng_search or tavily_search before answering; do not guess from training data. tavily_search usually works better; switch to it if searxng_search results are poor.');
-  buf.writeln('[Tool discovery] For rarely used or scenario-specific tools, or when unsure of a tool name, search with tool_search first, confirm the name and parameters, then call it with defer_execute_tool.');
+  if (canSearchWeb) {
+    buf.writeln('[No hallucination] For current events, data, places, people, versions or anything you are not 100% sure about, verify with searxng_search or tavily_search before answering; do not guess from training data. tavily_search usually works better; switch to it if searxng_search results are poor.');
+  } else {
+    buf.writeln('[No hallucination] Web search is not available. For prices, dates, opening hours or rules you are not 100% sure about, say they are estimates the user should check; never claim that you looked them up.');
+  }
+  if (canSearchTools) {
+    buf.writeln('[Tool discovery] For rarely used or scenario-specific tools, or when unsure of a tool name, search with tool_search first, confirm the name and parameters, then call it with defer_execute_tool.');
+  }
   buf.writeln('[Tools before conclusions] Do not give a final conclusion before tool results return; base your answer on what the tools returned.');
   buf.writeln('</rules>');
   buf.writeln();
@@ -157,6 +165,7 @@ String? coordinatorReminder(Agent agent, List<String> memberNames) {
   return '[System check before you reply to the latest user message]\n'
       '- Your earlier answers in this history were built from delegate_task results (tool calls are not shown). Do not copy that format without delegating again.\n'
       '- If the request needs content of a specialist in <team> (menus, recipes, travel plans, horoscopes, TCAS, design, video, code), your next action MUST be a delegate_task call, even for a small request or when the user says not to ask back. Never write that content or its prices yourself.\n'
+      '- delegate_task is already loaded: call it directly, without searching first. Research is the specialist\'s job.\n'
       '- After a specialist delivers, delegate the review to "$qa" and present the work only after it passes.\n'
       '- For a greeting, small talk or a question about the team, answer yourself.';
 }

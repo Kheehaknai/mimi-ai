@@ -24,7 +24,17 @@ class OfficeScreen extends StatefulWidget {
   final AgentActivityHub? hub;
   final bool showMockWhenEmpty;
 
-  const OfficeScreen({super.key, this.hub, this.showMockWhenEmpty = true});
+  /// "Command the team" button. The owner of the navigation (app shell) passes
+  /// a callback that opens the MIMI Studio group chat with its quick-start
+  /// card. Without a callback the button is not shown (no dead button).
+  final VoidCallback? onCommandTeam;
+
+  const OfficeScreen({
+    super.key,
+    this.hub,
+    this.showMockWhenEmpty = true,
+    this.onCommandTeam,
+  });
 
   @override
   State<OfficeScreen> createState() => _OfficeScreenState();
@@ -57,6 +67,16 @@ class _OfficeScreenState extends State<OfficeScreen> {
       backgroundColor: OfficePalette.pageBackground,
       // AppBar colors come from the app theme (lane C) so all tabs match.
       appBar: AppBar(title: Text(s.officeTitle)),
+      // Left side: the zoom buttons sit in the bottom-right corner.
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
+      floatingActionButton: widget.onCommandTeam == null
+          ? null
+          : FloatingActionButton.extended(
+              key: const Key('office-command-team'),
+              onPressed: widget.onCommandTeam,
+              icon: const Icon(Icons.forum_outlined),
+              label: Text(s.commandTeam),
+            ),
       body: ListenableBuilder(
         listenable: h,
         builder: (context, _) {

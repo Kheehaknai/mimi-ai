@@ -14,7 +14,7 @@ final _en = lookupAppLocalizations(const Locale('en'));
 
 Widget _wrap({
   Locale locale = const Locale('th'),
-  MainTab initialTab = MainTab.chat,
+  MainTab initialTab = kDefaultMainTab,
   List<String>? built,
 }) =>
     MaterialApp(
@@ -40,13 +40,14 @@ Widget _wrap({
     );
 
 void main() {
-  testWidgets('แสดง 3 แท็บด้านล่างเป็นภาษาไทย และเริ่มที่แท็บแชท', (tester) async {
+  testWidgets('แสดง 3 แท็บด้านล่างเป็นภาษาไทย และเริ่มที่แท็บออฟฟิศ', (tester) async {
     await tester.pumpWidget(_wrap());
     expect(find.text(_th.tabOffice), findsOneWidget);
     expect(find.text(_th.tabTeamTasks), findsOneWidget);
     expect(find.text(_th.tabChat), findsOneWidget);
-    expect(find.text('CHAT_BODY'), findsOneWidget);
-    expect(find.text('OFFICE_BODY'), findsNothing);
+    expect(kDefaultMainTab, MainTab.office);
+    expect(find.text('OFFICE_BODY'), findsOneWidget);
+    expect(find.text('CHAT_BODY'), findsNothing);
   });
 
   testWidgets('ป้ายแท็บเปลี่ยนตามภาษา (English)', (tester) async {
@@ -57,13 +58,10 @@ void main() {
     expect(_th.tabOffice == _en.tabOffice, isFalse);
   });
 
-  testWidgets('สลับแท็บได้ สร้างเนื้อหาแบบ lazy และคงแท็บแชทไว้ไม่สร้างใหม่', (tester) async {
+  testWidgets('สลับแท็บได้ สร้างเนื้อหาแบบ lazy และเริ่มที่ออฟฟิศ', (tester) async {
     final built = <String>[];
     await tester.pumpWidget(_wrap(built: built));
-    expect(built, ['chat']);
-
-    await tester.tap(find.byKey(const ValueKey('tab_office')));
-    await tester.pump();
+    expect(built, ['office']);
     expect(find.text('OFFICE_BODY'), findsOneWidget);
     expect(find.text('CHAT_BODY'), findsNothing); // IndexedStack ซ่อนแท็บอื่น (offstage)
 
@@ -79,10 +77,10 @@ void main() {
     expect(built.toSet(), {'chat', 'office', 'tasks'});
   });
 
-  testWidgets('เริ่มที่แท็บออฟฟิศได้ด้วย initialTab', (tester) async {
-    await tester.pumpWidget(_wrap(initialTab: MainTab.office));
-    expect(find.text('OFFICE_BODY'), findsOneWidget);
-    expect(find.text('CHAT_BODY'), findsNothing);
+  testWidgets('เริ่มที่แท็บแชทได้ด้วย initialTab', (tester) async {
+    await tester.pumpWidget(_wrap(initialTab: MainTab.chat));
+    expect(find.text('CHAT_BODY'), findsOneWidget);
+    expect(find.text('OFFICE_BODY'), findsNothing);
   });
 
   testWidgets('ใช้หน้าจอจริง: แท็บแชทเป็น ChatScreen เดิม และสลับไป Task Monitor ได้',
@@ -98,12 +96,17 @@ void main() {
       theme: ThemeData(extensions: [AgentColors.light()]),
       home: const MainShell(),
     ));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(OfficeScreen), findsOneWidget);
+    expect(find.byType(ChatScreen), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('tab_chat')));
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.byType(ChatScreen), findsOneWidget);
     expect(find.byType(TaskMonitorScreen), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('tab_teamTasks')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.byType(TaskMonitorScreen), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tab_office')));

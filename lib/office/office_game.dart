@@ -97,6 +97,57 @@ class OfficeGame extends FlameGame {
       crowd.update(dt);
     }
   }
+
+  /// Body language of a seated agent for each of the six statuses (and
+  /// unknown). Pure, so a test can check that every status moves differently:
+  ///  * idle – breathing and now and then a small turn of the head
+  ///  * thinking – bobs up and down quickly (working)
+  ///  * replied – nods once every few seconds
+  ///  * error – shakes sideways
+  ///  * timeout – slumped over the desk, not moving
+  ///  * cancelled – droops slightly and stays still (also drawn desaturated)
+  ///  * unknown – only slow breathing
+  static ({double dx, double dy, double rot, double sy}) seatedMotion(
+    AgentStatus? status, {
+    required double t,
+    required double clock,
+    required double w,
+    required double seed,
+    bool animate = true,
+  }) {
+    var dx = 0.0, dy = 0.0, rot = 0.0, sy = 1.0;
+    switch (status) {
+      case AgentStatus.timeout:
+        rot = 0.2;
+        dy = w * 0.04;
+      case AgentStatus.cancelled:
+        rot = -0.07;
+        dy = w * 0.02;
+      case _ when !animate:
+        break;
+      case AgentStatus.thinking:
+        sy = 1 + 0.012 * math.sin(t * 1.8);
+        dy = -math.sin(clock * 4 + seed).abs() * w * 0.03;
+      case AgentStatus.error:
+        sy = 1 + 0.012 * math.sin(t * 1.8);
+        dx = math.sin(clock * 30) * w * 0.012;
+      case AgentStatus.replied:
+        sy = 1 + 0.012 * math.sin(t * 1.8);
+        final p = (t % 4.0) / 0.6;
+        if (p < 1) {
+          dy = -math.sin(p * math.pi) * w * 0.03;
+          rot = math.sin(p * math.pi) * 0.05;
+        }
+      case null:
+        sy = 1 + 0.008 * math.sin(t * 1.2);
+      default: // idle
+        sy = 1 + 0.012 * math.sin(t * 1.8);
+        final period = 7 + (seed % 3);
+        final phase = t % period;
+        if (phase < 0.7) rot = math.sin(phase / 0.7 * math.pi) * 0.04;
+    }
+    return (dx: dx, dy: dy, rot: rot, sy: sy);
+  }
 }
 
 class _OfficeScene extends Component with HasGameReference<OfficeGame> {
@@ -188,19 +239,28 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
   /// Per-seat constant that desynchronises the idle motions.
   double _offset(SeatSpec seat) => OfficeLayout.seats.indexOf(seat) * 1.37;
 
-  /// Gray, slightly faded look of a cancelled agent.
-  static const List<double> _grayMatrix = [
-    0.33, 0.59, 0.11, 0, 0, //
-    0.33, 0.59, 0.11, 0, 0,
-    0.33, 0.59, 0.11, 0, 0,
-    0, 0, 0, 0.72, 0,
-  ];
+  /// Cancelled agents are only slightly desaturated (28 %): brightness and
+  /// colour of hair and clothes stay, and nothing turns transparent. The
+  /// bubble above the head carries the status.
+  static const double _cancelSaturation = 0.72;
+  static final List<double> _grayMatrix = _saturationMatrix(_cancelSaturation);
+
+  static List<double> _saturationMatrix(double s) {
+    const lr = 0.2126, lg = 0.7152, lb = 0.0722;
+    final i = 1 - s;
+    return [
+      lr * i + s, lg * i, lb * i, 0, 0, //
+      lr * i, lg * i + s, lb * i, 0, 0,
+      lr * i, lg * i, lb * i + s, 0, 0,
+      0, 0, 0, 1, 0,
+    ];
+  }
 
   void _beginLook(Canvas canvas, AgentStatus? status, Rect bounds) {
     if (status == AgentStatus.cancelled) {
       canvas.saveLayer(
         bounds,
-        Paint()..colorFilter = const ColorFilter.matrix(_grayMatrix),
+        Paint()..colorFilter = ColorFilter.matrix(_grayMatrix),
       );
     } else {
       canvas.save();
@@ -248,23 +308,15 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
       Paint()..color = color.withValues(alpha: status == null ? 0.18 : 0.38),
     );
 
-    var dx = 0.0, dy = 0.0, rot = 0.0, sy = 1.0;
-    if (g.animate) {
-      // Breathing, and now and then a small turn of the head.
-      sy = 1 + 0.012 * math.sin(t * 1.8);
-      final period = 7 + (_offset(seat) % 3);
-      final phase = t % period;
-      if (phase < 0.7) rot = math.sin(phase / 0.7 * math.pi) * 0.04;
-      if (status == AgentStatus.thinking) {
-        dy = -math.sin(g.clock * 4 + _offset(seat)).abs() * w * 0.03;
-      } else if (status == AgentStatus.error) {
-        dx = math.sin(g.clock * 30) * w * 0.012;
-      }
-    }
-    if (status == AgentStatus.timeout) {
-      rot = 0.2; // slumped over the desk
-      dy += w * 0.04;
-    }
+    final m = OfficeGame.seatedMotion(
+      status,
+      t: t,
+      clock: g.clock,
+      w: w,
+      seed: _offset(seat),
+      animate: g.animate,
+    );
+    final dx = m.dx, dy = m.dy, rot = m.rot, sy = m.sy;
 
     _beginLook(canvas, status, Rect.fromLTWH(ax - w, feetY - w * 1.5, w * 2, w * 2));
     canvas.clipRect(Rect.fromLTRB(-1e5, -1e5, 1e5, clipY));
@@ -327,10 +379,12 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     if (activity == ActivityKind.sofa) {
       // Lying on the sofa: turned onto its side, head to one side.
       final headRight = OfficeLayout.seats.indexOf(seat).isEven;
+      // Turned exactly 90° about the middle of the body, so the body lies flat
+      // on the cushion with its centre at the spot (feet y − half a figure).
       canvas
-        ..translate(0, -w * 0.38)
+        ..translate(0, -w * 0.5)
         ..rotate(headRight ? OfficeActivities.lieAngle : -OfficeActivities.lieAngle)
-        ..translate(0, w * 0.38);
+        ..translate(0, w * 0.5);
     } else {
       canvas
         ..rotate(tilt)
@@ -366,6 +420,30 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     );
   }
 
+  double _spotTagDy(OfficeActor a) =>
+      a.mode == ActorMode.atSpot ? (OfficeActivities.tagDy[a.spotNode] ?? 0) : 0;
+
+  /// Top of the head in picture pixels (seated, standing or lying).
+  Offset _headTopImg(SeatSpec seat) {
+    final actor = game.crowd.actor(seat.agent);
+    final w = seat.sizePx;
+    if (actor.sitting && !seat.stands) return Offset(seat.sitFeet.dx, seat.sitFeet.dy - w);
+    final lying = actor.mode == ActorMode.atSpot && actor.activity == ActivityKind.sofa;
+    return actor.pos.translate(0, lying ? -w * 0.7 : -w);
+  }
+
+  /// Screen rectangle of the status bubble above [seat]'s head, or null when
+  /// none is shown (idle and not chatting).
+  Rect? _bubbleBox(OfficeViewport vp, SeatSpec seat) {
+    final g = game;
+    final spec = _spec(seat);
+    final status = g.snapshot.statusByKey[spec.key];
+    if (status == AgentStatus.idle && !g.crowd.isChatting(spec.key)) return null;
+    final top = vp.toScreen(_headTopImg(seat));
+    final cell = 3.0 + 0.6 * math.min(vp.zoom, 3);
+    return Rect.fromLTWH(top.dx - cell * 3.5, top.dy - cell * 7 - 2, cell * 7, cell * 7);
+  }
+
   void _paintSeatOverlay(
     Canvas canvas,
     OfficeViewport vp,
@@ -377,14 +455,10 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     final actor = g.crowd.actor(seat.agent);
     final status = g.snapshot.statusByKey[spec.key];
     final color = OfficePalette.agent(status);
-    final w = seat.sizePx;
 
     // Head top and feet depend on whether the agent sits or stands.
     final seated = actor.sitting && !seat.stands;
-    final lying = actor.mode == ActorMode.atSpot && actor.activity == ActivityKind.sofa;
-    final headTopImg = seated
-        ? Offset(seat.sitFeet.dx, seat.sitFeet.dy - w)
-        : actor.pos.translate(0, lying ? -w * 0.62 : -w);
+    final headTopImg = _headTopImg(seat);
     final feetImg =
         seated ? Offset(seat.sitFeet.dx, seat.clipY * OfficeLayout.imageH) : actor.pos;
     final top = vp.toScreen(headTopImg);
@@ -422,7 +496,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     final isRunning = running.containsKey(spec.name);
     if (vp.zoom >= OfficeGame.nameZoom || isRunning || carrying) {
       final base = vp.toScreen(feetImg);
-      _pill(canvas, spec.name, Offset(base.dx, base.dy + 6 + seat.tagDy),
+      _pill(canvas, spec.name, Offset(base.dx, base.dy + 6 + seat.tagDy + _spotTagDy(actor)),
           fill: OfficePalette.nameTagFill,
           border: color,
           textColor: OfficePalette.nameTagText,
@@ -433,7 +507,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
       if (brief != null) {
         var text = brief.replaceAll('\n', ' ');
         if (text.length > 26) text = '${text.substring(0, 26)}…';
-        _pill(canvas, text, Offset(base.dx, base.dy + 26 + seat.tagDy),
+        _pill(canvas, text, Offset(base.dx, base.dy + 26 + seat.tagDy + _spotTagDy(actor)),
             fill: OfficePalette.nameTagFill,
             border: OfficePalette.task(TaskState.running),
             textColor: OfficePalette.briefTagText,
@@ -443,18 +517,35 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
   }
 
   void _paintRoomSign(Canvas canvas, OfficeViewport vp, RoomLabel label) {
-    final at = vp.toScreen(Offset(
+    var at = vp.toScreen(Offset(
       label.at.dx * OfficeLayout.imageW,
       label.at.dy * OfficeLayout.imageH,
     ));
+    final text =
+        (game.strings.th ? label.titleTh : label.titleEn) ?? game.strings.groupName(label.group);
+    const size = 12.0;
+    final w = _tagPainter(text, size, OfficePalette.roomSignText, true).width + 14;
+    const h = size + 8;
+    // Keep the sign clear of every status bubble: slide it up above any
+    // bubble it would cover (signs are only labels, bubbles carry status).
+    final bubbles = [
+      for (final s in OfficeLayout.seats) ?_bubbleBox(vp, s),
+    ];
+    for (var pass = 0; pass < 4; pass++) {
+      final rect = Rect.fromCenter(center: at, width: w, height: h).inflate(2);
+      final hit = bubbles.where(rect.overlaps).toList();
+      if (hit.isEmpty) break;
+      final topMost = hit.map((b) => b.top).reduce(math.min);
+      at = Offset(at.dx, topMost - 4 - h / 2 - 2);
+    }
     _pill(
         canvas,
-        (game.strings.th ? label.titleTh : label.titleEn) ?? game.strings.groupName(label.group),
+        text,
         at,
         fill: OfficePalette.roomSignFill,
         border: OfficePalette.zone(label.group),
         textColor: OfficePalette.roomSignText,
-        size: 12,
+        size: size,
         bold: true,
         borderWidth: 2);
   }
