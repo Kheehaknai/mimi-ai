@@ -2088,4 +2088,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aboutCreditsLibraries =>
       'Open-source libraries used by the app are listed under \"View open-source licenses\".';
+
+  @override
+  String get agentsTitle => 'Agents';
+
+  @override
+  String get navChats => 'Chats';
 }

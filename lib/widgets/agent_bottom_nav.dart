@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
+import '../l10n/locale_controller.dart';
 
 /// 统一底部导航（Apple 胶囊风格，2-tab：消息 / Agent）。
 ///
@@ -22,16 +23,16 @@ class AgentBottomNav extends StatefulWidget {
 
 class _AgentBottomNavState extends State<AgentBottomNav>
     with TickerProviderStateMixin {
-  final List<_NavItem> _items = const [
+  List<_NavItem> get _items => [
     _NavItem(
       icon: Icons.chat_bubble_outline,
       activeIcon: Icons.chat_bubble,
-      label: 'Chats',
+      label: currentL10n().navChats,
     ),
     _NavItem(
       icon: Icons.smart_toy_outlined,
       activeIcon: Icons.smart_toy,
-      label: 'Agent',
+      label: currentL10n().agentsTitle,
     ),
   ];
 

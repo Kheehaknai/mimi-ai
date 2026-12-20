@@ -2074,4 +2074,10 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get aboutCreditsLibraries =>
       'ไลบรารีโอเพนซอร์สที่ใช้ในแอปแสดงอยู่ใน \"ดูใบอนุญาตโอเพนซอร์ส\"';
+
+  @override
+  String get agentsTitle => 'เอเจนต์';
+
+  @override
+  String get navChats => 'แชท';
 }
