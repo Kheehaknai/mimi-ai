@@ -88,6 +88,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String rateLimitQueued(int seconds) {
+    return 'Pacing requests to stay within the per-minute limit, sending in ${seconds}s';
+  }
+
+  @override
   String rateLimitFailed(int max) {
     return 'Too many requests (429). Retried $max times without success; please wait a minute and try again.';
   }

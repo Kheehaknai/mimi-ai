@@ -230,6 +230,12 @@ abstract class AppLocalizations {
   /// **'Waiting for quota, retrying in {seconds}s (attempt {attempt}/{max})'**
   String rateLimitWaiting(int seconds, int attempt, int max);
 
+  /// No description provided for @rateLimitQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Pacing requests to stay within the per-minute limit, sending in {seconds}s'**
+  String rateLimitQueued(int seconds);
+
   /// No description provided for @rateLimitFailed.
   ///
   /// In en, this message translates to:

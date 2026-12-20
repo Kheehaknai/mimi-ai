@@ -79,6 +79,14 @@
       }
     }
   },
+  "rateLimitQueued": "Pacing requests to stay within the per-minute limit, sending in {seconds}s",
+  "@rateLimitQueued": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "rateLimitFailed": "Too many requests (429). Retried {max} times without success; please wait a minute and try again.",
   "@rateLimitFailed": {
     "placeholders": {

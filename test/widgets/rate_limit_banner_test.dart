@@ -46,6 +46,12 @@ void main() {
     expect(find.byType(RateLimitBanner), findsNothing);
   });
 
+  testWidgets('คิวเว้นจังหวะ (max 0) ใช้ข้อความของตัวเอง ไม่บอกว่าลองใหม่', (tester) async {
+    final n = ValueNotifier<_Wait?>(const _Wait(0, 0, Duration(seconds: 7)));
+    await tester.pumpWidget(_wrap(n));
+    expect(find.text(_l.rateLimitQueued(7)), findsOneWidget);
+  });
+
   testWidgets('นับถอยหลังทีละวินาทีและหยุดที่ 0', (tester) async {
     final n = ValueNotifier<_Wait?>(const _Wait(2, 5, Duration(seconds: 3)));
     await tester.pumpWidget(_wrap(n));

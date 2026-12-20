@@ -88,6 +88,11 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String rateLimitQueued(int seconds) {
+    return 'เว้นจังหวะไม่ให้เกินโควตาต่อนาที ส่งต่อใน $seconds วินาที';
+  }
+
+  @override
   String rateLimitFailed(int max) {
     return 'ส่งคำขอถี่เกินโควตา (429) ระบบลองใหม่ $max ครั้งแล้วยังไม่ผ่าน กรุณารอสักครู่แล้วส่งใหม่';
   }

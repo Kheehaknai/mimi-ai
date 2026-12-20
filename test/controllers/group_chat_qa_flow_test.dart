@@ -111,10 +111,13 @@ void main() {
     getIt.unregister<ConnectivityService>();
     getIt.registerSingleton<ConnectivityService>(FakeConnectivity());
     originalAdapter = AiHttpClient.sharedDio.httpClientAdapter;
+    AiHttpClient.pacer.reset();
+    AiHttpClient.sleep = (_) async {};
   });
 
   tearDown(() async {
     AiHttpClient.sharedDio.httpClientAdapter = originalAdapter;
+    AiHttpClient.sleep = Future.delayed;
     await resetDependencies();
   });
 

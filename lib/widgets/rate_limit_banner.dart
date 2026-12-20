@@ -106,11 +106,14 @@ class _RateLimitBannerState extends State<RateLimitBanner> {
           const SizedBox(width: SpaceToken.sm),
           Expanded(
             child: Text(
-              l.rateLimitWaiting(
-                _remainingSeconds,
-                widget.attempt,
-                widget.maxAttempts,
-              ),
+              // maxAttempts 0 = คิวเว้นจังหวะของแอปเอง ไม่ใช่การลองใหม่หลัง 429
+              widget.maxAttempts == 0
+                  ? l.rateLimitQueued(_remainingSeconds)
+                  : l.rateLimitWaiting(
+                      _remainingSeconds,
+                      widget.attempt,
+                      widget.maxAttempts,
+                    ),
               style: TextStyle(fontSize: 13, color: nc.textSecondary),
             ),
           ),
