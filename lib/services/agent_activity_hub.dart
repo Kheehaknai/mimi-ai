@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../widgets/agent_group/group_chat_coordinator.dart' show AgentStatus;
+import '../widgets/agent_group/qa_flow.dart' show QaVerdict;
 import 'ai_service_base.dart' show AiHttpClient;
 
 /// State of one delegated task. Mirrors what the controller really knows;
@@ -30,6 +31,9 @@ class TaskRecord {
   /// run one at a time, so this is the sub-agent's own cost. Null until done.
   final int? requests;
 
+  /// Only on QA tasks: what QA decided. Null = no clear verdict.
+  final QaVerdict? verdict;
+
   const TaskRecord({
     required this.id,
     required this.groupId,
@@ -43,6 +47,7 @@ class TaskRecord {
     this.resultPreview,
     this.attempt = 1,
     this.requests,
+    this.verdict,
   });
 
   TaskRecord copyWith({
@@ -51,6 +56,7 @@ class TaskRecord {
     DateTime? finishedAt,
     String? resultPreview,
     int? requests,
+    QaVerdict? verdict,
   }) => TaskRecord(
     id: id,
     groupId: groupId,
@@ -64,6 +70,7 @@ class TaskRecord {
     resultPreview: resultPreview ?? this.resultPreview,
     attempt: attempt,
     requests: requests ?? this.requests,
+    verdict: verdict ?? this.verdict,
   );
 }
 
@@ -181,7 +188,12 @@ class AgentActivityHub extends ChangeNotifier {
     return id;
   }
 
-  void finishTask(String id, {required TaskState state, String? result}) {
+  void finishTask(
+    String id, {
+    required TaskState state,
+    String? result,
+    QaVerdict? verdict,
+  }) {
     final i = _tasks.indexWhere((t) => t.id == id);
     if (i < 0) return;
     final preview = result == null
@@ -194,6 +206,7 @@ class AgentActivityHub extends ChangeNotifier {
       state: state,
       finishedAt: DateTime.now(),
       resultPreview: preview,
+      verdict: verdict,
       requests: start == null ? null : AiHttpClient.requestCount.value - start,
     );
     notifyListeners();
