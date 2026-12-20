@@ -34,6 +34,10 @@ class OfficeStrings {
   String get errorLabel => th ? 'ข้อผิดพลาด' : 'Error';
   String get running => th ? 'กำลังทำ' : 'running';
   String get requestsLabel => th ? 'คำขอ AI' : 'AI requests';
+  String get verdictPass => th ? 'QA ผ่าน' : 'QA passed';
+  String get verdictFail => th ? 'QA ไม่ผ่าน' : 'QA failed';
+  String reworkLabel(int attempt) =>
+      th ? 'ถูกตีกลับ แก้ครั้งที่ ${attempt - 1}' : 'Sent back — rework #${attempt - 1}';
   String get attempt => th ? 'ครั้งที่' : 'Attempt';
   String get currentTask => th ? 'งานปัจจุบัน' : 'Current task';
   String get lastTask => th ? 'งานล่าสุด' : 'Last task';

@@ -5,6 +5,7 @@ import 'package:personal_agent_app/office/office_snapshot.dart';
 import 'package:personal_agent_app/office/task_monitor/task_monitor_screen.dart';
 import 'package:personal_agent_app/services/agent_activity_hub.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_chat_coordinator.dart';
+import 'package:personal_agent_app/widgets/agent_group/qa_flow.dart' show QaVerdict;
 
 import 'test_support.dart';
 
@@ -135,6 +136,48 @@ void main() {
 
     test('mock snapshot is flagged', () {
       expect(OfficeSnapshot.mock().isMock, isTrue);
+    });
+  });
+
+  group('plain text and QA verdict', () {
+    test('plainText drops Markdown markers', () {
+      expect(plainText('**วัน 1** ไปวัด\n## หัวข้อ\n- ข้อ a\n`code` [ลิงก์](http://x)'),
+          'วัน 1 ไปวัด\nหัวข้อ\n• ข้อ a\ncode ลิงก์');
+    });
+
+    testWidgets('QA card shows pass/fail pill, plain result and rework label', (tester) async {
+      phone(tester);
+      final t0 = DateTime(2026, 12, 20, 10);
+      TaskRecord qa(String id, QaVerdict? v, int attempt) => TaskRecord(
+            id: id,
+            groupId: 'g',
+            agentId: 'u-qa',
+            agentName: StudioRoster.qa.name,
+            brief: 'review $id',
+            state: TaskState.done,
+            createdAt: t0,
+            startedAt: t0,
+            finishedAt: t0.add(const Duration(seconds: 9)),
+            resultPreview: '**ผล:** ตรวจแล้ว',
+            verdict: v,
+            attempt: attempt,
+          );
+      await tester.pumpWidget(testApp(
+        Scaffold(
+          body: TaskMonitorView(
+            snapshot: OfficeSnapshot(
+              tasks: [qa('a', QaVerdict.pass, 1), qa('b', QaVerdict.fail, 2), qa('c', null, 1)],
+              statusByKey: const {},
+            ),
+          ),
+        ),
+        locale: const Locale('th'),
+      ));
+      expect(find.text('QA ผ่าน'), findsOneWidget);
+      expect(find.text('QA ไม่ผ่าน'), findsOneWidget);
+      expect(find.text('ถูกตีกลับ แก้ครั้งที่ 1'), findsOneWidget);
+      expect(find.textContaining('**'), findsNothing);
+      expect(find.textContaining('ผล: ตรวจแล้ว'), findsNWidgets(3));
     });
   });
 

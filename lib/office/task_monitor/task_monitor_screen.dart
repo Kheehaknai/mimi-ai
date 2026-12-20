@@ -4,6 +4,7 @@ import '../../core/service_locator.dart';
 import '../../core/studio_roster.dart';
 import '../../services/agent_activity_hub.dart';
 import '../../widgets/agent_group/group_chat_coordinator.dart' show AgentStatus;
+import '../../widgets/agent_group/qa_flow.dart' show QaVerdict;
 import '../office_palette.dart';
 import '../office_snapshot.dart';
 import '../office_strings.dart';
@@ -44,6 +45,17 @@ class TaskMonitorScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Result previews are short Markdown from the model; the monitor shows plain
+/// text, so drop the markers (bold, headings, backticks, bullets).
+String plainText(String md) {
+  var s = md
+      .replaceAll(RegExp(r'\*\*|__|`'), '')
+      .replaceAllMapped(RegExp(r'^\s{0,3}#{1,6}\s*', multiLine: true), (_) => '')
+      .replaceAllMapped(RegExp(r'^\s*[-*]\s+', multiLine: true), (_) => '• ')
+      .replaceAllMapped(RegExp(r'\[([^\]]+)\]\([^)]*\)'), (m) => m[1]!);
+  return s.trim();
 }
 
 /// Pure view of an [OfficeSnapshot] (no hub), used by the screen and tests.
@@ -210,6 +222,15 @@ class _TaskCard extends StatelessWidget {
                   _Pill(text: s.mockBadge, color: OfficePalette.mockBorder),
                   const SizedBox(width: 6),
                 ],
+                if (task.verdict != null) ...[
+                  _Pill(
+                    text: task.verdict == QaVerdict.pass ? s.verdictPass : s.verdictFail,
+                    color: task.verdict == QaVerdict.pass
+                        ? OfficePalette.verdictPass
+                        : OfficePalette.verdictFail,
+                  ),
+                  const SizedBox(width: 6),
+                ],
                 _Pill(text: s.taskState(task.state), color: color),
               ],
             ),
@@ -228,13 +249,13 @@ class _TaskCard extends StatelessWidget {
                 if (task.requests != null)
                   Text('${s.requestsLabel} ${task.requests}', style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
                 if (task.attempt > 1)
-                  Text('${s.attempt} ${task.attempt}', style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
+                  Text(s.reworkLabel(task.attempt), style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
               ],
             ),
             if (task.resultPreview != null) ...[
               const SizedBox(height: 6),
               Text(
-                '${failed ? s.errorLabel : s.result}: ${task.resultPreview}',
+                '${failed ? s.errorLabel : s.result}: ${plainText(task.resultPreview!)}',
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: failed ? OfficePalette.failedText : OfficePalette.textPrimary),
