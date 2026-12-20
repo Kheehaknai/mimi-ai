@@ -669,25 +669,33 @@ void characterCloseUps() {
       );
     }, skip: !goldenFontsAvailable);
 
-    testWidgets('video desk: sprite is character 09, nothing hides in the picture', (tester) async {
-      tester.view.physicalSize = const Size(cellW * 2, cellH);
+    testWidgets('video desk: 09 behind the desk in normal colour; front desk pair does not overlap',
+        (tester) async {
+      tester.view.physicalSize = const Size(cellW * 5, cellH * 2);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final bg = await tester.runAsync(loadOfficeBg);
       final characters = await tester.runAsync(loadCharacterPainter);
-      final snap = OfficeSnapshot(
-        tasks: const [],
-        statusByKey: {for (final a in StudioRoster.all) a.key: AgentStatus.idle},
-      );
-      final video = OfficeLayout.seatOf('video');
+      OfficeSnapshot snap(AgentStatus s) => OfficeSnapshot(
+            tasks: const [],
+            statusByKey: {for (final a in StudioRoster.all) a.key: s},
+          );
+      final video = OfficeLayout.seatOf('video').sitFeet.translate(-20, 20);
+      final front = OfficeLayout.seatOf('serve').sitFeet.translate(40, 30);
       await tester.pumpWidget(testApp(
         Scaffold(
-          body: Row(
+          body: Wrap(
             children: [
-              // left: the picture alone (no characters at all)
-              cell(snap, characters: const _NoCharacters(), bg: bg, zoom: 4, center: video.sitFeet.translate(0, 20)),
-              // right: with the real sprites
-              cell(snap, characters: characters, bg: bg, zoom: 4, center: video.sitFeet.translate(0, 20)),
+              // row 1: the picture alone, idle, working, cancelled (grey by design)
+              cell(snap(AgentStatus.idle), characters: const _NoCharacters(), bg: bg, zoom: 4, center: video),
+              cell(snap(AgentStatus.idle), characters: characters, bg: bg, zoom: 4, center: video),
+              cell(snap(AgentStatus.thinking), characters: characters, bg: bg, zoom: 4, center: video),
+              cell(snap(AgentStatus.replied), characters: characters, bg: bg, zoom: 4, center: video),
+              cell(snap(AgentStatus.cancelled), characters: characters, bg: bg, zoom: 4, center: video),
+              // row 2: the reception desk, serve + TCAS side by side
+              cell(snap(AgentStatus.idle), characters: characters, bg: bg, zoom: 4, center: front),
+              cell(snap(AgentStatus.thinking), characters: characters, bg: bg, zoom: 4, center: front),
+              cell(snap(AgentStatus.error), characters: characters, bg: bg, zoom: 4, center: front),
             ],
           ),
         ),
