@@ -10,10 +10,10 @@
     background: linear-gradient(180deg, #F6F6F1 0%, #EAE7E0 100%); }
   .plate { position: absolute; left: 140px; top: 220px; width: 800px; height: 800px; border-radius: 50%; background: #D4C88C; box-shadow: 0 30px 80px rgba(88,47,14,.35); }
   .plate::after { content: ""; position: absolute; inset: 70px; border-radius: 50%; background: #A4B07E; }
-  #title { position: absolute; left: 80px; right: 80px; top: 1090px; max-height: 290px; overflow: hidden; overflow-wrap: anywhere; text-align: center; font-size: 92px; font-weight: 700; line-height: 1.25; opacity: 0; text-wrap: balance; }
+  #title { position: absolute; left: 80px; right: 80px; top: 1090px; max-height: 290px; overflow: hidden; overflow-wrap: break-word; text-align: center; font-size: 92px; font-weight: 700; line-height: 1.25; opacity: 0; text-wrap: balance; }
   #ings { position: absolute; left: 100px; right: 100px; top: 1400px; max-height: 280px; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
   .chip { max-width: 880px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 50px; padding: 12px 38px; border-radius: 60px; background: #606C38; color: #F6F6F1; opacity: 0; }
-  #meta { position: absolute; left: 40px; right: 40px; top: 1700px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 60px; line-height: 1.25; overflow-wrap: anywhere; text-align: center; font-size: 62px; font-weight: 700; color: #6D4930; }
+  #meta { position: absolute; left: 40px; right: 40px; top: 1700px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 60px; line-height: 1.25; overflow-wrap: break-word; text-align: center; font-size: 62px; font-weight: 700; color: #6D4930; }
   #meta div { opacity: 0; }
   .foot { position: absolute; top: 90px; left: 0; right: 0; text-align: center; font-size: 40px; letter-spacing: 8px; color: #8B5E34; }
 </style>
@@ -33,7 +33,7 @@
     function fit(el, maxLines, minPx) {
       const cs = getComputedStyle(el); let s = parseFloat(cs.fontSize);
       const ratio = (parseFloat(cs.lineHeight) || s * 1.25) / s;
-      el.style.overflowWrap = "anywhere";
+      el.style.overflowWrap = "break-word";
       while (el.scrollHeight > maxLines * s * ratio + 2 && s > minPx) { s -= 2; el.style.fontSize = s + "px"; }
     }
     const fontsReady = Promise.all([document.fonts.load("400 40px Sarabun"), document.fonts.load("700 40px Sarabun")]);

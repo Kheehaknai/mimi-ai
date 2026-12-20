@@ -39,7 +39,7 @@
     function fit(el, maxLines, minPx) {
       const cs = getComputedStyle(el); let s = parseFloat(cs.fontSize);
       const ratio = (parseFloat(cs.lineHeight) || s * 1.25) / s;
-      el.style.overflowWrap = "anywhere";
+      el.style.overflowWrap = "break-word";
       while (el.scrollHeight > maxLines * s * ratio + 2 && s > minPx) { s -= 2; el.style.fontSize = s + "px"; }
     }
     const fontsReady = Promise.all([document.fonts.load("400 40px Sarabun"), document.fonts.load("700 40px Sarabun")]);

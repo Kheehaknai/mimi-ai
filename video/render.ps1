@@ -79,6 +79,11 @@ if (Test-Path $work) { Remove-Item $work -Recurse -Force }
 New-Item -ItemType Directory -Path (Join-Path $work 'fonts') -Force | Out-Null
 Copy-Item (Join-Path $fontDir '*') (Join-Path $work 'fonts') -Include '*.ttf'
 $compact = ($json | ConvertTo-Json -Depth 10 -Compress).Replace('<', '<')
+# คำทับศัพท์ที่ตัวตัดคำของ Chrome ไม่รู้จัก (เช่น ชิลล์) จะถูกตัดกลางคำ -> ใส่ word-joiner (U+2060) คั่นตัวอักษรเพื่อห้ามตัด
+foreach ($w in @('ชิลล์', 'คาเฟ่', 'ฟิวชั่น', 'บุฟเฟต์', 'ซีฟู้ด', 'สตรีทฟู้ด', 'ออนเซ็น', 'รีสอร์ท', 'โฮมสเตย์')) {
+    $joined = (($w.ToCharArray() | ForEach-Object { [string]$_ }) -join '\u2060')
+    $compact = $compact.Replace($w, $joined)
+}
 $html = [IO.File]::ReadAllText((Join-Path $tplDir "$Template.html"), $utf8)
 $rx = [regex]::new('(<script id="mimi-data" type="application/json">)(.*?)(</script>)', 'Singleline')
 if (-not $rx.IsMatch($html)) { Fail 'template ไม่มี <script id="mimi-data">' }
