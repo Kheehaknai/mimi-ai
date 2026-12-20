@@ -12,7 +12,7 @@ enum MainTab { office, teamTasks, chat }
 
 /// Tab shown when the app opens. Change this one constant to switch the
 /// start page (planned: [MainTab.office] in the final polish round).
-const MainTab kDefaultMainTab = MainTab.chat;
+const MainTab kDefaultMainTab = MainTab.office;
 
 /// MIMI AI home: three bottom tabs — Office, Team tasks (Task Monitor), Chat.
 ///
