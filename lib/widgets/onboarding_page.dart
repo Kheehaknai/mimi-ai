@@ -98,13 +98,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
       child: Column(
         children: [
           const Spacer(flex: 2),
-          Image.asset(
-            'assets/branding/mimi_logo.png',
-            width: 140,
-            height: 140,
-            filterQuality: FilterQuality.none,
-            errorBuilder: (_, __, ___) =>
-                Icon(Icons.smart_toy_outlined, size: 88, color: nc.success),
+          Container(
+            width: 88,
+            height: 88,
+            decoration: BoxDecoration(
+              color: nc.success.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.smart_toy_outlined, size: 44, color: nc.success),
           ),
           const SizedBox(height: 24),
           Text(
