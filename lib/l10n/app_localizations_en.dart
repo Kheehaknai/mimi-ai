@@ -2073,4 +2073,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quickStartClipPrompt =>
       'Write a storyboard for a 30-second recap clip of the sample Chiang Mai trip: 5 scenes with captions.';
+
+  @override
+  String get aboutSectionCredits => 'Credits';
+
+  @override
+  String get aboutCreditsDweis =>
+      'MIMI AI is derived from the DWeis project, licensed under the MIT License. Copyright (c) 2026 3d-jq.';
+
+  @override
+  String get aboutCreditsTerminal =>
+      'The terminal sandbox module (operit_terminal) is adapted from Operit under LGPL-3.0 and bundles busybox (GPL-2.0), proot (GPL-2.0-or-later) and bash (GPL-3.0-or-later). Source code: https://github.com/3d-jq/personal-agent-app (folder android/operit_terminal).';
+
+  @override
+  String get aboutCreditsLibraries =>
+      'Open-source libraries used by the app are listed under \"View open-source licenses\".';
 }

@@ -3763,6 +3763,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Write a storyboard for a 30-second recap clip of the sample Chiang Mai trip: 5 scenes with captions.'**
   String get quickStartClipPrompt;
+
+  /// No description provided for @aboutSectionCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get aboutSectionCredits;
+
+  /// No description provided for @aboutCreditsDweis.
+  ///
+  /// In en, this message translates to:
+  /// **'MIMI AI is derived from the DWeis project, licensed under the MIT License. Copyright (c) 2026 3d-jq.'**
+  String get aboutCreditsDweis;
+
+  /// No description provided for @aboutCreditsTerminal.
+  ///
+  /// In en, this message translates to:
+  /// **'The terminal sandbox module (operit_terminal) is adapted from Operit under LGPL-3.0 and bundles busybox (GPL-2.0), proot (GPL-2.0-or-later) and bash (GPL-3.0-or-later). Source code: https://github.com/3d-jq/personal-agent-app (folder android/operit_terminal).'**
+  String get aboutCreditsTerminal;
+
+  /// No description provided for @aboutCreditsLibraries.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source libraries used by the app are listed under \"View open-source licenses\".'**
+  String get aboutCreditsLibraries;
 }
 
 class _AppLocalizationsDelegate

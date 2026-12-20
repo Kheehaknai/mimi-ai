@@ -2059,4 +2059,19 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get quickStartClipPrompt =>
       'ช่วยเขียนสตอรี่บอร์ดคลิปสรุปทริปเชียงใหม่ตัวอย่างความยาว 30 วินาที 5 ฉาก พร้อมข้อความบนจอ';
+
+  @override
+  String get aboutSectionCredits => 'เครดิต';
+
+  @override
+  String get aboutCreditsDweis =>
+      'MIMI AI ต่อยอดจากโครงการ DWeis ซึ่งใช้ใบอนุญาต MIT ลิขสิทธิ์ (c) 2026 3d-jq';
+
+  @override
+  String get aboutCreditsTerminal =>
+      'โมดูลเทอร์มินัลแซนด์บ็อกซ์ (operit_terminal) ดัดแปลงจาก Operit ภายใต้ LGPL-3.0 และรวม busybox (GPL-2.0), proot (GPL-2.0 ขึ้นไป) และ bash (GPL-3.0 ขึ้นไป) ซอร์สโค้ด: https://github.com/3d-jq/personal-agent-app (โฟลเดอร์ android/operit_terminal)';
+
+  @override
+  String get aboutCreditsLibraries =>
+      'ไลบรารีโอเพนซอร์สที่ใช้ในแอปแสดงอยู่ใน \"ดูใบอนุญาตโอเพนซอร์ส\"';
 }
