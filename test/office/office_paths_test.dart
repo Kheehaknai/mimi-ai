@@ -18,6 +18,7 @@ void main() {
 
   test('no walking node sits inside an obstacle or outside the picture', () {
     OfficePaths.nodes.forEach((id, p) {
+      if (id.startsWith('act_')) return; // spots sit on furniture by design
       expect(p.dx, inInclusiveRange(0, OfficeLayout.imageW), reason: id);
       expect(p.dy, inInclusiveRange(0, OfficeLayout.imageH), reason: id);
       for (final r in OfficePaths.obstacles) {
@@ -28,7 +29,7 @@ void main() {
 
   test('no walking edge crosses an obstacle', () {
     for (final e in OfficePaths.edges) {
-      if (OfficePaths.isSitEdge(e)) continue;
+      if (OfficePaths.isSitEdge(e) || OfficePaths.isSpotEdge(e)) continue;
       final a = OfficePaths.position(e.$1)!;
       final b = OfficePaths.position(e.$2)!;
       for (final r in OfficePaths.obstacles) {
@@ -48,7 +49,7 @@ void main() {
     const halfFoot = 9.0, band = 3.0;
     final bad = <String>[];
     for (final e in OfficePaths.edges) {
-      if (OfficePaths.isSitEdge(e)) continue;
+      if (OfficePaths.isSitEdge(e) || OfficePaths.isSpotEdge(e)) continue;
       final a = OfficePaths.position(e.$1)!;
       final b = OfficePaths.position(e.$2)!;
       for (final r in OfficePaths.obstacles) {

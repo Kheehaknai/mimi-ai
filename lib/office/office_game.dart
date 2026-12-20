@@ -10,6 +10,7 @@ import '../core/studio_roster.dart';
 import '../services/agent_activity_hub.dart' show TaskState;
 import '../widgets/agent_group/group_chat_coordinator.dart' show AgentStatus;
 import 'office_characters.dart';
+import 'office_activities.dart';
 import 'office_crowd.dart';
 import 'office_layout.dart';
 import 'office_palette.dart';
@@ -298,26 +299,43 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
         : 1 + 0.012 * math.sin((g.clock + _offset(seat)) * 1.8);
 
     // Shadow under the feet (shrinks a little while the body is up).
-    canvas.drawOval(
+    if (!(actor.mode == ActorMode.atSpot && actor.activity == ActivityKind.sofa)) {
+      canvas.drawOval(
       Rect.fromCenter(
         center: actor.pos,
         width: w * (0.62 - 0.08 * bob),
         height: w * 0.14,
       ),
       Paint()..color = OfficePalette.shadow,
-    );
+      );
+    }
 
     _beginLook(
       canvas,
       status,
       Rect.fromCenter(center: actor.pos.translate(0, -w * 0.5), width: w * 2, height: w * 2),
     );
-    // The figure always faces the viewer (no mirroring), so things it holds
-    // stay in the right hand.
-    canvas
-      ..translate(actor.pos.dx, actor.pos.dy - bob * w * 0.07)
-      ..rotate(tilt)
-      ..scale(1, sy);
+    // The figure faces the viewer and is not mirrored, so things it holds
+    // stay in the right hand. The one exception: at a chat / pouf / cafe spot
+    // it turns to face its partner (never for the three who hold an item).
+    final activity = actor.mode == ActorMode.atSpot ? actor.activity : null;
+    final mirror = activity != null &&
+        activity != ActivityKind.sofa &&
+        actor.facingLeft &&
+        !OfficeActivities.neverMirror.contains(spec.key);
+    canvas.translate(actor.pos.dx, actor.pos.dy - bob * w * 0.07);
+    if (activity == ActivityKind.sofa) {
+      // Lying on the sofa: turned onto its side, head to one side.
+      final headRight = OfficeLayout.seats.indexOf(seat).isEven;
+      canvas
+        ..translate(0, -w * 0.38)
+        ..rotate(headRight ? OfficeActivities.lieAngle : -OfficeActivities.lieAngle)
+        ..translate(0, w * 0.38);
+    } else {
+      canvas
+        ..rotate(tilt)
+        ..scale(mirror ? -1.0 : 1.0, sy);
+    }
     g.characters.paint(
       canvas,
       spec.key,
@@ -363,14 +381,28 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
 
     // Head top and feet depend on whether the agent sits or stands.
     final seated = actor.sitting && !seat.stands;
-    final headTopImg =
-        seated ? Offset(seat.sitFeet.dx, seat.sitFeet.dy - w) : actor.pos.translate(0, -w);
+    final lying = actor.mode == ActorMode.atSpot && actor.activity == ActivityKind.sofa;
+    final headTopImg = seated
+        ? Offset(seat.sitFeet.dx, seat.sitFeet.dy - w)
+        : actor.pos.translate(0, lying ? -w * 0.62 : -w);
     final feetImg =
         seated ? Offset(seat.sitFeet.dx, seat.clipY * OfficeLayout.imageH) : actor.pos;
     final top = vp.toScreen(headTopImg);
 
     // Bubble above the head (not for idle).
-    if (status != AgentStatus.idle) {
+    // A chat shows only grey "..." (a picture of talking, never text).
+    final chatting = g.crowd.isChatting(spec.key);
+    if (chatting) {
+      final cell = 3.0 + 0.6 * math.min(vp.zoom, 3);
+      drawBubble(
+        canvas,
+        status: AgentStatus.thinking,
+        origin: Offset(top.dx - cell * 3.5, top.dy - cell * 7 - 2),
+        px: cell,
+        color: OfficePalette.chatBubble,
+        phase: g.animate ? (g.clock * 1.5).floor() % 4 : 3,
+      );
+    } else if (status != AgentStatus.idle) {
       // Bubbles keep a readable size but grow a little with the zoom.
       final cell = 3.0 + 0.6 * math.min(vp.zoom, 3);
       final phase = g.animate ? (g.clock * 2).floor() % 4 : 3;

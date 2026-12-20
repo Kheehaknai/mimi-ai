@@ -2,6 +2,7 @@ import 'dart:collection';
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'office_activities.dart';
 import 'office_layout.dart';
 
 /// Walkways on `assets/office/office_bg.webp`, in **picture pixels** (the same
@@ -21,7 +22,8 @@ class OfficePaths {
   static String seatNode(String agentKey) => 'seat_$agentKey';
 
   /// Nodes that are not seats. Seat nodes come from [OfficeLayout.seats].
-  static const Map<String, Offset> nodes = {
+  static final Map<String, Offset> nodes = {
+    ...OfficeActivities.nodes,
     // stand spots
     'st_serve': Offset(575, 555),
     'st_tcas': Offset(835, 578),
@@ -81,7 +83,8 @@ class OfficePaths {
 
   /// Walkable connections (undirected). Edges whose id starts with `st_` and
   /// ends in a seat are "sit" moves: the last few steps onto the chair.
-  static const List<(String, String)> edges = [
+  static final List<(String, String)> edges = [
+    ...OfficeActivities.edges,
     // sit moves
     ('st_serve', 'seat_serve'), ('st_pm', 'seat_pm'), ('st_food', 'seat_food'),
     ('st_travel', 'seat_travel'), ('st_fortune', 'seat_fortune'),
@@ -96,7 +99,7 @@ class OfficePaths {
     // hall
     ('hA', 'hA2'), ('hA2', 'h9'), ('h9', 'st_serve'),
     ('hA2', 'st_serve'), ('st_serve', 'h6'), ('h6', 'hK1'), ('hK1', 'hW'),
-    ('hW', 'w_coffee'), ('h6', 'hK2'), ('hK2', 'hT'), ('hT', 'hB1'), ('hB1', 'hB'),
+    ('hW', 'w_coffee'), ('h6', 'hK2'), ('hK2', 'hT'), ('hT', 'hB1'),
     ('hT', 'st_tcas'),
     // corridor 1, bottom-left room
     ('hK1', 'k1a'), ('k1a', 'k1b'), ('k1b', 'l1d'), ('l1d', 'l1'),
@@ -108,7 +111,7 @@ class OfficePaths {
     ('e3', 'st_video'),
     // bottom-middle room and lobby
     ('st_pm', 'pm_w1'), ('st_pm', 'pm_w2'), ('st_pm', 'dD'), ('dD', 'd2'), ('d2', 'l3'),
-    ('l_chalk', 'l1'), ('l1', 'l3'), ('l3', 'l2'), ('l2', 'l_table'),
+    ('l1', 'l3'), ('l3', 'l2'), ('l2', 'l_table'),
   ];
 
   /// Places a character may stroll to when it has nothing to do (decoration).
@@ -236,6 +239,12 @@ class OfficePaths {
   /// obstacles).
   static bool isSitEdge((String, String) e) =>
       e.$2.startsWith('seat_') && e.$1 == 'st_${e.$2.substring(5)}';
+
+  /// The last few steps onto an activity spot (sofa, pouf, chair at the
+  /// table…). Like sit moves they end on furniture and are not checked
+  /// against obstacles.
+  static bool isSpotEdge((String, String) e) =>
+      e.$1.startsWith('act_') || e.$2.startsWith('act_');
 
   static Map<String, List<(String, double)>>? _adj;
 

@@ -90,6 +90,9 @@ class OfficePalette {
         AgentStatus.cancelled => statusCancelled,
       };
 
+  /// Neutral grey for the "..." bubble of two agents standing together.
+  static const Color chatBubble = Color(0xFF8A8478);
+
   static const Color verdictPass = darkGreen1;
   static const Color verdictFail = statusError;
 
