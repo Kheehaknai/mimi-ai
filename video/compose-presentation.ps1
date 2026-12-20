@@ -15,6 +15,8 @@ param(
     [string]$OpeningClip, [string]$ClosingClip,
     [double]$TitleSec = 4,
     [int]$Width = 1920, [int]$Height = 1080,
+    [double]$TrimStart = 0,      # ตัดหัวคลิปอัดหน้าจอออกกี่วินาที (เวลาในไฟล์ .srt นับจากจุดที่ตัดแล้ว)
+    [double]$TrimEnd = 0,        # ตัดคลิปให้จบที่วินาทีนี้ของไฟล์ต้นฉบับ (0 = ถึงท้ายคลิป)
     [switch]$NoTitles
 )
 $ErrorActionPreference = 'Stop'
@@ -91,7 +93,13 @@ if ($Srt) {
     $style = "FontName=Sarabun,FontSize=22,PrimaryColour=&H00FFFFFF,OutlineColour=&H00202010,BorderStyle=1,Outline=2,Shadow=0,MarginV=48"
     $vf = "$vf0,subtitles=sub.srt:fontsdir=fonts:force_style='$style'"
 }
-$args = @('-i', 'screen_src.mp4')
+$trim = @()
+if ($TrimStart -gt 0) { $trim += @('-ss', $TrimStart.ToString([Globalization.CultureInfo]::InvariantCulture)) }
+if ($TrimEnd -gt 0) {
+    if ($TrimEnd -le $TrimStart) { Fail '-TrimEnd ต้องมากกว่า -TrimStart' }
+    $trim += @('-to', $TrimEnd.ToString([Globalization.CultureInfo]::InvariantCulture))
+}
+$args = $trim + @('-i', 'screen_src.mp4')
 if ($Narration) {
     Copy-Item -LiteralPath $Narration "$work\narr_src$([IO.Path]::GetExtension($Narration))"
     $args += @('-i', (Get-ChildItem $work -Filter 'narr_src.*').Name)
