@@ -79,6 +79,7 @@ void main() {
 
     test('english work: Result: fail is read, Thai department still found', () {
       final q = QaFlow()..recordWork(travel, 'Day 1 ... Day 2 ...');
+      expect(q.reviewBrief(tripBrief), contains(tripBrief));
       expect(QaFlow.parseVerdict(tripVerdict), QaVerdict.fail);
       final note = q.applyReview(tripVerdict, team);
       expect(note, contains('"$travel"'));
@@ -142,6 +143,28 @@ void main() {
       expect(persona('qa'), isNot(contains('<rework>')));
       expect(persona('serve'), isNot(contains('<rework>')));
     });
+
+    test(
+      'specialists answer politely in Thai and serve knows the 2-rework limit',
+      () {
+        for (final key in [
+          'pm',
+          'food',
+          'travel',
+          'fortune',
+          'tcas',
+          'dev',
+          'graphic',
+          'video',
+        ]) {
+          expect(persona(key), contains('ภาษาไทยสุภาพ'), reason: key);
+        }
+        final serve = persona('serve');
+        expect(serve, contains('ไม่เกิน 2 รอบ'));
+        expect(serve, isNot(contains('2-3 รอบ')));
+        expect(serve, contains('[System]'));
+      },
+    );
 
     test('team names QA may write exist in the roster exactly', () {
       for (final n in [food, travel]) {
