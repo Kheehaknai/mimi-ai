@@ -25,7 +25,7 @@ class OfficeStrings {
       : 'MOCK — sample data, not real tasks (the team has no tasks yet)';
   String get agentsHeader => th ? 'สถานะทีม' : 'Team status';
   String get tasksHeader => th ? 'รายการงาน' : 'Tasks';
-  String get noTasks => th ? 'ยังไม่มีงาน' : 'No tasks yet';
+  String get noTasks => th ? 'ยังไม่มีงานที่มอบหมาย' : 'No tasks yet';
   String get statusUnknown => th ? 'ยังไม่ทราบ' : 'Unknown';
   String get started => th ? 'เริ่ม' : 'Started';
   String get finished => th ? 'จบ' : 'Finished';
@@ -33,6 +33,7 @@ class OfficeStrings {
   String get result => th ? 'ผลลัพธ์' : 'Result';
   String get errorLabel => th ? 'ข้อผิดพลาด' : 'Error';
   String get running => th ? 'กำลังทำ' : 'running';
+  String get requestsLabel => th ? 'คำขอ AI' : 'AI requests';
   String get attempt => th ? 'ครั้งที่' : 'Attempt';
   String get currentTask => th ? 'งานปัจจุบัน' : 'Current task';
   String get lastTask => th ? 'งานล่าสุด' : 'Last task';
@@ -55,6 +56,10 @@ class OfficeStrings {
         TaskState.timeout => th ? 'หมดเวลา' : 'Timed out',
         TaskState.cancelled => th ? 'ถูกยกเลิก' : 'Cancelled',
       };
+
+  String get zoomIn => th ? 'ขยาย' : 'Zoom in';
+  String get zoomOut => th ? 'ย่อ' : 'Zoom out';
+  String get zoomFit => th ? 'พอดีจอ' : 'Fit to screen';
 
   String groupName(StudioGroup g) => switch (g) {
         StudioGroup.frontOffice => th ? 'หน้าบ้าน' : 'Front office',

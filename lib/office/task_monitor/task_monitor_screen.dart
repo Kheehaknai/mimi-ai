@@ -11,7 +11,8 @@ import '../office_strings.dart';
 /// List-style Task Monitor: current status of every team member plus the real
 /// delegated tasks, read from [AgentActivityHub] (read-only).
 ///
-/// While the hub is empty it shows clearly labelled sample data.
+/// While the hub is empty it shows an empty state (sample data only when
+/// [showMockWhenEmpty] is set, always labelled MOCK).
 class TaskMonitorScreen extends StatelessWidget {
   /// Injected in tests; defaults to the app-wide hub.
   final AgentActivityHub? hub;
@@ -20,7 +21,7 @@ class TaskMonitorScreen extends StatelessWidget {
   const TaskMonitorScreen({
     super.key,
     this.hub,
-    this.showMockWhenEmpty = true,
+    this.showMockWhenEmpty = false,
   });
 
   @override
@@ -29,11 +30,8 @@ class TaskMonitorScreen extends StatelessWidget {
     final s = OfficeStrings.of(context);
     return Scaffold(
       backgroundColor: OfficePalette.pageBackground,
-      appBar: AppBar(
-        title: Text(s.taskMonitorTitle),
-        backgroundColor: OfficePalette.appBarBackground,
-        foregroundColor: OfficePalette.appBarForeground,
-      ),
+      // AppBar colors come from the app theme (lane C) so all tabs match.
+      appBar: AppBar(title: Text(s.taskMonitorTitle)),
       body: ListenableBuilder(
         listenable: h,
         builder: (context, _) {
@@ -227,6 +225,8 @@ class _TaskCard extends StatelessWidget {
                   Text('${s.duration} ${s.formatDuration(took)}', style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
                 if (end == null && task.state == TaskState.running)
                   Text(s.running, style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
+                if (task.requests != null)
+                  Text('${s.requestsLabel} ${task.requests}', style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
                 if (task.attempt > 1)
                   Text('${s.attempt} ${task.attempt}', style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
               ],
