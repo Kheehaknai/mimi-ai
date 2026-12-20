@@ -220,6 +220,7 @@ class AIService {
                 'id': tc.id,
                 'type': 'function',
                 'function': {'name': tc.name, 'arguments': jsonEncode(tc.arguments)},
+                if (tc.extraContent != null) 'extra_content': tc.extraContent,
               })
           .toList(),
     };

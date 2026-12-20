@@ -1,3 +1,10 @@
+/// Removes whitespace, line breaks, control and zero-width characters that a
+/// paste can add. API keys never contain them.
+String cleanApiKey(String raw) => raw.replaceAll(
+  RegExp(r'[\s\x00-\x1F\x7F\u00A0\u00AD\u200B-\u200F\u202A-\u202E\u2060\uFEFF]'),
+  '',
+);
+
 /// AI 厂商配置数据模型
 ///
 /// [protocol] 显式声明该厂商走哪种接口协议：
