@@ -50,7 +50,7 @@ class AboutView extends StatelessWidget {
             nc: nc,
             children: [
               _InfoRow(label: currentL10n().aboutVersion, value: AppConfig.version, nc: nc),
-              _InfoRow(label: currentL10n().aboutBuild, value: '2024.01', nc: nc),
+              _InfoRow(label: currentL10n().aboutBuild, value: '2026.12', nc: nc),
               _InfoRow(label: currentL10n().aboutFramework, value: 'Flutter', nc: nc),
             ],
           ),
