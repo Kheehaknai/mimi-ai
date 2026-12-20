@@ -14,8 +14,8 @@ class SearxngSearchTool extends AgentTool {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'query': {'type': 'string', 'description': '搜索关键词或问题'},
-      'max_results': {'type': 'integer', 'description': '返回结果数量，1-10，默认 5'},
+      'query': {'type': 'string', 'description': 'Search keywords or question'},
+      'max_results': {'type': 'integer', 'description': 'Number of results to return, 1-10, default 5'},
     },
     'required': ['query'],
   };
@@ -32,11 +32,11 @@ class SearxngSearchTool extends AgentTool {
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     final query = args['query'] as String?;
-    if (query == null || query.isEmpty) return '错误: 请提供搜索关键词';
+    if (query == null || query.isEmpty) return 'Error: please provide search keywords';
     final maxResults = (args['max_results'] as num?)?.toInt() ?? 5;
 
     if (_searxngBaseUrl.isEmpty) {
-      return 'SearXNG 未配置 SEARXNG_BASE_URL，可改用 tavily_search';
+      return 'SearXNG is not configured (SEARXNG_BASE_URL); try tavily_search instead';
     }
 
     try {
@@ -54,19 +54,19 @@ class SearxngSearchTool extends AgentTool {
 
       final data = response.data;
       final results = data['results'] as List? ?? [];
-      if (results.isEmpty) return '未找到相关搜索结果';
+      if (results.isEmpty) return 'No relevant search results found';
 
       final buf = StringBuffer();
       for (int i = 0; i < results.length && i < maxResults; i++) {
         final item = results[i] as Map;
-        buf.writeln('${i + 1}. ${item['title'] ?? '无标题'}');
+        buf.writeln('${i + 1}. ${item['title'] ?? 'Untitled'}');
         final content = item['content'] ?? '';
         if (content.toString().isNotEmpty) buf.writeln('   $content');
         buf.writeln('   ${item['url'] ?? ''}');
       }
       return buf.toString().trim();
     } catch (e) {
-      return 'SearXNG 搜索失败: $e，可尝试 tavily_search';
+      return 'SearXNG search failed: $e; you can try tavily_search';
     }
   }
 }

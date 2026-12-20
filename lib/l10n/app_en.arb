@@ -947,6 +947,7 @@
   "onboardingLater": "Set up later",
   "onboardingBackendTitle": "Set up AI",
   "onboardingBackendHint": "Choose a provider and enter an API key",
+  "onboardingKeyNotNeeded": "(not needed)",
   "onboardingFinish": "Finish",
   "vendorPickTitle": "Choose an AI provider",
   "vendorDeleteTitle": "Delete provider",
@@ -1222,5 +1223,26 @@
   "aboutCreditsTerminal": "The terminal sandbox module (operit_terminal) is adapted from Operit under LGPL-3.0 and bundles busybox (GPL-2.0), proot (GPL-2.0-or-later) and bash (GPL-3.0-or-later). Source code: https://github.com/3d-jq/personal-agent-app (folder android/operit_terminal).",
   "aboutCreditsLibraries": "Open-source libraries used by the app are listed under \"View open-source licenses\".",
   "agentsTitle": "Agents",
-  "navChats": "Chats"
+  "navChats": "Chats",
+  "toolDeepSearchStart": "Deep search started: {query}",
+  "@toolDeepSearchStart": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "toolDeepSearchRound": "Round {round} · searching \"{query}\"",
+  "@toolDeepSearchRound": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "toolDeepSearchSynthesizing": "Writing the answer…",
+  "toolDeepSearchDone": "Deep search complete"
 }

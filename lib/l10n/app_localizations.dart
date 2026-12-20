@@ -3218,6 +3218,12 @@ abstract class AppLocalizations {
   /// **'Choose a provider and enter an API key'**
   String get onboardingBackendHint;
 
+  /// No description provided for @onboardingKeyNotNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'(not needed)'**
+  String get onboardingKeyNotNeeded;
+
   /// No description provided for @onboardingFinish.
   ///
   /// In en, this message translates to:
@@ -3805,6 +3811,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chats'**
   String get navChats;
+
+  /// No description provided for @toolDeepSearchStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep search started: {query}'**
+  String toolDeepSearchStart(String query);
+
+  /// No description provided for @toolDeepSearchRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round} · searching \"{query}\"'**
+  String toolDeepSearchRound(int round, String query);
+
+  /// No description provided for @toolDeepSearchSynthesizing.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing the answer…'**
+  String get toolDeepSearchSynthesizing;
+
+  /// No description provided for @toolDeepSearchDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep search complete'**
+  String get toolDeepSearchDone;
 }
 
 class _AppLocalizationsDelegate

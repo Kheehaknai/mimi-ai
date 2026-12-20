@@ -39,10 +39,10 @@ class WebFetchTool extends AgentTool {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'url': {'type': 'string', 'description': '要抓取的网页URL'},
+      'url': {'type': 'string', 'description': 'URL of the web page to fetch'},
       'max_length': {
         'type': 'integer',
-        'description': '返回内容的最大长度（字符数），默认 6000',
+        'description': 'Maximum length of the returned content (characters), default 6000',
       },
     },
     'required': ['url'],
@@ -51,14 +51,14 @@ class WebFetchTool extends AgentTool {
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     final url = args['url'] as String?;
-    if (url == null || url.isEmpty) return '错误: 请提供网页URL';
+    if (url == null || url.isEmpty) return 'Error: please provide a web page URL';
     final maxLen = (args['max_length'] as num?)?.toInt() ?? 6000;
     final uri = Uri.tryParse(url);
     if (uri == null || !uri.hasScheme) {
-      return '错误: URL格式无效（需要 http:// 或 https://）';
+      return 'Error: invalid URL format (http:// or https:// required)';
     }
     if (!uri.scheme.startsWith('http')) {
-      return '错误: 仅支持 http:// 或 https:// 协议';
+      return 'Error: only the http:// and https:// protocols are supported';
     }
 
     // 第一次失败时重试一次，某些站点偶发连接问题
@@ -75,8 +75,8 @@ class WebFetchTool extends AgentTool {
         }
 
         final html = (response.data as String?) ?? '';
-        if (html.isEmpty) return '网页内容为空';
-        if (html.length < 80) return '网页内容过短，可能是跳转页或防爬页面';
+        if (html.isEmpty) return 'Webpage content is empty';
+        if (html.length < 80) return 'Webpage content is too short; it may be a redirect or anti-bot page';
 
         return _extractContent(html, maxLen);
       } on DioException catch (e) {
@@ -84,10 +84,10 @@ class WebFetchTool extends AgentTool {
         if (attempt == 0 && _isRetryable(e)) continue;
         return _dioErrorMessage(e);
       } catch (e) {
-        return '网页解析错误: $e';
+        return 'Webpage parsing error: $e';
       }
     }
-    return '网页抓取失败，请稍后重试';
+    return 'Webpage fetch failed, please try again later';
   }
 
   /// 提取并清洗网页正文
@@ -127,7 +127,7 @@ class WebFetchTool extends AgentTool {
     // 2. 如果没找到可靠正文，退回到 body 并按段落密度启发式提取
     if (mainText == null || mainText.length < 200) {
       final body = document.body;
-      if (body == null) return '无法解析网页内容';
+      if (body == null) return 'Unable to parse webpage content';
       mainText = _extractByParagraphDensity(body);
     }
 
@@ -148,7 +148,7 @@ class WebFetchTool extends AgentTool {
         .replaceAll(RegExp(r'\n{3,}'), '\n\n')
         .trim();
 
-    if (text.isEmpty) return '网页未提取到有效正文';
+    if (text.isEmpty) return 'Webpage yielded no usable text';
 
     // 截断处理
     final bool truncated = text.length > maxLen;
@@ -163,18 +163,18 @@ class WebFetchTool extends AgentTool {
 
     final buf = StringBuffer();
     if (title.isNotEmpty && title != h1) {
-      buf.writeln('标题: $title');
+      buf.writeln('Title: $title');
     }
     if (h1.isNotEmpty) {
-      buf.writeln('主标题: $h1');
+      buf.writeln('Heading: $h1');
     }
     if (metaDesc.isNotEmpty) {
-      buf.writeln('摘要: $metaDesc');
+      buf.writeln('Summary: $metaDesc');
     }
     if (buf.isNotEmpty) buf.writeln('');
     buf.write(text);
     if (truncated) {
-      buf.write('\n\n[内容已截断，原文较长。如需分析剩余部分，请让我继续读取。]');
+      buf.write('\n\n[Content truncated; the original is longer. Ask me to continue reading if you need the rest.]');
     }
 
     return buf.toString().trim();
@@ -227,7 +227,7 @@ class WebFetchTool extends AgentTool {
     for (final img in node.querySelectorAll('img')) {
       final alt = img.attributes['alt']?.trim() ?? '';
       if (alt.isNotEmpty) {
-        img.replaceWith(Text('[图片: $alt] '));
+        img.replaceWith(Text('[Image: $alt] '));
       } else {
         img.remove();
       }
@@ -248,17 +248,17 @@ class WebFetchTool extends AgentTool {
 
   String _statusError(int code) {
     return switch (code) {
-      400 => '请求参数错误 (400)',
-      401 => '网页需要身份验证 (401)',
-      403 => '网页拒绝访问 (403)，可能需要 Cookie 或浏览器环境',
-      404 => '网页不存在 (404)',
-      405 => '请求方法不被允许 (405)',
-      429 => '请求过于频繁被限制 (429)，请稍后再试',
-      500 => '网页服务器内部错误 (500)',
-      502 => '网关错误 (502)',
-      503 => '网页服务暂不可用 (503)',
-      504 => '网关超时 (504)',
-      _ => '请求失败 (HTTP $code)',
+      400 => 'Bad request (400)',
+      401 => 'Webpage requires authentication (401)',
+      403 => 'Webpage denied access (403); cookies or a browser environment may be required',
+      404 => 'Webpage not found (404)',
+      405 => 'Request method not allowed (405)',
+      429 => 'Rate limited (429); please try again later',
+      500 => 'Webpage server internal error (500)',
+      502 => 'Bad gateway (502)',
+      503 => 'Webpage service temporarily unavailable (503)',
+      504 => 'Gateway timeout (504)',
+      _ => 'Request failed (HTTP $code)',
     };
   }
 
@@ -267,14 +267,14 @@ class WebFetchTool extends AgentTool {
     if (code != null) return _statusError(code);
 
     return switch (e.type) {
-      DioExceptionType.connectionTimeout => '连接超时，请检查URL或网络',
-      DioExceptionType.sendTimeout => '发送请求超时',
-      DioExceptionType.receiveTimeout => '接收响应超时',
-      DioExceptionType.badCertificate => 'SSL证书错误，无法建立安全连接',
-      DioExceptionType.badResponse => '响应格式异常',
-      DioExceptionType.cancel => '请求已取消',
-      DioExceptionType.connectionError => '网络连接失败，请检查网络',
-      DioExceptionType.unknown => '网络请求异常: ${e.message ?? e.error}',
+      DioExceptionType.connectionTimeout => 'Connection timed out; check the URL or network',
+      DioExceptionType.sendTimeout => 'Sending the request timed out',
+      DioExceptionType.receiveTimeout => 'Receiving the response timed out',
+      DioExceptionType.badCertificate => 'SSL certificate error; cannot establish a secure connection',
+      DioExceptionType.badResponse => 'Unexpected response format',
+      DioExceptionType.cancel => 'Request cancelled',
+      DioExceptionType.connectionError => 'Network connection failed; check your network',
+      DioExceptionType.unknown => 'Network request error: ${e.message ?? e.error}',
     };
   }
 }

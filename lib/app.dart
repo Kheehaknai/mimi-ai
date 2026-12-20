@@ -54,6 +54,8 @@ ThemeData buildAppTheme(Brightness brightness) {
 
   return ThemeData(
     useMaterial3: true,
+    // Thai glyphs: bundled Sarabun (OFL) instead of whatever the device falls back to
+    fontFamilyFallback: const ['Sarabun'],
     colorScheme: colorScheme,
     scaffoldBackgroundColor: agentColors.background,
     textTheme: textTheme,

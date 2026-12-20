@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../core/service_locator.dart';
+import '../l10n/locale_controller.dart';
 import '../services/ai_service.dart';
 import '../widgets/ai_settings.dart';
 import 'base_tool.dart';
@@ -28,19 +29,19 @@ class DeepSearchTool extends AgentTool {
         'properties': {
           'query': {
             'type': 'string',
-            'description': '要深入研究的问题或主题',
+            'description': 'The question or topic to research in depth',
           },
           'max_rounds': {
             'type': 'integer',
-            'description': '搜索-精读迭代轮数，1-4，默认 3',
+            'description': 'Number of search-and-read iterations, 1-4, default 3',
           },
           'max_results_per_query': {
             'type': 'integer',
-            'description': '每轮每个子查询的搜索结果数，1-8，默认 5',
+            'description': 'Search results per sub-query per round, 1-8, default 5',
           },
           'fetch_top_n': {
             'type': 'integer',
-            'description': '每轮选取并精读的前 N 个结果，1-5，默认 3',
+            'description': 'Top N results to select and read in full each round, 1-5, default 3',
           },
         },
         'required': ['query'],
@@ -53,7 +54,7 @@ class DeepSearchTool extends AgentTool {
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     final query = (args['query'] as String?)?.trim();
-    if (query == null || query.isEmpty) return '错误: 请提供要研究的问题';
+    if (query == null || query.isEmpty) return 'Error: please provide the question to research';
     final maxRounds = ((args['max_rounds'] as num?)?.toInt() ?? 3).clamp(1, 4);
     final perQuery =
         ((args['max_results_per_query'] as num?)?.toInt() ?? 5).clamp(1, 8);
@@ -63,13 +64,13 @@ class DeepSearchTool extends AgentTool {
     bus.updateDetailed(
       ToolProgressBus.summaryToolName,
       0.0,
-      message: '深度搜索启动：$query',
+      message: currentL10n().toolDeepSearchStart(query),
     );
 
     // 1) 拆解子问题
     final subQueries = await _planSubQueries(query);
     if (subQueries.isEmpty) {
-      return '无法拆解研究问题，请换种表述后重试。';
+      return 'Unable to break the research question into sub-questions; please rephrase and try again.';
     }
 
     // 2) 多轮搜索 + 精读
@@ -83,7 +84,7 @@ class DeepSearchTool extends AgentTool {
         bus.updateDetailed(
           ToolProgressBus.summaryToolName,
           done / total,
-          message: '第 ${round + 1} 轮 · 检索「$sq」',
+          message: currentL10n().toolDeepSearchRound(round + 1, sq),
         );
         final results = await _search(sq, perQuery);
         var fetched = 0;
@@ -97,9 +98,9 @@ class DeepSearchTool extends AgentTool {
           }
           final content =
               await _webFetch.execute({'url': url, 'max_length': 4000});
-          if (content.startsWith('错误') ||
-              content.startsWith('网页') ||
-              content.startsWith('无法')) {
+          if (content.startsWith('Error') ||
+              content.startsWith('Webpage') ||
+              content.startsWith('Unable')) {
             continue;
           }
           materials[url] = content;
@@ -114,20 +115,20 @@ class DeepSearchTool extends AgentTool {
     }
 
     if (materials.isEmpty) {
-      return '深度搜索未获取到可用资料。请确认已配置 SearXNG(SEARXNG_BASE_URL) 或 '
-          'Tavily(TAVILY_API_KEY) 搜索源。';
+      return 'Deep search found no usable material. Check that SearXNG (SEARXNG_BASE_URL) or '
+          'Tavily (TAVILY_API_KEY) is configured as a search source.';
     }
 
     bus.updateDetailed(
       ToolProgressBus.summaryToolName,
       0.95,
-      message: '综合答案中…',
+      message: currentL10n().toolDeepSearchSynthesizing,
     );
     final answer = await _synthesize(query, materials, titles);
     bus.updateDetailed(
       ToolProgressBus.summaryToolName,
       1.0,
-      message: '深度搜索完成',
+      message: currentL10n().toolDeepSearchDone,
     );
     return answer;
   }
@@ -136,12 +137,12 @@ class DeepSearchTool extends AgentTool {
   Future<List<String>> _planSubQueries(String query) async {
     final ai = _makeAi();
     if (ai == null) return [query];
-    const sys = '你是研究规划助手。把用户的问题拆成 3-5 个具体子问题，'
-        '覆盖不同角度，便于全面检索。只输出 JSON 数组（字符串列表），不要其他文字。'
-        '例：["子问题1","子问题2"]。';
+    const sys = 'You are a research planning assistant. Split the user\'s question into 3-5 specific sub-questions, '
+        'covering different angles for thorough searching. Output only a JSON array (list of strings), no other text. '
+        'Example: ["sub-question 1","sub-question 2"].';
     final text = await ai.complete([
       {'role': 'system', 'content': sys},
-      {'role': 'user', 'content': '问题：$query'},
+      {'role': 'user', 'content': 'Question: $query'},
     ]);
     return _parseStringList(text) ?? [query];
   }
@@ -166,15 +167,15 @@ class DeepSearchTool extends AgentTool {
       buf.writeln();
     });
 
-    const sys = '你是研究综合助手。根据下方带编号的资料，针对用户问题用中文撰写'
-        '结构清晰、有深度的答案，正文中用 [n] 标注引用（n 为资料编号）。'
-        '结尾用「## 来源」列出所有 [n] 对应的标题与 URL。只依据资料作答，'
-        '资料未覆盖的内容如实说明。';
+    const sys = 'You are a research synthesis assistant. Using the numbered material below, write, in the same language as the user\'s question (Thai or English), '
+        'a clearly structured, in-depth answer to the user\'s question, citing sources in the text as [n] (n is the material number). '
+        'End with a "## Sources" section listing the title and URL for every [n]. Answer only from the material, '
+        'and state honestly what the material does not cover.';
     final text = await ai.complete([
       {'role': 'system', 'content': sys},
       {
         'role': 'user',
-        'content': '问题：$query\n\n资料：\n${buf.toString()}',
+        'content': 'Question: $query\n\nMaterial:\n${buf.toString()}',
       },
     ]);
     return text.isNotEmpty ? text : _fallbackSummary(query, materials, titles);
@@ -187,7 +188,7 @@ class DeepSearchTool extends AgentTool {
     Map<String, String> titles,
   ) {
     final buf = StringBuffer();
-    buf.writeln('# $query（资料汇总，未做综合）\n');
+    buf.writeln('# $query (collected material, not synthesized)\n');
     var i = 0;
     materials.forEach((url, content) {
       i++;
@@ -195,7 +196,7 @@ class DeepSearchTool extends AgentTool {
       final capped =
           content.length > 1500 ? '${content.substring(0, 1500)}…' : content;
       buf.writeln(capped);
-      buf.writeln('来源: $url\n');
+      buf.writeln('Source: $url\n');
     });
     return buf.toString().trim();
   }
@@ -204,14 +205,14 @@ class DeepSearchTool extends AgentTool {
   Future<List<Map<String, String>>> _search(String q, int n) async {
     final sx = await _searxng.execute({'query': q, 'max_results': n});
     if (!sx.startsWith('SearXNG') &&
-        !sx.startsWith('错误') &&
+        !sx.startsWith('Error') &&
         sx.trim().isNotEmpty) {
       final parsed = _parseResults(sx);
       if (parsed.isNotEmpty) return parsed;
     }
     final tv = await _tavily.execute({'query': q, 'max_results': n});
     if (!tv.startsWith('Tavily') &&
-        !tv.startsWith('错误') &&
+        !tv.startsWith('Error') &&
         tv.trim().isNotEmpty) {
       return _parseResults(tv);
     }

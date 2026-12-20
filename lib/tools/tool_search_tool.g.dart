@@ -3,6 +3,6 @@
 
 /// Tool description for `tool_search_tool`.
 const String toolSearchToolDescription = r'''
-你需要看看有哪些工具可以用、某个工具怎么用的时候用它。它会搜索已注册的所有工具，返回名字、描述和参数结构。就像翻开工具箱看看里面有什么。
+Use this when you need to see which tools are available, or how a certain tool works. It searches all registered tools and returns the name, description and parameter structure, like opening a toolbox to see what is inside.
 '''
 ;

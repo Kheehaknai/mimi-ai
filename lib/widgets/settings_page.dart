@@ -542,9 +542,15 @@ class _SettingItem extends StatelessWidget {
                 ),
               ),
               if (trailing != null)
-                Text(
-                  trailing!,
-                  style: TextStyle(fontSize: FontToken.body, color: nc.textSecondary),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 140),
+                  child: Text(
+                    trailing!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: TextStyle(fontSize: FontToken.body, color: nc.textSecondary),
+                  ),
                 ),
               const SizedBox(width: SpaceToken.xs),
               Icon(
@@ -613,9 +619,14 @@ class _BubbleColorItem extends StatelessWidget {
               if (label.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: Text(
-                    label,
-                    style: TextStyle(fontSize: 13, color: nc.textSecondary),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 100),
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 13, color: nc.textSecondary),
+                    ),
                   ),
                 ),
               _circle(current),

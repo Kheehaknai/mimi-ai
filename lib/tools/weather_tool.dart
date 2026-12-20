@@ -13,16 +13,16 @@ class WeatherTool extends AgentTool {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'city': {'type': 'string', 'description': '城市名称，例如: "北京", "上海", "广州"'},
+      'city': {'type': 'string', 'description': 'City name, e.g. "Beijing", "Shanghai", "Guangzhou" (the AMap/Gaode service covers cities in China)'},
       'days': {
         'type': 'integer',
-        'description': '查询未来第几天。0 表示今天（当前天气），1 表示明天，最大 3。默认 0',
+        'description': 'Day offset: 0 = today (current weather), 1 = tomorrow, up to 3. Default 0',
         'minimum': 0,
         'maximum': 3,
       },
       'units': {
         'type': 'string',
-        'description': '温度单位: metric(摄氏度), imperial(华氏度)。默认 metric',
+        'description': 'Temperature unit: metric (Celsius), imperial (Fahrenheit). Default metric',
       },
     },
     'required': ['city'],
@@ -42,10 +42,10 @@ class WeatherTool extends AgentTool {
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     if (apiKey == null || apiKey!.isEmpty) {
-      return '天气功能需要配置高德地图 Web 服务 API Key';
+      return 'The weather tool requires an AMap (Gaode) Web Service API key to be configured';
     }
     final city = args['city'] as String?;
-    if (city == null || city.isEmpty) return '错误: 请提供城市名称';
+    if (city == null || city.isEmpty) return 'Error: please provide a city name';
     final units = args['units'] as String? ?? 'metric';
     final days = (args['days'] as int?)?.clamp(0, 3) ?? 0;
 
@@ -60,12 +60,12 @@ class WeatherTool extends AgentTool {
       );
 
       final data = response.data as Map<String, dynamic>?;
-      if (data == null) return '天气服务返回数据异常';
+      if (data == null) return 'The weather service returned invalid data';
 
       final status = data['status']?.toString();
       if (status != '1') {
         final info = data['info']?.toString();
-        return '天气查询失败：${_gaodeError(info)}';
+        return 'Weather query failed: ${_gaodeError(info)}';
       }
 
       if (days == 0) {
@@ -76,13 +76,13 @@ class WeatherTool extends AgentTool {
     } on DioException catch (e) {
       final code = e.response?.statusCode;
       final reason = code == null
-          ? '网络连接失败'
+          ? 'network connection failed'
           : code >= 500
-          ? '高德服务异常'
-          : '请求异常';
-      return '天气服务不可用：$reason (${code ?? '无响应'})';
+          ? 'AMap service error'
+          : 'request error';
+      return 'Weather service unavailable: $reason (${code ?? 'no response'})';
     } catch (e) {
-      return '天气查询错误: $e';
+      return 'Weather query error: $e';
     }
   }
 
@@ -102,16 +102,16 @@ class WeatherTool extends AgentTool {
     final lives = (data['lives'] as List<dynamic>?)
         ?.cast<Map<String, dynamic>>();
     if (lives == null || lives.isEmpty) {
-      return '未找到 $city 的实时天气数据';
+      return 'No live weather data found for $city';
     }
     final live = lives.first;
-    return '''$city - 当前天气
-天气: ${live['weather']}
-温度: ${_formatTemp(live['temperature']?.toString(), units)}
-湿度: ${live['humidity']}%
-风向: ${live['winddirection']}
-风力: ${live['windpower']}级
-发布时间: ${live['reporttime']}''';
+    return '''$city - Current weather
+Weather: ${live['weather']}
+Temperature: ${_formatTemp(live['temperature']?.toString(), units)}
+Humidity: ${live['humidity']}%
+Wind direction: ${live['winddirection']}
+Wind power: ${live['windpower']} level
+Reported at: ${live['reporttime']}''';
   }
 
   String _formatForecast(
@@ -123,38 +123,38 @@ class WeatherTool extends AgentTool {
     final forecasts = (data['forecasts'] as List<dynamic>?)
         ?.cast<Map<String, dynamic>>();
     if (forecasts == null || forecasts.isEmpty) {
-      return '未找到 $city 的预报数据';
+      return 'No forecast data found for $city';
     }
     final casts = (forecasts.first['casts'] as List<dynamic>?)
         ?.cast<Map<String, dynamic>>();
     if (casts == null || casts.isEmpty) {
-      return '未找到 $city 的预报数据';
+      return 'No forecast data found for $city';
     }
     if (days >= casts.length) {
-      return '仅支持未来 ${casts.length - 1} 天的预报';
+      return 'Only forecasts up to ${casts.length - 1} days ahead are supported';
     }
     final day = casts[days];
     final label = days == 1
-        ? '明天'
+        ? 'tomorrow'
         : days == 2
-        ? '后天'
-        : '未来第 $days 天';
+        ? 'the day after tomorrow'
+        : 'in $days days';
     return '''$city - ${day['date']} $label
-天气: 白天${day['dayweather']} / 夜间${day['nightweather']}
-温度: ${_formatTemp(day['nighttemp']?.toString(), units)} ~ ${_formatTemp(day['daytemp']?.toString(), units)}
-风向: 白天${day['daywind']} / 夜间${day['nightwind']}
-风力: 白天${day['daypower']}级 / 夜间${day['nightpower']}级''';
+Weather: day ${day['dayweather']} / night ${day['nightweather']}
+Temperature: ${_formatTemp(day['nighttemp']?.toString(), units)} ~ ${_formatTemp(day['daytemp']?.toString(), units)}
+Wind direction: day ${day['daywind']} / night ${day['nightwind']}
+Wind power: day ${day['daypower']} level / night ${day['nightpower']} level''';
   }
 
   String _gaodeError(String? info) {
     final map = {
-      'INVALID_USER_KEY': 'API Key 无效',
-      'USERKEY_PLAT_NOMATCH': 'API Key 与平台不匹配',
-      'INSUFFICIENT_PRIVILEGES': 'API Key 无天气接口权限',
-      'INVALID_PARAMS': '请求参数错误',
-      'DAILY_QUERY_OVER_LIMIT': '超过每日调用限额',
-      'QPS_HAS_EXCEEDED_THE_LIMIT': '请求过于频繁',
+      'INVALID_USER_KEY': 'invalid API key',
+      'USERKEY_PLAT_NOMATCH': 'API key does not match the platform',
+      'INSUFFICIENT_PRIVILEGES': 'API key has no weather API permission',
+      'INVALID_PARAMS': 'invalid request parameters',
+      'DAILY_QUERY_OVER_LIMIT': 'daily call quota exceeded',
+      'QPS_HAS_EXCEEDED_THE_LIMIT': 'too many requests',
     };
-    return map[info] ?? '服务异常 (${info ?? '未知错误'})';
+    return map[info] ?? 'service error (${info ?? 'unknown error'})';
   }
 }

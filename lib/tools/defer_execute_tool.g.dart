@@ -3,6 +3,6 @@
 
 /// Tool description for `defer_execute_tool`.
 const String deferExecuteToolDescription = r'''
-你通过 tool_search 找到了一个工具，现在要真正调用它的时候用它。tool_search 只是"看看有什么"，这个才是"真的去做"。把 tool_search 返回的名字和参数填进去就行。
+Use this when you found a tool through tool_search and now actually want to call it. tool_search only shows what exists; this one really does the work. Fill in the name and arguments returned by tool_search.
 '''
 ;
