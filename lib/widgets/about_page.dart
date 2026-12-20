@@ -26,18 +26,7 @@ class AboutView extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         children: [
-          const SizedBox(height: 32),
-          Center(
-            child: Image.asset(
-              'assets/branding/mimi_logo.png',
-              width: 112,
-              height: 112,
-              filterQuality: FilterQuality.none,
-              errorBuilder: (_, __, ___) =>
-                  Icon(Icons.smart_toy_outlined, size: 64, color: nc.success),
-            ),
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 40),
           Center(
             child: Text(
               AppConfig.appName,
