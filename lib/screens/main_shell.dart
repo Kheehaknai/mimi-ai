@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_router.dart';
 import '../core/agent_colors.dart';
 import '../core/design_tokens.dart';
 import '../l10n/app_localizations.dart';
@@ -54,7 +55,10 @@ class _MainShellState extends State<MainShell> {
     if (!_visited.contains(tab)) return const SizedBox.shrink();
     return switch (tab) {
       MainTab.office =>
-        widget.officeBuilder?.call(context) ?? const OfficeScreen(),
+        widget.officeBuilder?.call(context) ??
+            OfficeScreen(
+              onCommandTeam: () => AppRouter.toStudioGroupChat(context),
+            ),
       MainTab.teamTasks =>
         widget.teamTasksBuilder?.call(context) ?? const TaskMonitorScreen(),
       MainTab.chat => widget.chatBuilder?.call(context) ?? const ChatScreen(),
