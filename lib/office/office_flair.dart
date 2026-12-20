@@ -35,6 +35,7 @@ bool flairIsSpeaker(String key, String partner, int slot) =>
 
 /// Pixel pictures (1 = ink) drawn with [px]-sized squares.
 const List<String> _zGrid = ['11111', '00010', '00100', '01000', '11111'];
+const List<String> _noteGrid = ['00111', '00101', '00100', '11100', '11100'];
 const List<String> _cupGrid = [
   '1111100',
   '1111110',
@@ -115,5 +116,18 @@ void paintSteam(Canvas canvas, Offset cup, double t, double px) {
     final alpha = (math.sin(p * math.pi)).clamp(0.0, 1.0) * 0.8;
     paint.color = OfficePalette.flairSteam.withValues(alpha: alpha);
     canvas.drawRect(Rect.fromLTWH(x, y, px * 1.8, px * 1.8), paint);
+  }
+}
+
+/// A small music note drifting up beside a resting agent (sitting on a pouf).
+void paintMusicNote(Canvas canvas, Offset head, double t, double px) {
+  for (var i = 0; i < 2; i++) {
+    final p = ((t / 3.0) + i / 2) % 1.0;
+    final at = Offset(
+      head.dx + px * 3 + math.sin((p + i) * 6) * px * 1.5,
+      head.dy - px * 2 - p * px * 12,
+    );
+    final alpha = (p < 0.15 ? p / 0.15 : (1 - p) / 0.85).clamp(0.0, 1.0);
+    _pixels(canvas, _noteGrid, at, px * 0.9, OfficePalette.flairNote.withValues(alpha: alpha * 0.95));
   }
 }

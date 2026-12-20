@@ -58,6 +58,9 @@ class _FlairSheet extends CustomPainter {
       paintSleepZ(canvas, Offset(30.0 + i * 60, 180), 0.5 + 1.1 * i, 6);
     }
     paintCoffeeBubble(canvas, const Offset(220, 90), 6);
+    for (var i = 0; i < 2; i++) {
+      paintMusicNote(canvas, Offset(150.0 + i * 40, 170), 0.8 * i, 6);
+    }
     for (var i = 0; i < 3; i++) {
       paintSteam(canvas, Offset(340.0 + i * 50, 180), 0.8 * i, 4);
     }
