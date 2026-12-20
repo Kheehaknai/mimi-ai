@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "trip-summary",
+  "description": "สรุปทริป 16 วินาที (ยาวขึ้นเป็น 7 + 2.2 x จำนวนฉาก ถ้ามีเกิน 4 ฉาก สูงสุด ~20 วินาที) แนวตั้ง 1080x1920 | maxLength = ความยาวที่แนะนำ (เกินแล้ว render.ps1 เตือนและตัวอักษรอาจถูกย่อ), x-hardMax = ยาวสุดที่ยอมรับ (เกินแล้ว render.ps1 ไม่เรนเดอร์)",
+  "type": "object",
+  "required": [
+    "title",
+    "dates",
+    "budget",
+    "scenes"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "ชื่อทริป",
+      "maxLength": 50,
+      "x-hardMax": 100
+    },
+    "dates": {
+      "type": "string",
+      "description": "ช่วงวันที่ เช่น 12-14 ม.ค. 2569",
+      "maxLength": 40,
+      "x-hardMax": 60
+    },
+    "budget": {
+      "type": "string",
+      "description": "งบรวม เช่น 8,500 บาท",
+      "maxLength": 20,
+      "x-hardMax": 30
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "description": "จุดหมายทีละฉาก",
+      "items": {
+        "type": "object",
+        "required": [
+          "place",
+          "note"
+        ],
+        "properties": {
+          "place": {
+            "type": "string",
+            "description": "ชื่อสถานที่",
+            "maxLength": 30,
+            "x-hardMax": 60
+          },
+          "note": {
+            "type": "string",
+            "description": "คำอธิบายสั้นๆ ไม่เกิน ~60 ตัวอักษร",
+            "maxLength": 70,
+            "x-hardMax": 120
+          }
+        }
+      }
+    }
+  }
+}
