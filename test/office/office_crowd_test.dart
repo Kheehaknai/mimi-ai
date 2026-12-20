@@ -51,6 +51,10 @@ void _run(OfficeCrowd c, double seconds) {
   }
 }
 
+/// Everyone except the patrol roles (QA, PM, fortune teller).
+Iterable<OfficeActor> _ordinary(OfficeCrowd c) =>
+    c.actors.where((a) => !OfficeCrowd.patrolRoles.contains(a.key));
+
 void main() {
   OfficeCrowd crowd({int seed = 1}) => OfficeCrowd(random: math.Random(seed));
 
@@ -65,7 +69,8 @@ void main() {
   test('nobody strolls before the calm time (20 s)', () {
     final c = crowd()..sync(_snap(_all(AgentStatus.idle)));
     _run(c, 19.9);
-    expect(c.actors.every((a) => a.sitting), isTrue);
+    // (QA / PM / fortune teller have their own, shorter patrol timers.)
+    expect(_ordinary(c).every((a) => a.sitting), isTrue);
   });
 
   test('after 20–40 s of calm at most two strolls start, and never more', () {
@@ -104,13 +109,15 @@ void main() {
       // others unknown
     }));
     _run(c, 120);
-    expect(c.actors.every((a) => a.sitting), isTrue);
+    // The fortune teller has no work status and may still walk about.
+    expect(c.actors.where((a) => a.key != 'fortune').every((a) => a.sitting), isTrue);
   });
 
-  test('sample (mock) data never strolls or delivers', () {
+  test('sample (mock) data never strolls or delivers; only the patrol roles move', () {
     final c = crowd()..sync(OfficeSnapshot.mock());
     _run(c, 120);
-    expect(c.actors.every((a) => a.sitting), isTrue);
+    expect(_ordinary(c).every((a) => a.sitting), isTrue);
+    expect(c.deliveringTo, isNull);
   });
 
   test('work starting stops the stroll and sends the agent straight back', () {
@@ -264,5 +271,116 @@ void main() {
       steps++;
     }
     expect(c.walkSpeed, inInclusiveRange(100, 200));
+  });
+
+  group('patrols (simulation)', () {
+    OfficeCrowd mockCrowd({int seed = 3}) =>
+        OfficeCrowd(random: math.Random(seed), pmVisitEvery: (10, 12))
+          ..sync(OfficeSnapshot.mock());
+
+    test('QA walks round other desks and stands beside them, then goes home', () {
+      final c = mockCrowd();
+      final visited = <String>{};
+      var wentOut = false;
+      for (var t = 0.0; t < 120; t += 0.05) {
+        c.update(0.05);
+        final qa = c.actor('qa');
+        if (!qa.sitting) wentOut = true;
+        if (qa.inspecting != null) {
+          visited.add(qa.inspecting!);
+          // standing beside the visited desk
+          expect(qa.pos, OfficePaths.position(OfficePaths.standNode(qa.inspecting!)));
+          expect(qa.patrolling, isTrue);
+          expect(qa.isWanderer, isFalse, reason: 'a patrol is not a stroll');
+        }
+        expect(_offPath(qa.pos), lessThan(0.6));
+      }
+      expect(wentOut, isTrue);
+      expect(visited.length, greaterThanOrEqualTo(3));
+      expect(visited, isNot(contains('qa')));
+      // ends up home again eventually
+      for (var t = 0.0; t < 90 && !c.actor('qa').sitting; t += 0.05) {
+        c.update(0.05);
+      }
+    });
+
+    test('QA goes out far more often than anyone strolls (after only 3–6 calm seconds)', () {
+      final c = mockCrowd(seed: 5);
+      var trips = 0;
+      var was = true;
+      for (var t = 0.0; t < 180; t += 0.05) {
+        c.update(0.05);
+        final now = c.actor('qa').sitting;
+        if (was && !now) trips++;
+        was = now;
+      }
+      expect(trips, greaterThanOrEqualTo(5));
+    });
+
+    test('PM mostly strolls in his own room and only now and then visits another', () {
+      final c = mockCrowd();
+      var ownRoom = 0;
+      var visits = 0;
+      var lastVisit = '';
+      for (var t = 0.0; t < 240; t += 0.05) {
+        c.update(0.05);
+        final pm = c.actor('pm');
+        if (pm.inspecting != null && pm.inspecting != lastVisit) visits++;
+        lastVisit = pm.inspecting ?? '';
+        if (!pm.sitting && pm.pos.dy > 840 && pm.pos.dx > 500 && pm.pos.dx < 780) ownRoom++;
+      }
+      expect(ownRoom, greaterThan(0));
+      expect(visits, inInclusiveRange(1, 40));
+    });
+
+    test('fortune teller walks about her room only (real data too)', () {
+      final c = OfficeCrowd(random: math.Random(2))..sync(_snap(_all(AgentStatus.idle)));
+      var moved = false;
+      for (var t = 0.0; t < 120; t += 0.05) {
+        c.update(0.05);
+        final f = c.actor('fortune');
+        if (!f.sitting) moved = true;
+        expect(f.pos.dx, inInclusiveRange(880, 1010), reason: 'stays in the bottom-right room');
+        expect(f.pos.dy, inInclusiveRange(880, 960));
+      }
+      expect(moved, isTrue);
+    });
+
+    test('QA never tours on real data (no fake checking); a real request can send it', () {
+      final c = OfficeCrowd(random: math.Random(2))..sync(_snap(_all(AgentStatus.idle)));
+      for (var t = 0.0; t < 90; t += 0.05) {
+        c.update(0.05);
+        expect(c.actor('qa').inspecting, isNull, reason: 'no visits without a real request');
+      }
+      // (it may be on an ordinary stroll; wait until it is back at its chair)
+      for (var t = 0.0; t < 60 && !c.actor('qa').sitting; t += 0.05) {
+        c.update(0.05);
+      }
+      expect(c.actor('qa').sitting, isTrue);
+      expect(c.requestVisit('qa', 'dev', stay: 2), isTrue);
+      var seen = false;
+      for (var t = 0.0; t < 40; t += 0.05) {
+        c.update(0.05);
+        if (c.actor('qa').inspecting == 'dev') seen = true;
+      }
+      expect(seen, isTrue);
+      expect(c.requestVisit('qa', 'qa'), isFalse);
+    });
+
+    test('work or a problem recalls a patrolling agent at once', () {
+      final c = mockCrowd();
+      for (var t = 0.0; t < 60 && c.actor('qa').sitting; t += 0.05) {
+        c.update(0.05);
+      }
+      expect(c.actor('qa').sitting, isFalse);
+      final s = OfficeSnapshot.mock();
+      c.sync(OfficeSnapshot(
+        isMock: true,
+        tasks: s.tasks,
+        statusByKey: {...s.statusByKey, 'qa': AgentStatus.thinking},
+      ));
+      expect(c.actor('qa').mode, ActorMode.toSeat);
+      expect(c.actor('qa').inspecting, isNull);
+    });
   });
 }

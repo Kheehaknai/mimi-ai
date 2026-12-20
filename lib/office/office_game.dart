@@ -136,11 +136,11 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     };
     final seated = [
       for (final s in OfficeLayout.seats)
-        if (g.crowd.actor(s.agent).sitting) s,
+        if (g.crowd.actor(s.agent).sitting && !s.stands) s,
     ]..sort((a, b) => a.anchor.dy.compareTo(b.anchor.dy));
     final standing = [
       for (final s in OfficeLayout.seats)
-        if (!g.crowd.actor(s.agent).sitting) s,
+        if (!g.crowd.actor(s.agent).sitting || s.stands) s,
     ]..sort((a, b) => g.crowd
         .actor(a.agent)
         .pos
@@ -236,7 +236,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     final status = g.snapshot.statusByKey[spec.key];
     final color = OfficePalette.agent(status);
     final w = seat.sizePx;
-    final ax = seat.anchor.dx * OfficeLayout.imageW;
+    final ax = seat.sitFeet.dx;
     final clipY = seat.clipY * OfficeLayout.imageH;
     final feetY = seat.sitFeet.dy;
     final t = g.clock + _offset(seat);
@@ -362,12 +362,11 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     final w = seat.sizePx;
 
     // Head top and feet depend on whether the agent sits or stands.
-    final headTopImg = actor.sitting
-        ? Offset(seat.sitFeet.dx, seat.sitFeet.dy - w)
-        : actor.pos.translate(0, -w);
-    final feetImg = actor.sitting
-        ? Offset(seat.anchor.dx * OfficeLayout.imageW, seat.clipY * OfficeLayout.imageH)
-        : actor.pos;
+    final seated = actor.sitting && !seat.stands;
+    final headTopImg =
+        seated ? Offset(seat.sitFeet.dx, seat.sitFeet.dy - w) : actor.pos.translate(0, -w);
+    final feetImg =
+        seated ? Offset(seat.sitFeet.dx, seat.clipY * OfficeLayout.imageH) : actor.pos;
     final top = vp.toScreen(headTopImg);
 
     // Bubble above the head (not for idle).

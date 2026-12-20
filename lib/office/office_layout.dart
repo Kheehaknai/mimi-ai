@@ -23,86 +23,99 @@ class OfficeLayout {
   /// every character.
   static const double figureSize = 0.065;
 
-  /// Share of the figure that shows above the desk / chair when sitting; the
-  /// rest is cut by the clip line.
-  static const double sitVisible = 0.62;
-
   /// Seats, in the order shown by the debug overlay (1..10).
+  ///
+  /// This is the one place that says where everybody sits (measured on the
+  /// owner's reference picture `research/office-layout-reference.webp`, which
+  /// is this picture at 655 × 682; everything below is picture pixels).
+  ///  * `anchor` – the chair the walkers head for (path node).
+  ///  * `sit`    – where the *feet* of the seated figure are drawn. It is
+  ///    higher than the chair: the figure sits behind the desk with head and
+  ///    shoulders above the desk edge.
+  ///  * `clipY`  – the desk's back edge; everything below it is hidden.
   static const List<SeatSpec> seats = [
-    // Front office: the reception desk in the middle of the building.
+    // Front office: the reception desk, serve on the left, TCAS on the right.
     SeatSpec(
       agent: 'serve',
-      screen: Rect.fromLTRB(683 / imageW, 497 / imageH, 727 / imageW, 535 / imageH),
       anchor: Offset(655 / imageW, 552 / imageH),
-      clipY: 548 / imageH,
-      tap: Rect.fromLTRB(585 / imageW, 440 / imageH, 830 / imageW, 610 / imageH),
+      sit: Offset(660 / imageW, 552 / imageH),
+      clipY: 525 / imageH,
+      tap: Rect.fromLTRB(585 / imageW, 440 / imageH, 700 / imageW, 610 / imageH),
+    ),
+    SeatSpec(
+      agent: 'tcas',
+      anchor: Offset(745 / imageW, 556 / imageH),
+      sit: Offset(740 / imageW, 554 / imageH),
+      clipY: 525 / imageH,
+      tap: Rect.fromLTRB(700 / imageW, 440 / imageH, 830 / imageW, 610 / imageH),
     ),
     // Management: single desk, bottom middle room.
     SeatSpec(
       agent: 'pm',
       screen: Rect.fromLTRB(613 / imageW, 772 / imageH, 657 / imageW, 805 / imageH),
       anchor: Offset(633 / imageW, 868 / imageH),
-      clipY: 862 / imageH,
-      tap: Rect.fromLTRB(540 / imageW, 760 / imageH, 730 / imageW, 900 / imageH),
+      sit: Offset(635 / imageW, 828 / imageH),
+      clipY: 806 / imageH,
+      tap: Rect.fromLTRB(540 / imageW, 740 / imageH, 730 / imageW, 900 / imageH),
     ),
-    // Advisors, bottom-left room (long desk, two chairs).
+    // Advisors, bottom-left room: one long desk, two chairs.
     SeatSpec(
       agent: 'food',
-      screen: Rect.fromLTRB(158 / imageW, 805 / imageH, 192 / imageW, 832 / imageH),
-      anchor: Offset(170 / imageW, 902 / imageH),
-      clipY: 896 / imageH,
-      tap: Rect.fromLTRB(120 / imageW, 800 / imageH, 212 / imageW, 925 / imageH),
+      anchor: Offset(178 / imageW, 890 / imageH),
+      sit: Offset(174 / imageW, 847 / imageH),
+      clipY: 834 / imageH,
+      tap: Rect.fromLTRB(120 / imageW, 760 / imageH, 206 / imageW, 925 / imageH),
     ),
     SeatSpec(
       agent: 'travel',
-      screen: Rect.fromLTRB(225 / imageW, 805 / imageH, 257 / imageW, 832 / imageH),
-      anchor: Offset(255 / imageW, 902 / imageH),
-      clipY: 896 / imageH,
-      tap: Rect.fromLTRB(214 / imageW, 800 / imageH, 330 / imageW, 925 / imageH),
+      anchor: Offset(244 / imageW, 890 / imageH),
+      sit: Offset(238 / imageW, 854 / imageH),
+      clipY: 834 / imageH,
+      tap: Rect.fromLTRB(206 / imageW, 760 / imageH, 330 / imageW, 925 / imageH),
     ),
-    // Advisors, bottom-right room (table with two stools).
+    // Bottom-right room: video at the desk, the fortune teller stands about.
     SeatSpec(
       agent: 'fortune',
-      screen: Rect.fromLTRB(1002 / imageW, 812 / imageH, 1035 / imageW, 836 / imageH),
-      anchor: Offset(996 / imageW, 896 / imageH),
-      clipY: 890 / imageH,
-      tap: Rect.fromLTRB(950 / imageW, 800 / imageH, 1034 / imageW, 925 / imageH),
+      anchor: Offset(967 / imageW, 931 / imageH),
+      sit: Offset(967 / imageW, 931 / imageH),
+      clipY: 931 / imageH,
+      stands: true,
+      tap: Rect.fromLTRB(925 / imageW, 862 / imageH, 1005 / imageW, 950 / imageH),
     ),
     SeatSpec(
-      agent: 'tcas',
-      screen: Rect.fromLTRB(1002 / imageW, 812 / imageH, 1035 / imageW, 836 / imageH),
-      anchor: Offset(1072 / imageW, 896 / imageH),
-      clipY: 890 / imageH,
-      tap: Rect.fromLTRB(1036 / imageW, 800 / imageH, 1130 / imageW, 925 / imageH),
+      agent: 'video',
+      // Sits on the stool in front of the desk (not behind it) so the camera
+      // and the headphones round his neck are not hidden by the desk.
+      anchor: Offset(1060 / imageW, 916 / imageH),
+      sit: Offset(1060 / imageW, 914 / imageH),
+      clipY: 892 / imageH,
+      tap: Rect.fromLTRB(1015 / imageW, 800 / imageH, 1110 / imageW, 935 / imageH),
     ),
-    // Production: two desks in the top-left room, video on the lounge sofa.
+    // Production: two desks in the top-left room.
     SeatSpec(
       agent: 'dev',
       screen: Rect.fromLTRB(283 / imageW, 182 / imageH, 330 / imageW, 212 / imageH),
       anchor: Offset(307 / imageW, 268 / imageH),
-      clipY: 262 / imageH,
-      tap: Rect.fromLTRB(250 / imageW, 170 / imageH, 365 / imageW, 295 / imageH),
+      sit: Offset(304 / imageW, 224 / imageH),
+      clipY: 207 / imageH,
+      tap: Rect.fromLTRB(250 / imageW, 140 / imageH, 365 / imageW, 295 / imageH),
     ),
     SeatSpec(
       agent: 'graphic',
       screen: Rect.fromLTRB(410 / imageW, 182 / imageH, 455 / imageW, 212 / imageH),
       anchor: Offset(433 / imageW, 268 / imageH),
-      clipY: 262 / imageH,
-      tap: Rect.fromLTRB(375 / imageW, 170 / imageH, 490 / imageW, 295 / imageH),
-    ),
-    SeatSpec(
-      agent: 'video',
-      anchor: Offset(385 / imageW, 505 / imageH),
-      clipY: 500 / imageH,
-      tap: Rect.fromLTRB(215 / imageW, 410 / imageH, 420 / imageW, 530 / imageH),
+      sit: Offset(432 / imageW, 222 / imageH),
+      clipY: 207 / imageH,
+      tap: Rect.fromLTRB(375 / imageW, 140 / imageH, 490 / imageW, 295 / imageH),
     ),
     // Quality: top-right room.
     SeatSpec(
       agent: 'qa',
       screen: Rect.fromLTRB(893 / imageW, 178 / imageH, 935 / imageW, 208 / imageH),
       anchor: Offset(908 / imageW, 268 / imageH),
-      clipY: 262 / imageH,
-      tap: Rect.fromLTRB(830 / imageW, 170 / imageH, 990 / imageW, 295 / imageH),
+      sit: Offset(916 / imageW, 217 / imageH),
+      clipY: 202 / imageH,
+      tap: Rect.fromLTRB(830 / imageW, 130 / imageH, 990 / imageW, 295 / imageH),
     ),
   ];
 
@@ -133,12 +146,19 @@ class SeatSpec {
   /// `StudioAgentSpec.key`.
   final String agent;
 
-  /// Where the character sits (x = middle of the chair, y = the chair seat),
-  /// as picture fractions.
+  /// The chair the walkers head for (x = middle of the chair, y = its seat),
+  /// as picture fractions. Also the path node `seat_<agent>`.
   final Offset anchor;
 
-  /// Everything below this y fraction is cut (hidden behind desk or chair).
+  /// Where the feet of the seated (or, for [stands], standing) figure are
+  /// drawn, picture fractions.
+  final Offset sit;
+
+  /// Everything below this y fraction is cut (hidden behind the desk).
   final double clipY;
+
+  /// True for someone who has no chair: shown standing at [sit] when at home.
+  final bool stands;
 
   /// Size multiplier on [OfficeLayout.figureSize] for this seat.
   final double scale;
@@ -153,21 +173,19 @@ class SeatSpec {
   const SeatSpec({
     required this.agent,
     required this.anchor,
+    required this.sit,
     required this.clipY,
     required this.tap,
     this.screen,
     this.scale = 1,
+    this.stands = false,
   });
 
   /// Figure height in picture pixels.
   double get sizePx => OfficeLayout.figureSize * scale * OfficeLayout.imageW;
 
-  /// Where the sitting figure's feet would be (below the clip line, so only
-  /// [OfficeLayout.sitVisible] of the figure shows), in picture pixels.
-  Offset get sitFeet => Offset(
-        anchor.dx * OfficeLayout.imageW,
-        clipY * OfficeLayout.imageH + (1 - OfficeLayout.sitVisible) * sizePx,
-      );
+  /// Feet of the seated figure, in picture pixels.
+  Offset get sitFeet => Offset(sit.dx * OfficeLayout.imageW, sit.dy * OfficeLayout.imageH);
 }
 
 class RoomLabel {
