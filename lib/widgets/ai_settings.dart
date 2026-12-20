@@ -166,7 +166,8 @@ class AISettings extends ChangeNotifier {
           // Length only: never log the key itself.
           log.i(
             'AISettings',
-            'key check ${v.name}: stored=${key.length} clean=${clean.length}',
+            'key check ${v.name}: stored=${key.length} clean=${clean.length} '
+            'unusual=${clean.replaceAll(RegExp(r'[A-Za-z0-9._-]'), '').length}',
           );
         }
       } catch (_) { /* SecureStorage 不可用 */ }

@@ -190,5 +190,6 @@ void main() {
   test('cleanApiKey removes pasted whitespace and invisible characters', () {
     expect(cleanApiKey(' \u200Bfake.ab\r\n c-_1\uFEFF\t'), 'fake.abc-_1');
     expect(cleanApiKey('fake-key'), 'fake-key');
+    expect(cleanApiKey('fa\u0E01ke\u2028-\u00A0key'), 'fake-key');
   });
 }

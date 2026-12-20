@@ -1,9 +1,6 @@
-/// Removes whitespace, line breaks, control and zero-width characters that a
-/// paste can add. API keys never contain them.
-String cleanApiKey(String raw) => raw.replaceAll(
-  RegExp(r'[\s\x00-\x1F\x7F\u00A0\u00AD\u200B-\u200F\u202A-\u202E\u2060\uFEFF]'),
-  '',
-);
+/// Keeps printable ASCII only: a paste can add spaces, line breaks, zero-width
+/// or Thai characters, which API keys never contain.
+String cleanApiKey(String raw) => raw.replaceAll(RegExp(r'[^\x21-\x7E]'), '');
 
 /// AI 厂商配置数据模型
 ///
