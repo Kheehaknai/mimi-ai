@@ -173,4 +173,18 @@ void main() {
       expect(team.toSet().length, team.length);
     });
   });
+
+  group('quick-start cards match personas', () {
+    test('tcas can outline a portfolio without inventing criteria', () {
+      final t = persona('tcas');
+      expect(t, contains('พอร์ตโฟลิโอ'));
+      expect(t, contains('ห้ามบอกว่าคณะใดต้องการอะไร'));
+    });
+
+    test('video states what to do when length does not fit a template', () {
+      final t = persona('video');
+      expect(t, contains('ไม่ตรงเทมเพลต'));
+      expect(t, contains('ห้ามเขียนว่าเรนเดอร์ได้ตามความยาวที่ขอ'));
+    });
+  });
 }
