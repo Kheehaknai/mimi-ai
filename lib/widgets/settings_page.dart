@@ -294,7 +294,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
       ),
       body: ListView(
-        physics: const BouncingScrollPhysics(),
+        physics: const ClampingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: SpaceToken.lg),
         children: [
           const SizedBox(height: SpaceToken.sm),

@@ -84,7 +84,7 @@ class _TtsSettingsPageState extends State<TtsSettingsPage> {
         ),
       ),
       body: ListView(
-        physics: const BouncingScrollPhysics(),
+        physics: const ClampingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: SpaceToken.lg),
         children: [
           const SizedBox(height: SpaceToken.sm),

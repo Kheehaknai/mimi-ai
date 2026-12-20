@@ -827,7 +827,8 @@ class _UserImagePreview extends StatelessWidget {
         elevation: 0,
       ),
       body: InteractiveViewer(
-        minScale: 0.5,
+        scaleEnabled: false,
+        minScale: 1.0,
         maxScale: 4.0,
         child: Center(
           child: Hero(

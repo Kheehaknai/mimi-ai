@@ -580,7 +580,8 @@ class _FullscreenImageState extends State<_FullscreenImage> {
         ],
       ),
       body: InteractiveViewer(
-        minScale: 0.5,
+        scaleEnabled: false,
+        minScale: 1.0,
         maxScale: 4.0,
         child: Center(
           child: Hero(tag: widget.heroTag, child: _buildImage()),

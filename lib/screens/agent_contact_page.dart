@@ -65,7 +65,7 @@ class _AgentContactPageState extends State<AgentContactPage> {
                   subtitle: AppLocalizations.of(context).contactEmptySubtitle,
                 )
               : ListView(
-                  physics: const BouncingScrollPhysics(),
+                  physics: const ClampingScrollPhysics(),
                   children: [
                 // 群聊入口
                 if (_groups.isNotEmpty) ...[

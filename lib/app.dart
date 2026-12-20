@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/locale_controller.dart';
 import 'core/agent_colors.dart';
+import 'core/app_scroll_behavior.dart';
 import 'core/design_tokens.dart';
 import 'core/service_locator.dart';
 import 'screens/main_shell.dart';
@@ -223,6 +224,8 @@ class _AppState extends State<App> {
         return const Locale('th');
       },
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const NoGlowNoBounceScrollBehavior(),
+      builder: clampTextScale,
       theme: buildAppTheme(Brightness.light),
       darkTheme: buildAppTheme(Brightness.dark),
       themeMode: _loaded ? _themeService.mode : ThemeMode.light,

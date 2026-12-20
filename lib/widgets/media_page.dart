@@ -57,7 +57,7 @@ class _MediaViewState extends State<MediaView> {
               subtitle: currentL10n().mediaEmptySubtitle,
             )
           : GridView.builder(
-              physics: const BouncingScrollPhysics(),
+              physics: const ClampingScrollPhysics(),
               padding: const EdgeInsets.all(16),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
@@ -308,7 +308,8 @@ class _MediaDetail extends StatelessWidget {
                     ),
                   )
                 : InteractiveViewer(
-                    minScale: 0.5,
+                    scaleEnabled: false,
+                    minScale: 1.0,
                     maxScale: 4.0,
                     child: Image.file(file, fit: BoxFit.contain),
                   ),

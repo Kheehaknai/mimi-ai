@@ -84,7 +84,7 @@ class _TokenUsagePageState extends State<TokenUsagePage> {
       body: entries.isEmpty
           ? _Empty(nc: nc)
           : ListView(
-              physics: const BouncingScrollPhysics(),
+              physics: const ClampingScrollPhysics(),
               padding: const EdgeInsets.symmetric(
                 horizontal: SpaceToken.lg,
                 vertical: SpaceToken.lg,

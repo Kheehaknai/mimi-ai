@@ -68,7 +68,7 @@ class _RemindersViewState extends State<RemindersView> {
               subtitle: currentL10n().remindersEmptySubtitle,
             )
           : ListView.builder(
-              physics: const BouncingScrollPhysics(),
+              physics: const ClampingScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               itemCount: _reminders.length,
               itemBuilder: (_, i) => _reminderCard(_reminders[i], nc),
