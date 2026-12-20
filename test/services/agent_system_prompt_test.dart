@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:personal_agent_app/core/studio_roster.dart';
 import 'package:personal_agent_app/models/agent.dart';
 import 'package:personal_agent_app/services/agent_system_prompt.dart';
 
@@ -76,5 +77,27 @@ void main() {
       expect(prompt, contains('<persona>'));
       expect(prompt, contains('你说话很简洁。'));
     });
+  });
+
+  test('coordinator with a QA member is told to delegate and review', () {
+    final qa = StudioRoster.qa.name;
+    String build({required bool coordinator, required List<String> names}) =>
+        buildAgentSystemPrompt(
+          Agent(id: 'a', name: 'A', role: 'r', isCoordinator: coordinator),
+          memberNames: names,
+          memberRoles: const {},
+          isGroupChat: true,
+        );
+    final prompt = build(coordinator: true, names: ['A', qa]);
+    expect(prompt, contains('<final_check>'));
+    expect(prompt, contains('delegate the review to "$qa"'));
+    expect(
+      build(coordinator: true, names: ['A', 'B']),
+      isNot(contains('<final_check>')),
+    );
+    expect(
+      build(coordinator: false, names: ['A', qa]),
+      isNot(contains('<final_check>')),
+    );
   });
 }

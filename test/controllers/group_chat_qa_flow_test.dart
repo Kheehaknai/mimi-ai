@@ -149,6 +149,7 @@ void main() {
     expect(script.bodies[3], contains('DRAFT-ONE'));
     expect(script.bodies[7], contains('DRAFT-TWO'));
     expect(script.bodies[7], isNot(contains('DRAFT-ONE')));
+    expect(script.bodies[2], contains('Not reviewed yet'));
     // The coordinator is told the verdict.
     expect(script.bodies[4], contains('QA verdict: FAIL'));
     expect(script.bodies[8], contains('QA verdict: PASS'));

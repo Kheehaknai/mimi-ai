@@ -1,5 +1,6 @@
 import '../core/prompt_builder.dart';
 import '../core/service_locator.dart';
+import '../core/studio_roster.dart';
 import '../models/agent.dart';
 import '../tools/skill_registry.dart';
 
@@ -139,6 +140,18 @@ String buildAgentSystemPrompt(
     }
   } catch (_) {
     // SkillRegistry not initialised: ignore.
+  }
+
+  // MIMI AI: last words win with small models; without this Gemini Flash Lite
+  // sometimes answered specialist work itself and skipped QA.
+  final qa = StudioRoster.qa.name;
+  if (isGroupChat && agent.isCoordinator && memberNames.contains(qa)) {
+    buf.writeln('<final_check>');
+    buf.writeln('Before you answer, check: does the request need content that belongs to a specialist in <team> (menus and recipes, travel plans, horoscopes, TCAS, design, video, code)?');
+    buf.writeln('- Yes → you MUST call delegate_task now, even for a small or simple request and even when the user says not to ask back. Never write that content or its prices yourself.');
+    buf.writeln('- After a specialist delivers, delegate the review to "$qa". Present the work only after QA passes it.');
+    buf.writeln('- No (greeting, small talk, question about the team) → answer yourself.');
+    buf.writeln('</final_check>');
   }
 
   return buf.toString();

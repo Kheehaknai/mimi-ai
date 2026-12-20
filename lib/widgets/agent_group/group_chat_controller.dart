@@ -599,6 +599,11 @@ class GroupChatController extends ChangeNotifier {
       if (isQa) {
         return '$childText\n\n[System] The QA review did not finish. Do not tell the user this work passed QA.';
       }
+      if (childText.isNotEmpty &&
+          childOutcome == ChildOutcome.ok &&
+          _byName.containsKey(StudioRoster.qa.name)) {
+        return '$childText\n\n[System] Not reviewed yet. When the work is complete, delegate the review to "${StudioRoster.qa.name}" before presenting it.';
+      }
       return childText.isNotEmpty ? childText : '(The sub-agent returned no text.)';
     } catch (_) {
       childOutcome ??= ChildOutcome.error;
