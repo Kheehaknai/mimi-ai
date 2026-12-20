@@ -7,7 +7,9 @@ import 'dart:ui' as ui;
 import 'package:personal_agent_app/office/office_characters.dart';
 import 'package:personal_agent_app/office/office_activities.dart';
 import 'package:personal_agent_app/office/office_crowd.dart';
+import 'package:personal_agent_app/office/office_flair.dart';
 import 'package:personal_agent_app/office/office_game.dart';
+import 'package:personal_agent_app/office/office_strings.dart';
 import 'package:personal_agent_app/office/office_layout.dart';
 import 'package:personal_agent_app/office/office_paths.dart';
 import 'package:personal_agent_app/office/office_screen.dart';
@@ -45,6 +47,7 @@ OfficeSnapshot _allStatuses() => OfficeSnapshot(
 
 void main() {
   seatedMotionTests();
+  flairTests();
   setUpAll(loadGoldenFonts);
   characterCloseUps();
 
@@ -789,6 +792,18 @@ class _NoCharacters extends OfficeCharacterPainter {
   @override
   void paint(Canvas canvas, String agentKey, AgentStatus? status, Rect box, CharacterPose pose,
       {double? walkPhase}) {}
+}
+
+void flairTests() {
+  group('flair (decoration)', () {
+    test('ARB has one Thai and one English line for every chat slot', () {
+      for (final s in [OfficeStrings.thai(), OfficeStrings.english()]) {
+        expect(s.flairChatLines.length, kFlairChatLineCount);
+        expect(s.flairChatLines.toSet().length, kFlairChatLineCount);
+        expect(s.flairChatLines.every((l) => l.trim().isNotEmpty), isTrue);
+      }
+    });
+  });
 }
 
 void seatedMotionTests() {

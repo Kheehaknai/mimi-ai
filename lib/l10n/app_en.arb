@@ -60,6 +60,36 @@
   },
   "officeCommandTeam": "Command the team",
   "settingsLanguage": "Language",
+  "officeFlairChat1": "Out of coffee again",
+  "officeFlairChat2": "This meeting could be a message",
+  "officeFlairChat3": "The bug looks cute today",
+  "officeFlairChat4": "Is it Friday yet?",
+  "officeFlairChat5": "Who hit refresh again?",
+  "officeFlairChat6": "Done… I think",
+  "officeTipWorking": "{name}: working on {task}",
+  "@officeTipWorking": {
+    "placeholders": {"name": {"type": "String"}, "task": {"type": "String"}}
+  },
+  "officeTipStatus": "{name}: {status}",
+  "@officeTipStatus": {
+    "placeholders": {"name": {"type": "String"}, "status": {"type": "String"}}
+  },
+  "officeTipIdle": "{name}: idle · {doing}",
+  "@officeTipIdle": {
+    "placeholders": {"name": {"type": "String"}, "doing": {"type": "String"}}
+  },
+  "officeTipSample": "Sample · {text}",
+  "@officeTipSample": {
+    "placeholders": {"text": {"type": "String"}}
+  },
+  "officeDoSitting": "resting at the desk",
+  "officeDoWalking": "walking around",
+  "officeDoSofa": "lying on the sofa",
+  "officeDoStool": "sitting on a pouf",
+  "officeDoCafeOrder": "ordering coffee",
+  "officeDoCafeTable": "sipping coffee",
+  "officeDoChat": "chatting",
+  "officeDoCarrying": "carrying a task over",
   "settingsLanguageSubtitle": "Choose the app display language",
   "languageThai": "ไทย",
   "languageEnglish": "English",

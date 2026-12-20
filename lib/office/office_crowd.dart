@@ -364,20 +364,25 @@ class OfficeCrowd {
   /// somebody else of the same group (a chat pair, two on the poufs, two at
   /// the cafe table): the UI shows a "..." bubble. It is a picture, not a
   /// real conversation.
-  bool isChatting(String key) {
+  bool isChatting(String key) => chatPartner(key) != null;
+
+  /// Roster key of whoever [key] is standing / sitting together with at an
+  /// activity spot (chat pair, two on the poufs, two at the cafe table), or
+  /// null when alone. Decoration only: it is a picture of talking.
+  String? chatPartner(String key) {
     final a = _actors[key];
     final cur = a?._cur;
-    if (a == null || cur == null || a.mode != ActorMode.atSpot) return false;
+    if (a == null || cur == null || a.mode != ActorMode.atSpot) return null;
     final group = _spotGroup(cur.node);
-    if (group == null) return false;
+    if (group == null) return null;
     for (final o in _actors.values) {
       if (o == a || o.mode != ActorMode.atSpot) continue;
       final oc = o._cur;
       if (oc != null && _spotGroup(oc.node) == group) {
-        if (cur.kind != ActivityKind.chat || a._partner == o.key) return true;
+        if (cur.kind != ActivityKind.chat || a._partner == o.key) return o.key;
       }
     }
-    return false;
+    return null;
   }
 
   String? _spotGroup(String node) {
