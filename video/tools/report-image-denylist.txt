@@ -1,0 +1,6 @@
+# รูปที่ห้ามอยู่ในเล่มรายงาน (หนึ่งบรรทัดต่อหนึ่ง regex เทียบกับ path แบบ / ) บรรทัดขึ้นต้น # คือหมายเหตุ
+golden
+05-onboarding-still-chinese
+night-04-chat
+night-08-model-settings
+cp1-chat-th-en-tool
