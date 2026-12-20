@@ -4,3 +4,7 @@ golden
 night-04-chat
 night-08-model-settings
 cp1-chat-th-en-tool
+17-about-credits-light
+23-about2-dark
+16-about-light
+22-about-dark
