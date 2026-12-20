@@ -42,6 +42,9 @@ class QaFlow {
     }
     b.write(
       '\n\nReview the work above itself, not only its description. '
+      'Judge it against the user\'s original request: check every hard limit '
+      '(budget, number of people, dates, must-have items) and add up the numbers. '
+      'If one limit is not met, the work fails, even when the work admits it. '
       'The first line must be exactly "ผลตรวจ: ผ่าน" or "ผลตรวจ: ไม่ผ่าน" '
       '(English work: "Result: pass" or "Result: fail"), then the reasons, '
       'what to fix, and "แผนกที่ต้องแก้: <exact team name>".',

@@ -30,6 +30,9 @@ class SearxngSearchTool extends AgentTool {
   );
 
   @override
+  bool get isConfigured => dotenv.isInitialized && _searxngBaseUrl.isNotEmpty;
+
+  @override
   Future<String> execute(Map<String, dynamic> args) async {
     final query = args['query'] as String?;
     if (query == null || query.isEmpty) return '错误: 请提供搜索关键词';

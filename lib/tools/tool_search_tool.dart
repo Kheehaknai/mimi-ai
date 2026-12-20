@@ -45,9 +45,6 @@ class ToolSearchTool extends AgentTool {
     }
 
     final matches = registry.searchDiscoverable(query);
-    if (matches.isEmpty && registry.has('delegate_task')) {
-      return 'No deferred tool matches "$query". Do not search again: if a team member can do this, call delegate_task directly.';
-    }
     if (matches.isEmpty) {
       return '未找到与 "$query" 匹配的延迟工具。';
     }

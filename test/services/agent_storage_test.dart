@@ -1,9 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_agent_app/core/studio_roster.dart';
 import 'package:personal_agent_app/models/agent.dart';
 import 'package:personal_agent_app/services/agent_group_storage.dart';
+import 'package:personal_agent_app/services/agent_prompt_history.dart';
 import 'package:personal_agent_app/services/agent_storage.dart';
 import 'package:personal_agent_app/services/storage/app_database.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -116,6 +118,42 @@ void main() {
       final first = await AgentStorage().loadAll();
       final second = await AgentStorage().loadAll();
       expect(second.map((a) => a.id).toSet(), first.map((a) => a.id).toSet());
+    });
+  });
+
+  group('persona refresh', () {
+    test('every current persona is fingerprinted', () {
+      for (final s in StudioRoster.all) {
+        final fp = promptFingerprint(
+          File('assets/agents/${s.key}.md').readAsStringSync(),
+        );
+        expect(shippedPromptFingerprints[s.key], contains(fp), reason: s.key);
+      }
+    });
+
+    test('old shipped prompt is updated, edited prompt is kept', () async {
+      final storage = AgentStorage();
+      final qa = (await storage.loadAll()).firstWhere(
+        (a) => a.name == StudioRoster.qa.name,
+      );
+      final current = qa.systemPrompt;
+
+      await storage.update(qa.copyWith(systemPrompt: 'my own prompt'));
+      final edited = (await AgentStorage().loadAll()).firstWhere(
+        (a) => a.id == qa.id,
+      );
+      expect(edited.systemPrompt, 'my own prompt');
+
+      final old = Process.runSync('git', [
+        'show',
+        '4b01320:assets/agents/qa.md',
+      ], stdoutEncoding: utf8);
+      if (old.exitCode != 0) return; // source without git history
+      await storage.update(qa.copyWith(systemPrompt: old.stdout as String));
+      final refreshed = (await AgentStorage().loadAll()).firstWhere(
+        (a) => a.id == qa.id,
+      );
+      expect(refreshed.systemPrompt, current);
     });
   });
 

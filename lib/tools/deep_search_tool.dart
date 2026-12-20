@@ -16,6 +16,11 @@ import 'deep_search_tool.g.dart';
 /// 并调用当前厂商的 LLM（[AIService.complete]）做子问题拆解与最终综合。
 /// 全程通过 [ToolProgressBus] 播整体进度，不触碰 delegate_task 阻塞内核。
 class DeepSearchTool extends AgentTool {
+  /// Needs at least one web search backend.
+  @override
+  bool get isConfigured =>
+      SearxngSearchTool().isConfigured || TavilySearchTool().isConfigured;
+
   @override
   String get name => 'deep_search';
 

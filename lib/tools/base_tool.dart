@@ -17,6 +17,11 @@ abstract class AgentTool {
   /// 是否只读工具（不修改用户数据）。Agent 群中非协调者 Agent 只能使用只读工具。
   bool get readOnly => true;
 
+  /// MIMI AI: false when the tool lacks required configuration (e.g. no API
+  /// key). Such tools are not offered to group agents, where a useless call
+  /// costs one request of the free quota.
+  bool get isConfigured => true;
+
   /// Execute the tool with parsed arguments
   Future<String> execute(Map<String, dynamic> args);
 
