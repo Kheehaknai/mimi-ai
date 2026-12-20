@@ -57,3 +57,5 @@ flutter:
     - assets/context/
     - assets/knowledge/
     - assets/office/
+    - assets/office/characters/
+    - assets/video/templates/
