@@ -2011,4 +2011,52 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get ttsNoChineseWarning =>
       'ยังไม่ได้ติดตั้งชุดเสียงภาษาจีน อาจอ่านข้อความภาษาจีนไม่ถูกต้อง โปรดติดตั้งที่ ตั้งค่าระบบ → เอาต์พุตการอ่านออกเสียง (เช่น Google TTS)';
+
+  @override
+  String get quickStartTitle => 'เริ่มงานด่วน';
+
+  @override
+  String get quickStartSubtitle =>
+      'แตะการ์ดเพื่อเติมข้อความตัวอย่างลงช่องพิมพ์ แก้ไขได้ แล้วกดส่งเอง';
+
+  @override
+  String get quickStartTripTitle => 'โปสเตอร์ทริปเที่ยว';
+
+  @override
+  String get quickStartTripDesc => 'วางแผนทริปสั้นๆ พร้อมออกแบบโปสเตอร์';
+
+  @override
+  String get quickStartTripPrompt =>
+      'ช่วยวางแผนทริปเชียงใหม่ 3 วัน 2 คืน สำหรับ 2 คน งบตัวอย่าง 8,000 บาท สไตล์สบายๆ และทำโปสเตอร์ทริปให้ด้วย';
+
+  @override
+  String get quickStartFortuneTitle => 'การ์ดดวงรายวัน';
+
+  @override
+  String get quickStartFortuneDesc => 'สนุกๆ เพื่อความบันเทิง การ์ดดวงประจำวัน';
+
+  @override
+  String get quickStartFortunePrompt =>
+      'ช่วยทำการ์ดดวงรายวันสนุกๆ สำหรับคนเกิดวันจันทร์ (เพื่อความบันเทิงเท่านั้น) มีสีมงคลและคำคมสั้นๆ';
+
+  @override
+  String get quickStartTcasTitle => 'พอร์ต TCAS';
+
+  @override
+  String get quickStartTcasDesc =>
+      'ร่างโครงพอร์ตโฟลิโอสำหรับสมัครเข้ามหาวิทยาลัย';
+
+  @override
+  String get quickStartTcasPrompt =>
+      'ช่วยร่างโครงพอร์ตโฟลิโอสำหรับสมัคร TCAS นักเรียนตัวอย่าง: มะลิ ม.6 สนใจสายออกแบบ มีผลงานโปสเตอร์ตัวอย่าง 3 ชิ้น และบอกด้วยว่าควรตรวจข้อมูลจากแหล่งทางการตรงไหน';
+
+  @override
+  String get quickStartClipTitle => 'คลิปสรุปทริป';
+
+  @override
+  String get quickStartClipDesc => 'สตอรี่บอร์ดสั้นๆ สำหรับคลิปสรุปทริป';
+
+  @override
+  String get quickStartClipPrompt =>
+      'ช่วยเขียนสตอรี่บอร์ดคลิปสรุปทริปเชียงใหม่ตัวอย่างความยาว 30 วินาที 5 ฉาก พร้อมข้อความบนจอ';
 }
