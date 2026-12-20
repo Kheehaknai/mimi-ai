@@ -3793,6 +3793,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open-source libraries used by the app are listed under \"View open-source licenses\".'**
   String get aboutCreditsLibraries;
+
+  /// No description provided for @agentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents'**
+  String get agentsTitle;
+
+  /// No description provided for @navChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats'**
+  String get navChats;
 }
 
 class _AppLocalizationsDelegate

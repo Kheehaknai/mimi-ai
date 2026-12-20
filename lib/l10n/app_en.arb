@@ -1220,5 +1220,7 @@
   "aboutSectionCredits": "Credits",
   "aboutCreditsDweis": "MIMI AI is derived from the DWeis project, licensed under the MIT License. Copyright (c) 2026 3d-jq.",
   "aboutCreditsTerminal": "The terminal sandbox module (operit_terminal) is adapted from Operit under LGPL-3.0 and bundles busybox (GPL-2.0), proot (GPL-2.0-or-later) and bash (GPL-3.0-or-later). Source code: https://github.com/3d-jq/personal-agent-app (folder android/operit_terminal).",
-  "aboutCreditsLibraries": "Open-source libraries used by the app are listed under \"View open-source licenses\"."
+  "aboutCreditsLibraries": "Open-source libraries used by the app are listed under \"View open-source licenses\".",
+  "agentsTitle": "Agents",
+  "navChats": "Chats"
 }

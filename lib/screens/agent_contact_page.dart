@@ -48,7 +48,7 @@ class _AgentContactPageState extends State<AgentContactPage> {
     return Scaffold(
       backgroundColor: nc.background,
       appBar: AppTopBar(
-        title: 'Agent',
+        title: AppLocalizations.of(context).agentsTitle,
         actions: [
           IconButton(
             icon: Icon(Icons.add_circle_outline, color: nc.textPrimary),
@@ -78,7 +78,7 @@ class _AgentContactPageState extends State<AgentContactPage> {
                   Divider(height: 0.5, thickness: 0.5, color: nc.divider, indent: SpaceToken.lg),
                 ],
                 // Agent 列表
-                SectionHeader(title: 'Agent', nc: nc, count: _agents.length),
+                SectionHeader(title: AppLocalizations.of(context).agentsTitle, nc: nc, count: _agents.length),
                 ..._agents.map((a) => _AgentTile(
                   agent: a,
                   nc: nc,
