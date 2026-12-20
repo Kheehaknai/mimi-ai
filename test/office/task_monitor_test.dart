@@ -124,7 +124,10 @@ void main() {
     test('maps uuid statuses to roster keys through tasks and coordinator', () {
       final snap = OfficeSnapshot.fromHub(_realHub());
       expect(snap.isMock, isFalse);
-      expect(snap.statusByKey['serve'], AgentStatus.idle);
+      // QA is still running, so the coordinator waits for the team (it is
+      // reported idle by the controller in this fixture) — not idle.
+      expect(snap.coordinatorWaiting, isTrue);
+      expect(snap.statusByKey['serve'], AgentStatus.thinking);
       expect(snap.statusByKey['travel'], AgentStatus.replied);
       expect(snap.statusByKey['graphic'], AgentStatus.error);
       expect(snap.statusByKey['qa'], AgentStatus.thinking);

@@ -494,6 +494,24 @@ abstract class AppLocalizations {
   /// **'carrying a task over'**
   String get officeDoCarrying;
 
+  /// No description provided for @officeWaitingTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the team'**
+  String get officeWaitingTeam;
+
+  /// No description provided for @officeTipWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: waiting for the team'**
+  String officeTipWaiting(String name);
+
+  /// No description provided for @officeTipWaitingRework.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: waiting for the team · sent back #{round}'**
+  String officeTipWaitingRework(String name, int round);
+
   /// No description provided for @settingsLanguageSubtitle.
   ///
   /// In en, this message translates to:

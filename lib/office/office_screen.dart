@@ -332,7 +332,7 @@ class _OfficeViewState extends State<OfficeView> {
                   task.state == TaskState.running ? s.currentTask : s.lastTask,
                   style: Theme.of(context).textTheme.labelLarge,
                 ),
-                Text('${s.taskState(task.state)} · ${task.brief}'),
+                Text('${s.taskState(task.state)} · ${task.displayBrief}'),
                 if (task.resultPreview != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),

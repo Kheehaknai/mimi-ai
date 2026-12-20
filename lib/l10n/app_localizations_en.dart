@@ -222,6 +222,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get officeDoCarrying => 'carrying a task over';
 
   @override
+  String get officeWaitingTeam => 'Waiting for the team';
+
+  @override
+  String officeTipWaiting(String name) {
+    return '$name: waiting for the team';
+  }
+
+  @override
+  String officeTipWaitingRework(String name, int round) {
+    return '$name: waiting for the team · sent back #$round';
+  }
+
+  @override
   String get settingsLanguageSubtitle => 'Choose the app display language';
 
   @override

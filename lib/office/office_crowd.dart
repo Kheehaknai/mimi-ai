@@ -205,7 +205,7 @@ class OfficeCrowd {
       if (t.state != TaskState.running) continue;
       final to = StudioRoster.byName(t.agentName);
       if (to == null || to.key == StudioRoster.serve.key) continue;
-      _deliveries.add(_Delivery(to, t.brief));
+      _deliveries.add(_Delivery(to, t.displayBrief));
     }
   }
 

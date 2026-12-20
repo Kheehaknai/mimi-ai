@@ -14,10 +14,21 @@ class OfficeSnapshot {
   final Map<String, AgentStatus> statusByKey;
   final bool isMock;
 
+  /// True while the coordinator (น้องเสิร์ฟใจ) is waiting for the team: some
+  /// other agent still has a running or queued task from the hub. Derived
+  /// from real tasks only; the coordinator then counts as working, never idle.
+  final bool coordinatorWaiting;
+
+  /// While waiting: how many times the work was sent back so far (0 = none).
+  /// From the real `attempt` numbers of the hub tasks.
+  final int reworkRound;
+
   const OfficeSnapshot({
     required this.tasks,
     required this.statusByKey,
     this.isMock = false,
+    this.coordinatorWaiting = false,
+    this.reworkRound = 0,
   });
 
   /// The hub reports statuses by agent uuid. `hub.agentNames` maps every group
@@ -38,7 +49,41 @@ class OfficeSnapshot {
       final spec = StudioRoster.byName(nameById[id] ?? '');
       if (spec != null) byKey[spec.key] = status;
     });
-    return OfficeSnapshot(tasks: tasks, statusByKey: byKey);
+    // The coordinator only reports "thinking" while its own request is in
+    // flight. Whenever a delegated task is still running or queued it is in
+    // fact waiting for the team: show that, not idle / replied.
+    final open = tasks
+        .where((t) =>
+            (t.state == TaskState.running || t.state == TaskState.queued) &&
+            t.agentName != StudioRoster.serve.name)
+        .toList();
+    var rework = 0;
+    for (final r in open) {
+      var round = r.attempt - 1;
+      if (r.agentName == StudioRoster.qa.name) {
+        // QA is reviewing: the round is that of the work it reviews.
+        final work = tasks.where((t) =>
+            t.groupId == r.groupId &&
+            t.agentName != StudioRoster.qa.name &&
+            t.agentName != StudioRoster.serve.name &&
+            !t.createdAt.isAfter(r.createdAt));
+        if (work.isNotEmpty) round = work.last.attempt - 1;
+      }
+      if (round > rework) rework = round;
+    }
+    final waiting = open.isNotEmpty;
+    if (waiting) {
+      final s = byKey[StudioRoster.serve.key];
+      if (s == null || s == AgentStatus.idle || s == AgentStatus.replied) {
+        byKey[StudioRoster.serve.key] = AgentStatus.thinking;
+      }
+    }
+    return OfficeSnapshot(
+      tasks: tasks,
+      statusByKey: byKey,
+      coordinatorWaiting: waiting,
+      reworkRound: rework,
+    );
   }
 
   /// Sample data for an empty hub. Always `isMock == true`; never written to

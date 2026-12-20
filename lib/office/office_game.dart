@@ -194,7 +194,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     final origin = vp.toScreen(Offset.zero);
     final running = <String, String>{
       for (final t in g.snapshot.tasks)
-        if (t.state == TaskState.running) t.agentName: t.brief,
+        if (t.state == TaskState.running) t.agentName: t.displayBrief,
     };
     final seated = [
       for (final s in OfficeLayout.seats)
