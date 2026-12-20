@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_router.dart';
 import '../core/agent_colors.dart';
 import '../core/design_tokens.dart';
 import '../l10n/app_localizations.dart';
@@ -12,7 +13,7 @@ enum MainTab { office, teamTasks, chat }
 
 /// Tab shown when the app opens. Change this one constant to switch the
 /// start page (planned: [MainTab.office] in the final polish round).
-const MainTab kDefaultMainTab = MainTab.chat;
+const MainTab kDefaultMainTab = MainTab.office;
 
 /// MIMI AI home: three bottom tabs — Office, Team tasks (Task Monitor), Chat.
 ///
@@ -54,7 +55,10 @@ class _MainShellState extends State<MainShell> {
     if (!_visited.contains(tab)) return const SizedBox.shrink();
     return switch (tab) {
       MainTab.office =>
-        widget.officeBuilder?.call(context) ?? const OfficeScreen(),
+        widget.officeBuilder?.call(context) ??
+            OfficeScreen(
+              onCommandTeam: () => AppRouter.toStudioGroupChat(context),
+            ),
       MainTab.teamTasks =>
         widget.teamTasksBuilder?.call(context) ?? const TaskMonitorScreen(),
       MainTab.chat => widget.chatBuilder?.call(context) ?? const ChatScreen(),
