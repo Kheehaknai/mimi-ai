@@ -21,8 +21,13 @@ String officeTipText({
     (t) => t.state == TaskState.running && t.agentName == spec.name,
   );
   String text;
-  if (running.isNotEmpty) {
-    var brief = running.first.brief.replaceAll('\n', ' ').trim();
+  if (spec.key == StudioRoster.serve.key && snapshot.coordinatorWaiting) {
+    // Real: some delegated task of the team is still open.
+    text = snapshot.reworkRound > 0
+        ? s.l.officeTipWaitingRework(spec.name, snapshot.reworkRound)
+        : s.l.officeTipWaiting(spec.name);
+  } else if (running.isNotEmpty) {
+    var brief = running.first.displayBrief.replaceAll('\n', ' ').trim();
     if (brief.length > 26) brief = '${brief.substring(0, 26)}…';
     text = s.l.officeTipWorking(spec.name, brief);
   } else if (status != null && status != AgentStatus.idle) {

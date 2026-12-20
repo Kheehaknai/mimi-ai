@@ -90,6 +90,15 @@
   "officeDoCafeTable": "sipping coffee",
   "officeDoChat": "chatting",
   "officeDoCarrying": "carrying a task over",
+  "officeWaitingTeam": "Waiting for the team",
+  "officeTipWaiting": "{name}: waiting for the team",
+  "@officeTipWaiting": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "officeTipWaitingRework": "{name}: waiting for the team · sent back #{round}",
+  "@officeTipWaitingRework": {
+    "placeholders": {"name": {"type": "String"}, "round": {"type": "int"}}
+  },
   "settingsLanguageSubtitle": "Choose the app display language",
   "languageThai": "ไทย",
   "languageEnglish": "English",

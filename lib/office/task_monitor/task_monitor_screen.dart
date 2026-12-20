@@ -81,7 +81,12 @@ class TaskMonitorView extends StatelessWidget {
           runSpacing: 8,
           children: [
             for (final spec in StudioRoster.all)
-              _AgentChip(spec: spec, status: snapshot.statusByKey[spec.key], s: s),
+              _AgentChip(
+                spec: spec,
+                status: snapshot.statusByKey[spec.key],
+                s: s,
+                waiting: spec.key == StudioRoster.serve.key && snapshot.coordinatorWaiting,
+              ),
           ],
         ),
         const SizedBox(height: 16),
@@ -146,7 +151,13 @@ class _AgentChip extends StatelessWidget {
   final StudioAgentSpec spec;
   final AgentStatus? status;
   final OfficeStrings s;
-  const _AgentChip({required this.spec, required this.status, required this.s});
+  final bool waiting;
+  const _AgentChip({
+    required this.spec,
+    required this.status,
+    required this.s,
+    this.waiting = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -169,7 +180,7 @@ class _AgentChip extends StatelessWidget {
           const SizedBox(width: 6),
           Flexible(
             child: Text(
-              '${spec.name} · ${status == null ? s.statusUnknown : s.agentStatus(status!)}',
+              '${spec.name} · ${waiting ? s.l.officeWaitingTeam : (status == null ? s.statusUnknown : s.agentStatus(status!))}',
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -235,7 +246,7 @@ class _TaskCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
-            Text(task.brief, maxLines: 3, overflow: TextOverflow.ellipsis),
+            Text(task.displayBrief, maxLines: 3, overflow: TextOverflow.ellipsis),
             const SizedBox(height: 6),
             Wrap(
               spacing: 12,

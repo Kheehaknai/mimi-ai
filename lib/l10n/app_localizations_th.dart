@@ -222,6 +222,19 @@ class AppLocalizationsTh extends AppLocalizations {
   String get officeDoCarrying => 'กำลังเดินส่งงาน';
 
   @override
+  String get officeWaitingTeam => 'รอทีม';
+
+  @override
+  String officeTipWaiting(String name) {
+    return '$name: รอทีม';
+  }
+
+  @override
+  String officeTipWaitingRework(String name, int round) {
+    return '$name: รอทีม · ตีกลับครั้งที่ $round';
+  }
+
+  @override
   String get settingsLanguageSubtitle => 'เลือกภาษาที่ใช้แสดงในแอป';
 
   @override

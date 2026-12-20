@@ -543,6 +543,10 @@ class GroupChatController extends ChangeNotifier {
       agentName: child.name,
       brief: brief,
       attempt: isQa ? 1 : _qa.attemptOf(child.name),
+      userRequest: _messages.lastWhere(
+        (m) => m.isUser,
+        orElse: () => ChatMessage(text: '', isUser: true),
+      ).text,
     );
     ChildOutcome? childOutcome;
     String? childResult;
