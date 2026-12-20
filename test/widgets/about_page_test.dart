@@ -36,4 +36,10 @@ void main() {
       });
     }
   }
+
+  testWidgets('About build label is not the stale 2024 value', (tester) async {
+    await _pump(tester, const Locale('th'), AgentColors.light());
+    expect(find.text('2024.01'), findsNothing);
+    expect(find.text('2026.12'), findsOneWidget);
+  });
 }
