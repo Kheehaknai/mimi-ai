@@ -16,10 +16,46 @@ class QaFlow {
   final Map<String, String> _pending = {};
   final Map<String, int> _fails = {};
 
+  /// Newest work per specialist, kept after a review for the rework brief.
+  final Map<String, String> _latest = {};
+  List<String> _sendBack = const [];
+  bool _autoReworkUsed = false;
+
   void reset() {
     _pending.clear();
     _fails.clear();
+    _latest.clear();
+    _sendBack = const [];
+    _autoReworkUsed = false;
   }
+
+  bool get hasUnreviewedWork => _pending.isNotEmpty;
+
+  /// Specialists the app itself sends back after the first rejection of a user
+  /// message; empty afterwards. Small models tend to report the failure instead
+  /// of delegating again, so the first rework does not depend on them.
+  List<String> takeAutoRework() {
+    final names = _sendBack;
+    _sendBack = const [];
+    if (_autoReworkUsed || names.isEmpty) return const [];
+    _autoReworkUsed = true;
+    return names;
+  }
+
+  /// Brief for [agent] after QA rejected its work with [review].
+  String reworkBrief(String agent, String review) =>
+      'QA rejected your work. Fix every point and return the complete corrected '
+      'work, not only the changes. If a requirement cannot be met in reality, say '
+      'so plainly and offer the closest option that keeps the hard limits; never '
+      'invent prices or facts to make it fit.\n\n'
+      '<previous_work>\n${_latest[agent] ?? '(missing)'}\n</previous_work>\n\n'
+      '<qa_review>\n$review\n</qa_review>';
+
+  /// Newest work of [agents] for the coordinator, which only sees QA's answer.
+  String latestWork(Iterable<String> agents) => [
+    for (final a in agents)
+      if (_latest[a] != null) '<work agent="$a">\n${_latest[a]}\n</work>',
+  ].join('\n\n');
 
   /// 1 = first try, 2+ = rework after QA rejected it.
   int attemptOf(String agent) => (_fails[agent] ?? 0) + 1;
@@ -28,7 +64,9 @@ class QaFlow {
 
   /// Remembers finished work that QA has not seen yet (newest version wins).
   void recordWork(String agent, String text) {
-    if (text.trim().isNotEmpty) _pending[agent] = text.trim();
+    if (text.trim().isEmpty) return;
+    _pending[agent] = text.trim();
+    _latest[agent] = text.trim();
   }
 
   /// The coordinator's brief plus the actual work and the verdict format.
@@ -56,6 +94,7 @@ class QaFlow {
   /// Returns the note to append for the coordinator.
   String applyReview(String text, Iterable<String> specialists) {
     final verdict = parseVerdict(text);
+    _sendBack = const [];
     switch (verdict) {
       case null:
         return '[System] QA gave no clear verdict. Do not tell the user this work passed QA.';
@@ -75,6 +114,10 @@ class QaFlow {
         for (final t in targets) {
           _fails[t] = (_fails[t] ?? 0) + 1;
         }
+        _sendBack = [
+          for (final t in targets)
+            if (_latest[t] != null && !isReworkExhausted(t)) t,
+        ];
         final lines = [
           for (final t in targets)
             isReworkExhausted(t)
