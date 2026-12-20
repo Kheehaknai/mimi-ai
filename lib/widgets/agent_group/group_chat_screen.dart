@@ -378,7 +378,7 @@ class _GroupChatScreenState extends State<GroupChatScreen>
                               )
                             : ListView.builder(
                                 controller: _scrollCtrl,
-                                physics: const BouncingScrollPhysics(),
+                                physics: const ClampingScrollPhysics(),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: SpaceToken.md,
                                   vertical: SpaceToken.md,

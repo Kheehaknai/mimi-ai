@@ -91,7 +91,7 @@ class _NotesPageState extends State<NotesPage> {
               subtitle: currentL10n().notesEmptySubtitle,
             )
           : ListView.builder(
-              physics: const BouncingScrollPhysics(),
+              physics: const ClampingScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: SpaceToken.lg, vertical: SpaceToken.sm),
               itemCount: _notes.length,
               itemBuilder: (_, i) {

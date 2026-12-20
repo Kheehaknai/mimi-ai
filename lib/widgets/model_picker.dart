@@ -243,7 +243,7 @@ class _ModelPickBodyState extends State<_ModelPickBody> {
       children: [
         Expanded(
           child: ListView(
-            physics: const BouncingScrollPhysics(),
+            physics: const ClampingScrollPhysics(),
             children: [
               ..._models.map((m) {
                 final sel = m == _current;

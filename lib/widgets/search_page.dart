@@ -117,7 +117,7 @@ class _SearchPageState extends State<SearchPage> {
               title: _loaded ? currentL10n().searchNoResults : currentL10n().searchSearching,
             )
           : ListView.builder(
-              physics: const BouncingScrollPhysics(),
+              physics: const ClampingScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               itemCount: _results.length,
               itemBuilder: (_, i) {

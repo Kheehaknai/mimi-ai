@@ -122,7 +122,7 @@ class _MessageListPageState extends State<MessageListPage> {
                   onRefresh: _load,
                   child: ListView.builder(
                     physics: const AlwaysScrollableScrollPhysics(
-                      parent: BouncingScrollPhysics(),
+                      parent: ClampingScrollPhysics(),
                     ),
                     itemCount: _items.length,
                     itemBuilder: (context, index) {

@@ -274,7 +274,7 @@ class _ModelSettingsViewState extends State<ModelSettingsView> {
         title: AppLocalizations.of(context).modelTitle,
       ),
       body: ListView(
-        physics: const BouncingScrollPhysics(),
+        physics: const ClampingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 16),
         children: [
           const SizedBox(height: 8),

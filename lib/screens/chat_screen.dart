@@ -539,7 +539,7 @@ class _MessageList extends StatelessWidget {
         final itemCount = visible.length + (hasOlder ? 1 : 0) + (hasNewer ? 1 : 0);
         return ListView.builder(
             controller: scrollController,
-          physics: const BouncingScrollPhysics(),
+          physics: const ClampingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
           itemCount: itemCount,
           cacheExtent: 4000, // 放大缓存窗口：视口外保留 4000px 气泡，滚回不重建
