@@ -1,9 +1,11 @@
 import 'dart:math' as math;
+import 'dart:ui' show Rect;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_agent_app/core/studio_roster.dart';
 import 'package:personal_agent_app/office/office_activities.dart';
 import 'package:personal_agent_app/office/office_crowd.dart';
+import 'package:personal_agent_app/office/office_layout.dart';
 import 'package:personal_agent_app/office/office_paths.dart';
 import 'package:personal_agent_app/office/office_snapshot.dart';
 import 'package:personal_agent_app/services/agent_activity_hub.dart';
@@ -677,6 +679,28 @@ void main() {
       sw.stop();
       // 10 minutes of simulated time well under a second of CPU
       expect(sw.elapsedMilliseconds, lessThan(2000));
+    });
+  });
+
+  group('sofa', () {
+    test('lying bodies are flat inside the seat cushion and do not overlap', () {
+      const w = OfficeLayout.figureSize * OfficeLayout.imageW; // standing height
+      final rects = <Rect>[];
+      for (final s in OfficeActivities.spots.where((s) => s.kind == ActivityKind.sofa)) {
+        final feet = OfficeActivities.nodes[s.node]!;
+        // Turned 90° about the middle of the body: a w-long, ~0.35 w-thick
+        // slab centred half a figure above the feet.
+        final c = feet.translate(0, -w / 2);
+        final body = Rect.fromCenter(center: c, width: w, height: w * 0.35);
+        expect(OfficeActivities.sofaCushion.contains(body.topLeft), isTrue, reason: '${s.node} $body');
+        expect(OfficeActivities.sofaCushion.contains(body.bottomRight), isTrue, reason: '${s.node} $body');
+        for (final o in rects) {
+          expect(o.overlaps(body), isFalse, reason: '${s.node} overlaps another sleeper');
+        }
+        rects.add(body);
+      }
+      expect(rects.length, 2);
+      expect(OfficeActivities.lieAngle, closeTo(math.pi / 2, 1e-9));
     });
   });
 }

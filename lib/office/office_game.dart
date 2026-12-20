@@ -336,10 +336,12 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     if (activity == ActivityKind.sofa) {
       // Lying on the sofa: turned onto its side, head to one side.
       final headRight = OfficeLayout.seats.indexOf(seat).isEven;
+      // Turned exactly 90° about the middle of the body, so the body lies flat
+      // on the cushion with its centre at the spot (feet y − half a figure).
       canvas
-        ..translate(0, -w * 0.38)
+        ..translate(0, -w * 0.5)
         ..rotate(headRight ? OfficeActivities.lieAngle : -OfficeActivities.lieAngle)
-        ..translate(0, w * 0.38);
+        ..translate(0, w * 0.5);
     } else {
       canvas
         ..rotate(tilt)
@@ -375,13 +377,16 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     );
   }
 
+  double _spotTagDy(OfficeActor a) =>
+      a.mode == ActorMode.atSpot ? (OfficeActivities.tagDy[a.spotNode] ?? 0) : 0;
+
   /// Top of the head in picture pixels (seated, standing or lying).
   Offset _headTopImg(SeatSpec seat) {
     final actor = game.crowd.actor(seat.agent);
     final w = seat.sizePx;
     if (actor.sitting && !seat.stands) return Offset(seat.sitFeet.dx, seat.sitFeet.dy - w);
     final lying = actor.mode == ActorMode.atSpot && actor.activity == ActivityKind.sofa;
-    return actor.pos.translate(0, lying ? -w * 0.62 : -w);
+    return actor.pos.translate(0, lying ? -w * 0.7 : -w);
   }
 
   /// Screen rectangle of the status bubble above [seat]'s head, or null when
@@ -448,7 +453,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     final isRunning = running.containsKey(spec.name);
     if (vp.zoom >= OfficeGame.nameZoom || isRunning || carrying) {
       final base = vp.toScreen(feetImg);
-      _pill(canvas, spec.name, Offset(base.dx, base.dy + 6 + seat.tagDy),
+      _pill(canvas, spec.name, Offset(base.dx, base.dy + 6 + seat.tagDy + _spotTagDy(actor)),
           fill: OfficePalette.nameTagFill,
           border: color,
           textColor: OfficePalette.nameTagText,
@@ -459,7 +464,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
       if (brief != null) {
         var text = brief.replaceAll('\n', ' ');
         if (text.length > 26) text = '${text.substring(0, 26)}…';
-        _pill(canvas, text, Offset(base.dx, base.dy + 26 + seat.tagDy),
+        _pill(canvas, text, Offset(base.dx, base.dy + 26 + seat.tagDy + _spotTagDy(actor)),
             fill: OfficePalette.nameTagFill,
             border: OfficePalette.task(TaskState.running),
             textColor: OfficePalette.briefTagText,
