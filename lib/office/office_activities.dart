@@ -69,7 +69,15 @@ class OfficeActivities {
   static const double chatWaitLimit = 25;
 
   /// Kinds where the (non-mirrored) figure lies down instead of standing.
-  static const double lieAngle = 1.48; // radians, about 85°
+  static const double lieAngle = 1.5707963267948966; // exactly 90°, lying flat
+
+  /// The sofa's seat cushion (picture pixels). A lying figure's whole body,
+  /// turned flat, must lie inside it (checked by a test).
+  static const Rect sofaCushion = Rect.fromLTRB(228, 452, 408, 516);
+
+  /// Extra pixels the name tag hangs lower at a spot, so two neighbours' tags
+  /// do not cover each other.
+  static const Map<String, double> tagDy = {'act_sofa2': 24};
 
   /// Characters that hold something in one hand (crystal ball, magnifier,
   /// camera) are never mirrored, so the item stays in the same hand.
@@ -107,8 +115,8 @@ class OfficeActivities {
     'cf1': Offset(345, 1168),
     'hE': Offset(890, 548),
     // spots (feet; allowed to be on furniture: sofa, pouf, table)
-    'act_sofa1': Offset(365, 470),
-    'act_sofa2': Offset(290, 470),
+    'act_sofa1': Offset(362, 514),
+    'act_sofa2': Offset(278, 514),
     'act_stoolL': Offset(222, 552),
     'act_stoolR': Offset(425, 592),
     'act_cafeOrder': Offset(345, 1143),

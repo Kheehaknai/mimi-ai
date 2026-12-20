@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:personal_agent_app/l10n/app_localizations.dart';
 import 'package:personal_agent_app/office/office_characters.dart';
 
 /// Flutter's test font (Ahem) draws every glyph as a square, so the golden
@@ -32,7 +33,10 @@ Widget testApp(Widget home, {Locale locale = const Locale('en'), bool fonts = fa
   return MaterialApp(
     locale: locale,
     supportedLocales: const [Locale('en'), Locale('th')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    localizationsDelegates: [
+      AppLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ],
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       useMaterial3: true,

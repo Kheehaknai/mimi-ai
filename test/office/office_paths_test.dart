@@ -134,4 +134,68 @@ void main() {
       expect(OfficePaths.route('seat_serve', 'nowhere'), isNull);
     });
   });
+
+  group('trips outside the building', () {
+    // Every agent's seat to every outdoor activity spot (cafe order, table,
+    // lobby chat, chalkboard stroll): the actual route, sampled every 3 px,
+    // must keep the feet clear of all walls and furniture (the lower wall of
+    // the bottom rooms is only passable through the corridors and doors).
+    const outdoor = ['act_cafeOrder', 'act_tableA', 'act_tableB', 'act_chatL1', 'act_chatL2', 'l_chalk', 'l_table'];
+
+    test('routes of all agents never cross a wall or furniture', () {
+      final bad = <String>{};
+      for (final seat in OfficeLayout.seats) {
+        for (final spot in outdoor) {
+          final ids = OfficePaths.route(OfficePaths.seatNode(seat.agent), spot);
+          expect(ids, isNotNull, reason: '${seat.agent} → $spot');
+          for (var i = 1; i < ids!.length; i++) {
+            final e = (ids[i - 1], ids[i]);
+            if (OfficePaths.isSitEdge(e) || OfficePaths.isSitEdge((e.$2, e.$1))) continue;
+            if (OfficePaths.isSpotEdge(e)) continue;
+            final a = OfficePaths.position(e.$1)!;
+            final b = OfficePaths.position(e.$2)!;
+            final n = ((b - a).distance / 3).ceil().clamp(1, 1000);
+            for (var k = 0; k <= n; k++) {
+              final p = Offset.lerp(a, b, k / n)!;
+              final feet = Rect.fromCenter(center: p, width: 18, height: 6);
+              for (final r in OfficePaths.obstacles) {
+                if (r.overlaps(feet)) bad.add('${seat.agent}→$spot at $p hits $r');
+              }
+            }
+          }
+        }
+      }
+      expect(bad, isEmpty, reason: bad.take(5).join('\n'));
+    });
+
+    test('food and TCAS leave through the corridors, not through the lower wall', () {
+      // The lower wall of the bottom rooms is y 936–1095 (see obstacles); the
+      // only gaps are the two corridors and the front door.
+      for (final who in ['food', 'tcas']) {
+        final ids = OfficePaths.route(OfficePaths.seatNode(who), 'act_cafeOrder')!;
+        final pts = [for (final id in ids) OfficePaths.position(id)!];
+        for (var i = 1; i < pts.length; i++) {
+          final a = pts[i - 1], b = pts[i];
+          if (a.dy < 936 && b.dy > 1095 || (a.dy - 1015) * (b.dy - 1015) < 0) {
+            // crossing the middle of the wall band: must be in a gap
+            final t = (1015 - a.dy) / (b.dy - a.dy);
+            final x = a.dx + (b.dx - a.dx) * t;
+            final inGap = (x - 451).abs() < 12 || (x - 788).abs() < 12 || (x - 617).abs() < 40;
+            expect(inGap, isTrue, reason: '$who crosses the wall at x=$x');
+          }
+        }
+      }
+    });
+
+    test('every activity spot is reachable and its last steps are short', () {
+      final home = OfficePaths.seatNode('serve');
+      for (final id in OfficePaths.nodes.keys.where((k) => k.startsWith('act_'))) {
+        expect(OfficePaths.route(home, id), isNotNull, reason: id);
+      }
+      for (final e in OfficePaths.edges.where(OfficePaths.isSpotEdge)) {
+        final d = (OfficePaths.position(e.$1)! - OfficePaths.position(e.$2)!).distance;
+        expect(d, lessThanOrEqualTo(140), reason: '${e.$1} → ${e.$2}');
+      }
+    });
+  });
 }
