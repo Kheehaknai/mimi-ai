@@ -15,6 +15,148 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTagline => 'Your Personal Multi-Agent Assistant';
 
   @override
+  String get officeTaskMonitorTitle => 'Task Monitor';
+
+  @override
+  String get officeTitle => 'Office';
+
+  @override
+  String get officeMockBadge => 'MOCK';
+
+  @override
+  String get officeMockBanner =>
+      'MOCK — sample data, not real tasks (the team has no tasks yet)';
+
+  @override
+  String get officeAgentsHeader => 'Team status';
+
+  @override
+  String get officeTasksHeader => 'Tasks';
+
+  @override
+  String get officeNoTasks => 'No tasks yet';
+
+  @override
+  String get officeStatusUnknown => 'Unknown';
+
+  @override
+  String get officeStarted => 'Started';
+
+  @override
+  String get officeFinished => 'Finished';
+
+  @override
+  String get officeDuration => 'Took';
+
+  @override
+  String get officeResult => 'Result';
+
+  @override
+  String get officeError => 'Error';
+
+  @override
+  String get officeRunning => 'running';
+
+  @override
+  String get officeRequests => 'AI requests';
+
+  @override
+  String get officeVerdictPass => 'QA passed';
+
+  @override
+  String get officeVerdictFail => 'QA failed';
+
+  @override
+  String officeRework(int count) {
+    return 'Sent back — rework #$count';
+  }
+
+  @override
+  String get officeAttempt => 'Attempt';
+
+  @override
+  String get officeCurrentTask => 'Current task';
+
+  @override
+  String get officeLastTask => 'Last task';
+
+  @override
+  String get officeNothingYet => 'No task yet';
+
+  @override
+  String get officeAgentIdle => 'Idle';
+
+  @override
+  String get officeAgentThinking => 'Thinking';
+
+  @override
+  String get officeAgentReplied => 'Replied';
+
+  @override
+  String get officeAgentError => 'Error';
+
+  @override
+  String get officeAgentTimeout => 'Timed out';
+
+  @override
+  String get officeAgentCancelled => 'Cancelled';
+
+  @override
+  String get officeTaskQueued => 'Queued';
+
+  @override
+  String get officeTaskRunning => 'Running';
+
+  @override
+  String get officeTaskDone => 'Done';
+
+  @override
+  String get officeTaskError => 'Error';
+
+  @override
+  String get officeTaskTimeout => 'Timed out';
+
+  @override
+  String get officeTaskCancelled => 'Cancelled';
+
+  @override
+  String get officeZoomIn => 'Zoom in';
+
+  @override
+  String get officeZoomOut => 'Zoom out';
+
+  @override
+  String get officeZoomFit => 'Fit to screen';
+
+  @override
+  String get officeGroupFront => 'Front office';
+
+  @override
+  String get officeGroupManagement => 'Management';
+
+  @override
+  String get officeGroupAdvisor => 'Advisors';
+
+  @override
+  String get officeGroupProduction => 'Production';
+
+  @override
+  String get officeGroupQuality => 'Quality';
+
+  @override
+  String officeDurationSeconds(int s) {
+    return '${s}s';
+  }
+
+  @override
+  String officeDurationMinutes(int m, int s) {
+    return '${m}m ${s}s';
+  }
+
+  @override
+  String get officeCommandTeam => 'Command the team';
+
+  @override
   String get settingsLanguage => 'Language';
 
   @override

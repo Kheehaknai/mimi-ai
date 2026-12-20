@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:personal_agent_app/office/office_characters.dart';
 import 'package:personal_agent_app/office/office_activities.dart';
 import 'package:personal_agent_app/office/office_crowd.dart';
+import 'package:personal_agent_app/office/office_game.dart';
 import 'package:personal_agent_app/office/office_layout.dart';
 import 'package:personal_agent_app/office/office_paths.dart';
 import 'package:personal_agent_app/office/office_screen.dart';
@@ -43,6 +44,7 @@ OfficeSnapshot _allStatuses() => OfficeSnapshot(
     );
 
 void main() {
+  seatedMotionTests();
   setUpAll(loadGoldenFonts);
   characterCloseUps();
 
@@ -141,6 +143,22 @@ void main() {
   });
 
   group('OfficeScreen', () {
+    testWidgets('command-team button only exists when wired, and calls back', (tester) async {
+      phone(tester);
+      await tester.pumpWidget(testApp(OfficeScreen(hub: AgentActivityHub())));
+      await tester.pump();
+      expect(find.byKey(const Key('office-command-team')), findsNothing);
+      var taps = 0;
+      await tester.pumpWidget(testApp(
+        OfficeScreen(hub: AgentActivityHub(), onCommandTeam: () => taps++),
+        locale: const Locale('th'),
+      ));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('สั่งงานทีม'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('office-command-team')));
+      expect(taps, 1);
+    });
+
     testWidgets('empty hub shows the MOCK banner', (tester) async {
       phone(tester);
       await tester.pumpWidget(testApp(OfficeScreen(hub: AgentActivityHub())));
@@ -763,4 +781,44 @@ class _NoCharacters extends OfficeCharacterPainter {
   @override
   void paint(Canvas canvas, String agentKey, AgentStatus? status, Rect box, CharacterPose pose,
       {double? walkPhase}) {}
+}
+
+void seatedMotionTests() {
+  group('seatedMotion: six statuses move differently', () {
+    ({double dx, double dy, double rot, double sy}) at(AgentStatus? s, double t) =>
+        OfficeGame.seatedMotion(s, t: t, clock: t, w: 100, seed: 0);
+
+    test('every status has its own signature over time', () {
+      final sigs = <String>{};
+      for (final s in [...AgentStatus.values, null]) {
+        final b = StringBuffer();
+        for (var i = 0; i < 40; i++) {
+          final m = at(s, i * 0.1);
+          b.write('${m.dx.toStringAsFixed(3)},${m.dy.toStringAsFixed(3)},'
+              '${m.rot.toStringAsFixed(3)};');
+        }
+        sigs.add(b.toString());
+      }
+      expect(sigs.length, AgentStatus.values.length + 1);
+    });
+
+    test('timeout slumps and cancelled droops without moving', () {
+      for (final s in [AgentStatus.timeout, AgentStatus.cancelled]) {
+        final a = at(s, 0.3), b = at(s, 2.9);
+        expect(a.dy, b.dy);
+        expect(a.rot, b.rot);
+        expect(a.dy, greaterThan(0));
+      }
+      expect(at(AgentStatus.timeout, 1).rot, greaterThan(0.1));
+    });
+
+    test('thinking bobs up, error shakes sideways, replied nods', () {
+      final up = [for (var i = 0; i < 30; i++) at(AgentStatus.thinking, i * 0.05).dy];
+      expect(up.any((d) => d < -0.5), isTrue);
+      final sh = [for (var i = 0; i < 30; i++) at(AgentStatus.error, i * 0.01).dx];
+      expect(sh.reduce(math.max) - sh.reduce(math.min), greaterThan(0.5));
+      final nod = [for (var i = 0; i < 40; i++) at(AgentStatus.replied, i * 0.1).dy];
+      expect(nod.any((d) => d < -0.5), isTrue);
+    });
+  });
 }

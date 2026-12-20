@@ -97,6 +97,57 @@ class OfficeGame extends FlameGame {
       crowd.update(dt);
     }
   }
+
+  /// Body language of a seated agent for each of the six statuses (and
+  /// unknown). Pure, so a test can check that every status moves differently:
+  ///  * idle – breathing and now and then a small turn of the head
+  ///  * thinking – bobs up and down quickly (working)
+  ///  * replied – nods once every few seconds
+  ///  * error – shakes sideways
+  ///  * timeout – slumped over the desk, not moving
+  ///  * cancelled – droops slightly and stays still (also drawn desaturated)
+  ///  * unknown – only slow breathing
+  static ({double dx, double dy, double rot, double sy}) seatedMotion(
+    AgentStatus? status, {
+    required double t,
+    required double clock,
+    required double w,
+    required double seed,
+    bool animate = true,
+  }) {
+    var dx = 0.0, dy = 0.0, rot = 0.0, sy = 1.0;
+    switch (status) {
+      case AgentStatus.timeout:
+        rot = 0.2;
+        dy = w * 0.04;
+      case AgentStatus.cancelled:
+        rot = -0.07;
+        dy = w * 0.02;
+      case _ when !animate:
+        break;
+      case AgentStatus.thinking:
+        sy = 1 + 0.012 * math.sin(t * 1.8);
+        dy = -math.sin(clock * 4 + seed).abs() * w * 0.03;
+      case AgentStatus.error:
+        sy = 1 + 0.012 * math.sin(t * 1.8);
+        dx = math.sin(clock * 30) * w * 0.012;
+      case AgentStatus.replied:
+        sy = 1 + 0.012 * math.sin(t * 1.8);
+        final p = (t % 4.0) / 0.6;
+        if (p < 1) {
+          dy = -math.sin(p * math.pi) * w * 0.03;
+          rot = math.sin(p * math.pi) * 0.05;
+        }
+      case null:
+        sy = 1 + 0.008 * math.sin(t * 1.2);
+      default: // idle
+        sy = 1 + 0.012 * math.sin(t * 1.8);
+        final period = 7 + (seed % 3);
+        final phase = t % period;
+        if (phase < 0.7) rot = math.sin(phase / 0.7 * math.pi) * 0.04;
+    }
+    return (dx: dx, dy: dy, rot: rot, sy: sy);
+  }
 }
 
 class _OfficeScene extends Component with HasGameReference<OfficeGame> {
@@ -257,23 +308,15 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
       Paint()..color = color.withValues(alpha: status == null ? 0.18 : 0.38),
     );
 
-    var dx = 0.0, dy = 0.0, rot = 0.0, sy = 1.0;
-    if (g.animate) {
-      // Breathing, and now and then a small turn of the head.
-      sy = 1 + 0.012 * math.sin(t * 1.8);
-      final period = 7 + (_offset(seat) % 3);
-      final phase = t % period;
-      if (phase < 0.7) rot = math.sin(phase / 0.7 * math.pi) * 0.04;
-      if (status == AgentStatus.thinking) {
-        dy = -math.sin(g.clock * 4 + _offset(seat)).abs() * w * 0.03;
-      } else if (status == AgentStatus.error) {
-        dx = math.sin(g.clock * 30) * w * 0.012;
-      }
-    }
-    if (status == AgentStatus.timeout) {
-      rot = 0.2; // slumped over the desk
-      dy += w * 0.04;
-    }
+    final m = OfficeGame.seatedMotion(
+      status,
+      t: t,
+      clock: g.clock,
+      w: w,
+      seed: _offset(seat),
+      animate: g.animate,
+    );
+    final dx = m.dx, dy = m.dy, rot = m.rot, sy = m.sy;
 
     _beginLook(canvas, status, Rect.fromLTWH(ax - w, feetY - w * 1.5, w * 2, w * 2));
     canvas.clipRect(Rect.fromLTRB(-1e5, -1e5, 1e5, clipY));

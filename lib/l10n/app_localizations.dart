@@ -110,6 +110,276 @@ abstract class AppLocalizations {
   /// **'Your Personal Multi-Agent Assistant'**
   String get appTagline;
 
+  /// No description provided for @officeTaskMonitorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Task Monitor'**
+  String get officeTaskMonitorTitle;
+
+  /// No description provided for @officeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Office'**
+  String get officeTitle;
+
+  /// No description provided for @officeMockBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'MOCK'**
+  String get officeMockBadge;
+
+  /// No description provided for @officeMockBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'MOCK — sample data, not real tasks (the team has no tasks yet)'**
+  String get officeMockBanner;
+
+  /// No description provided for @officeAgentsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Team status'**
+  String get officeAgentsHeader;
+
+  /// No description provided for @officeTasksHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get officeTasksHeader;
+
+  /// No description provided for @officeNoTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks yet'**
+  String get officeNoTasks;
+
+  /// No description provided for @officeStatusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get officeStatusUnknown;
+
+  /// No description provided for @officeStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get officeStarted;
+
+  /// No description provided for @officeFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get officeFinished;
+
+  /// No description provided for @officeDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Took'**
+  String get officeDuration;
+
+  /// No description provided for @officeResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get officeResult;
+
+  /// No description provided for @officeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get officeError;
+
+  /// No description provided for @officeRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'running'**
+  String get officeRunning;
+
+  /// No description provided for @officeRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'AI requests'**
+  String get officeRequests;
+
+  /// No description provided for @officeVerdictPass.
+  ///
+  /// In en, this message translates to:
+  /// **'QA passed'**
+  String get officeVerdictPass;
+
+  /// No description provided for @officeVerdictFail.
+  ///
+  /// In en, this message translates to:
+  /// **'QA failed'**
+  String get officeVerdictFail;
+
+  /// No description provided for @officeRework.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent back — rework #{count}'**
+  String officeRework(int count);
+
+  /// No description provided for @officeAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempt'**
+  String get officeAttempt;
+
+  /// No description provided for @officeCurrentTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Current task'**
+  String get officeCurrentTask;
+
+  /// No description provided for @officeLastTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Last task'**
+  String get officeLastTask;
+
+  /// No description provided for @officeNothingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No task yet'**
+  String get officeNothingYet;
+
+  /// No description provided for @officeAgentIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle'**
+  String get officeAgentIdle;
+
+  /// No description provided for @officeAgentThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking'**
+  String get officeAgentThinking;
+
+  /// No description provided for @officeAgentReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Replied'**
+  String get officeAgentReplied;
+
+  /// No description provided for @officeAgentError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get officeAgentError;
+
+  /// No description provided for @officeAgentTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out'**
+  String get officeAgentTimeout;
+
+  /// No description provided for @officeAgentCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get officeAgentCancelled;
+
+  /// No description provided for @officeTaskQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get officeTaskQueued;
+
+  /// No description provided for @officeTaskRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get officeTaskRunning;
+
+  /// No description provided for @officeTaskDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get officeTaskDone;
+
+  /// No description provided for @officeTaskError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get officeTaskError;
+
+  /// No description provided for @officeTaskTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out'**
+  String get officeTaskTimeout;
+
+  /// No description provided for @officeTaskCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get officeTaskCancelled;
+
+  /// No description provided for @officeZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get officeZoomIn;
+
+  /// No description provided for @officeZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get officeZoomOut;
+
+  /// No description provided for @officeZoomFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit to screen'**
+  String get officeZoomFit;
+
+  /// No description provided for @officeGroupFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Front office'**
+  String get officeGroupFront;
+
+  /// No description provided for @officeGroupManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Management'**
+  String get officeGroupManagement;
+
+  /// No description provided for @officeGroupAdvisor.
+  ///
+  /// In en, this message translates to:
+  /// **'Advisors'**
+  String get officeGroupAdvisor;
+
+  /// No description provided for @officeGroupProduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Production'**
+  String get officeGroupProduction;
+
+  /// No description provided for @officeGroupQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality'**
+  String get officeGroupQuality;
+
+  /// No description provided for @officeDurationSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{s}s'**
+  String officeDurationSeconds(int s);
+
+  /// No description provided for @officeDurationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{m}m {s}s'**
+  String officeDurationMinutes(int m, int s);
+
+  /// No description provided for @officeCommandTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Command the team'**
+  String get officeCommandTeam;
+
   /// No description provided for @settingsLanguage.
   ///
   /// In en, this message translates to:
