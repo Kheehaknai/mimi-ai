@@ -1,1 +1,1 @@
-需要知道用户现在在哪个城市的时候用它。比如查天气要地点、搜周边要定位——先拿到位置再做下一步。
+Use this when you need to know which city the user is in right now. For example, a weather query needs a place, and searching nearby needs a position: get the position first, then do the next step.

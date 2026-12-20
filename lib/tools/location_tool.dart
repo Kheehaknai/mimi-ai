@@ -31,15 +31,15 @@ class LocationTool extends AgentTool {
     }
     if (!status.isGranted) {
       if (status.isPermanentlyDenied) {
-        return '定位失败：位置权限已被永久拒绝，请在系统设置中手动开启。';
+        return 'Location failed: location permission is permanently denied; please enable it manually in system settings.';
       }
-      return '定位失败：位置权限未开启，请允许 DWeis 访问位置信息。';
+      return 'Location failed: location permission is not granted; please allow MIMI AI to access your location.';
     }
 
     // 2. 检查定位服务
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      return '定位失败：设备定位服务未开启，请在系统设置中打开 GPS。';
+      return 'Location failed: device location service is off; please turn on GPS in system settings.';
     }
 
     // 3. 优先用缓存位置（10 分钟内有效）
@@ -77,7 +77,7 @@ class LocationTool extends AgentTool {
     }
 
     if (position == null) {
-      return '定位失败：无法获取位置。请移动到开阔区域或确保 GPS 已开启后重试。';
+      return 'Location failed: unable to get a position. Move to an open area or make sure GPS is on, then retry.';
     }
 
     return _formatResult(position);
@@ -92,12 +92,12 @@ class LocationTool extends AgentTool {
 
     final buf = StringBuffer();
     if (geocodeResult.address.isNotEmpty) {
-      buf.writeln('地址: ${geocodeResult.address}');
+      buf.writeln('Address: ${geocodeResult.address}');
     }
-    buf.writeln('经度: ${position.longitude}');
-    buf.writeln('纬度: ${position.latitude}');
-    buf.writeln('精度: ±${position.accuracy.round()}m');
-    buf.writeln('海拔: ${position.altitude.round()}m');
+    buf.writeln('Longitude: ${position.longitude}');
+    buf.writeln('Latitude: ${position.latitude}');
+    buf.writeln('Accuracy: ±${position.accuracy.round()}m');
+    buf.writeln('Altitude: ${position.altitude.round()}m');
 
     return buf.toString();
   }

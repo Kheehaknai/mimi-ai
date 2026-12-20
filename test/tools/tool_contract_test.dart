@@ -148,7 +148,7 @@ void main() {
 
     test('WebFetchTool 空 URL 返回错误', () async {
       final r = await WebFetchTool().execute({'url': ''});
-      expect(r, contains('错误'));
+      expect(r, contains('Error'));
     });
 
     test('DelegateTaskTool 缺参数返回可读错误', () async {

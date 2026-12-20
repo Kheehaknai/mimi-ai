@@ -1874,6 +1874,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingBackendHint => 'Choose a provider and enter an API key';
 
   @override
+  String get onboardingKeyNotNeeded => '(not needed)';
+
+  @override
   String get onboardingFinish => 'Finish';
 
   @override
@@ -2241,4 +2244,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navChats => 'Chats';
+
+  @override
+  String toolDeepSearchStart(String query) {
+    return 'Deep search started: $query';
+  }
+
+  @override
+  String toolDeepSearchRound(int round, String query) {
+    return 'Round $round · searching \"$query\"';
+  }
+
+  @override
+  String get toolDeepSearchSynthesizing => 'Writing the answer…';
+
+  @override
+  String get toolDeepSearchDone => 'Deep search complete';
 }

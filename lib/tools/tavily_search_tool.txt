@@ -1,1 +1,1 @@
-SearXNG 没找到理想结果时的备选搜索引擎。和 searxng_search 一样用法，换个角度再搜一次。有时候换个引擎就能找到不一样的答案。
+A backup search engine for when SearXNG did not find a good result. Use it the same way as searxng_search and search again from a different angle; sometimes another engine finds a different answer.

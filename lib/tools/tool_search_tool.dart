@@ -24,7 +24,7 @@ class ToolSearchTool extends AgentTool {
     'properties': {
       'query': {
         'type': 'string',
-        'description': '你想做的事或目标工具名称关键字，如"AI日报"、"生成图片"、"企业ERP"',
+        'description': 'What you want to do, or a keyword of the target tool name, e.g. "AI daily", "generate image", "enterprise ERP"',
       },
     },
     'required': ['query'],
@@ -33,7 +33,7 @@ class ToolSearchTool extends AgentTool {
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     final query = (args['query'] as String?)?.trim() ?? '';
-    if (query.isEmpty) return '错误: 请提供 query';
+    if (query.isEmpty) return 'Error: please provide query';
 
     // MIMI AI: a model that searches for a tool it already has wastes one
     // request per attempt, so name the direct call instead of "not found".
@@ -46,7 +46,7 @@ class ToolSearchTool extends AgentTool {
 
     final matches = registry.searchDiscoverable(query);
     if (matches.isEmpty) {
-      return '未找到与 "$query" 匹配的延迟工具。';
+      return 'No deferred tool matches "$query".';
     }
     return jsonEncode(matches);
   }

@@ -80,6 +80,19 @@ class _OnboardingPageState extends State<OnboardingPage> {
   }
 
   Widget _buildWelcome(AgentColors nc, Size size) {
+    // Scrollable so large text / small screens never overflow; the Spacers
+    // still push the buttons to the bottom when there is room.
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: IntrinsicHeight(child: _welcomeBody(nc)),
+        ),
+      ),
+    );
+  }
+
+  Widget _welcomeBody(AgentColors nc) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Column(
@@ -211,7 +224,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
             obscureText: true,
             decoration: InputDecoration(
               labelText: _preset.needsKey ? 'API Key *' : 'API Key',
-              hintText: _preset.needsKey ? 'sk-...' : '(not needed)',
+              hintText: _preset.needsKey ? 'sk-...' : AppLocalizations.of(context).onboardingKeyNotNeeded,
               labelStyle: TextStyle(color: nc.textSecondary),
             ),
           ),

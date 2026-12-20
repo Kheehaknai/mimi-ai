@@ -1,1 +1,1 @@
-你需要打开一个具体的网页、读一下上面写了什么的时候用它。比如搜索结果里有一条链接看起来很有用，就把它拿来读一读。会返回页面的文本内容。
+Use this when you need to open a specific web page and read what it says. For example, if one link in the search results looks useful, fetch it and read it. It returns the text content of the page.

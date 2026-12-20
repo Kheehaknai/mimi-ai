@@ -1866,6 +1866,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get onboardingBackendHint => 'เลือกผู้ให้บริการแล้วใส่ API Key';
 
   @override
+  String get onboardingKeyNotNeeded => '(ไม่ต้องใช้)';
+
+  @override
   String get onboardingFinish => 'เสร็จสิ้น';
 
   @override
@@ -2227,4 +2230,20 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get navChats => 'แชท';
+
+  @override
+  String toolDeepSearchStart(String query) {
+    return 'เริ่มค้นหาเชิงลึก: $query';
+  }
+
+  @override
+  String toolDeepSearchRound(int round, String query) {
+    return 'รอบที่ $round · กำลังค้นหา \"$query\"';
+  }
+
+  @override
+  String get toolDeepSearchSynthesizing => 'กำลังเรียบเรียงคำตอบ…';
+
+  @override
+  String get toolDeepSearchDone => 'ค้นหาเชิงลึกเสร็จแล้ว';
 }

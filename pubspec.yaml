@@ -50,6 +50,12 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Sarabun
+      fonts:
+        - asset: assets/video/fonts/Sarabun-Regular.ttf
+        - asset: assets/video/fonts/Sarabun-Bold.ttf
+          weight: 700
   generate: true
   assets:
     - .env

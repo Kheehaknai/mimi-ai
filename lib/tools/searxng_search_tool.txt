@@ -1,1 +1,1 @@
-你需要查互联网上的实时信息时用它。世界每天都在变，你脑子里的知识有截止日期，这个工具就是你的窗口。把你关心的内容用中文搜，结果是一份摘要列表。如果 SearXNG 没找到理想的答案，还可以换用 tavily_search 再试一次。记住：查到了再用，查不到就说查不到，别编。
+Use this when you need real-time information from the internet. The world changes every day and your own knowledge has a cutoff date; this tool is your window. Search in the language the user is using (Thai or English); the result is a summary list. If SearXNG does not find a good answer, you can try tavily_search. Remember: use what you found, and if you found nothing, say so; do not make things up.

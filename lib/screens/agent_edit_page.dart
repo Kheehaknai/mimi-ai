@@ -305,12 +305,14 @@ class _AgentEditPageState extends State<AgentEditPage> {
                                     : null,
                               ),
                               const SizedBox(width: 12),
-                              Text(
-                                toolOptionLabel(AppLocalizations.of(context), o.name),
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  color: sel ? nc.textPrimary : nc.textSecondary,
-                                  fontWeight: sel ? FontWeight.w500 : FontWeight.w400,
+                              Expanded(
+                                child: Text(
+                                  toolOptionLabel(AppLocalizations.of(context), o.name),
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    color: sel ? nc.textPrimary : nc.textSecondary,
+                                    fontWeight: sel ? FontWeight.w500 : FontWeight.w400,
+                                  ),
                                 ),
                               ),
                             ],

@@ -565,6 +565,7 @@
   "onboardingLater": "ตั้งค่าภายหลัง",
   "onboardingBackendTitle": "ตั้งค่า AI",
   "onboardingBackendHint": "เลือกผู้ให้บริการแล้วใส่ API Key",
+  "onboardingKeyNotNeeded": "(ไม่ต้องใช้)",
   "onboardingFinish": "เสร็จสิ้น",
   "vendorPickTitle": "เลือกผู้ให้บริการ AI",
   "vendorDeleteTitle": "ลบผู้ให้บริการ",
@@ -662,5 +663,9 @@
   "aboutCreditsTerminal": "โมดูลเทอร์มินัลแซนด์บ็อกซ์ (operit_terminal) ดัดแปลงจาก Operit ภายใต้ LGPL-3.0 และรวม busybox (GPL-2.0), proot (GPL-2.0 ขึ้นไป) และ bash (GPL-3.0 ขึ้นไป) ซอร์สโค้ด: https://github.com/3d-jq/personal-agent-app (โฟลเดอร์ android/operit_terminal)",
   "aboutCreditsLibraries": "ไลบรารีโอเพนซอร์สที่ใช้ในแอปแสดงอยู่ใน \"ดูใบอนุญาตโอเพนซอร์ส\"",
   "agentsTitle": "เอเจนต์",
-  "navChats": "แชท"
+  "navChats": "แชท",
+  "toolDeepSearchStart": "เริ่มค้นหาเชิงลึก: {query}",
+  "toolDeepSearchRound": "รอบที่ {round} · กำลังค้นหา \"{query}\"",
+  "toolDeepSearchSynthesizing": "กำลังเรียบเรียงคำตอบ…",
+  "toolDeepSearchDone": "ค้นหาเชิงลึกเสร็จแล้ว"
 }
