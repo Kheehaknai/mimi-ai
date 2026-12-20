@@ -163,10 +163,11 @@ class AISettings extends ChangeNotifier {
         if (key != null && key.isNotEmpty) {
           final clean = cleanApiKey(key);
           vendors[i] = v.copyWith(apiKey: clean);
-          // Length only: never log the key itself.
+          // Length and the 3-character type prefix only: never log the key.
           log.i(
             'AISettings',
             'key check ${v.name}: stored=${key.length} clean=${clean.length} '
+            'prefix=${clean.length >= 20 ? clean.substring(0, 3) : '-'} '
             'unusual=${clean.replaceAll(RegExp(r'[A-Za-z0-9._-]'), '').length}',
           );
         }
