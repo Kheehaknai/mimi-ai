@@ -266,12 +266,12 @@ class MainActivity : FlutterActivity() {
             val cv = ContentValues().apply {
                 put(MediaStore.Video.Media.DISPLAY_NAME, name)
                 put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
-                put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/DWeis")
+                put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/MIMI-AI")
             }
             val uri = contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, cv)
             uri?.let { contentResolver.openOutputStream(it)?.use { os -> os.write(bytes) } }
         } else {
-            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "DWeis")
+            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "MIMI-AI")
             if (!dir.exists()) dir.mkdirs()
             FileOutputStream(File(dir, name)).use { it.write(bytes) }
         }
