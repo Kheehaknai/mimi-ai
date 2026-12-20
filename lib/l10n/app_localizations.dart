@@ -3685,6 +3685,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No Chinese voice pack is installed, so Chinese text may not be read correctly. Install one in System settings → Text-to-speech output (e.g. the Google TTS engine).'**
   String get ttsNoChineseWarning;
+
+  /// No description provided for @quickStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick start'**
+  String get quickStartTitle;
+
+  /// No description provided for @quickStartSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a card to fill the message box, edit it if you like, then press send.'**
+  String get quickStartSubtitle;
+
+  /// No description provided for @quickStartTripTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip poster'**
+  String get quickStartTripTitle;
+
+  /// No description provided for @quickStartTripDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a short trip and design a poster'**
+  String get quickStartTripDesc;
+
+  /// No description provided for @quickStartTripPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a 3-day 2-night trip to Chiang Mai for 2 people with a sample budget of 8,000 THB, relaxed style, and make a poster for the trip.'**
+  String get quickStartTripPrompt;
+
+  /// No description provided for @quickStartFortuneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily fortune card'**
+  String get quickStartFortuneTitle;
+
+  /// No description provided for @quickStartFortuneDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Just for fun, a daily fortune card'**
+  String get quickStartFortuneDesc;
+
+  /// No description provided for @quickStartFortunePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a fun daily fortune card for someone born on a Monday (for entertainment only), with a lucky color and a short motto.'**
+  String get quickStartFortunePrompt;
+
+  /// No description provided for @quickStartTcasTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'TCAS portfolio'**
+  String get quickStartTcasTitle;
+
+  /// No description provided for @quickStartTcasDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Outline a portfolio for university admission'**
+  String get quickStartTcasDesc;
+
+  /// No description provided for @quickStartTcasPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Help me outline a portfolio for a TCAS application. Sample student: Mali, Grade 12, interested in design, with 3 sample poster works. Tell me what to check on the official sources.'**
+  String get quickStartTcasPrompt;
+
+  /// No description provided for @quickStartClipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip recap clip'**
+  String get quickStartClipTitle;
+
+  /// No description provided for @quickStartClipDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A short storyboard for a trip recap video'**
+  String get quickStartClipDesc;
+
+  /// No description provided for @quickStartClipPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a storyboard for a 30-second recap clip of the sample Chiang Mai trip: 5 scenes with captions.'**
+  String get quickStartClipPrompt;
+
+  /// No description provided for @aboutSectionCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get aboutSectionCredits;
+
+  /// No description provided for @aboutCreditsDweis.
+  ///
+  /// In en, this message translates to:
+  /// **'MIMI AI is derived from the DWeis project, licensed under the MIT License. Copyright (c) 2026 3d-jq.'**
+  String get aboutCreditsDweis;
+
+  /// No description provided for @aboutCreditsTerminal.
+  ///
+  /// In en, this message translates to:
+  /// **'The terminal sandbox module (operit_terminal) is adapted from Operit under LGPL-3.0 and bundles busybox (GPL-2.0), proot (GPL-2.0-or-later) and bash (GPL-3.0-or-later). Source code: https://github.com/3d-jq/personal-agent-app (folder android/operit_terminal).'**
+  String get aboutCreditsTerminal;
+
+  /// No description provided for @aboutCreditsLibraries.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source libraries used by the app are listed under \"View open-source licenses\".'**
+  String get aboutCreditsLibraries;
 }
 
 class _AppLocalizationsDelegate

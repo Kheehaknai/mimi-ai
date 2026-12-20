@@ -113,6 +113,32 @@ class AboutView extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: SpaceToken.xl),
+          SectionHeader(title: currentL10n().aboutSectionCredits, nc: nc),
+          _RoundedCard(
+            nc: nc,
+            children: [
+              for (final t in [
+                currentL10n().aboutCreditsDweis,
+                currentL10n().aboutCreditsTerminal,
+                currentL10n().aboutCreditsLibraries,
+              ])
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  child: SelectableText(
+                    t,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      height: 1.5,
+                      color: nc.textSecondary,
+                    ),
+                  ),
+                ),
+            ],
+          ),
           const SizedBox(height: 40),
         ],
       ),

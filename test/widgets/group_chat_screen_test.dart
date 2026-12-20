@@ -9,6 +9,7 @@ import 'package:personal_agent_app/services/agent_group_storage.dart';
 import 'package:personal_agent_app/services/agent_storage.dart';
 import 'package:personal_agent_app/services/ai_service_base.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_chat_input_bar.dart';
+import 'package:personal_agent_app/widgets/agent_group/quick_start_cards.dart';
 import 'package:personal_agent_app/widgets/rate_limit_banner.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_chat_screen.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_message_bubble.dart';
@@ -311,6 +312,42 @@ locale: const Locale('th'),
       expect(find.text('Bot'), findsWidgets);
     });
 
+    testWidgets('empty group shows quick-start cards; tap fills input, never sends',
+        (tester) async {
+      getIt.unregister<AgentGroupStorage>();
+      getIt.registerSingleton<AgentGroupStorage>(_FakeEmptyGroupStorage());
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('th'),
+        theme: ThemeData(extensions: [AgentColors.light()]),
+        home: GroupChatScreen(groupId: 'g0'),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byType(QuickStartCards), findsOneWidget);
+      expect(find.text(_l.quickStartTripTitle), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('quickStartTcas')));
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.controller!.text, _l.quickStartTcasPrompt);
+      // Still empty: nothing was sent.
+      expect(find.byType(QuickStartCards), findsOneWidget);
+    });
+
+    testWidgets('quick-start cards are hidden once the group has messages',
+        (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('th'),
+        theme: ThemeData(extensions: [AgentColors.light()]),
+        home: GroupChatScreen(groupId: 'g1'),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byType(QuickStartCards), findsNothing);
+    });
+
     testWidgets('shows rate-limit banner while AiHttpClient is waiting on 429',
         (tester) async {
       await tester.pumpWidget(MaterialApp(
@@ -434,6 +471,16 @@ class _FakeAgentGroupStorage implements AgentGroupStorage {
 
   @override
   void clearCache() {}
+}
+
+final _emptyGroup = AgentGroup(id: 'g0', name: 'Empty', agentIds: ['a1']);
+
+class _FakeEmptyGroupStorage extends _FakeAgentGroupStorage {
+  @override
+  Future<List<AgentGroup>> loadAll() async => [_emptyGroup];
+
+  @override
+  AgentGroup? byId(String id) => id == _emptyGroup.id ? _emptyGroup : null;
 }
 
 class _FakeBigGroupStorage implements AgentGroupStorage {

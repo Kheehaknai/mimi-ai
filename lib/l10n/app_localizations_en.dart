@@ -2030,4 +2030,67 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ttsNoChineseWarning =>
       'No Chinese voice pack is installed, so Chinese text may not be read correctly. Install one in System settings → Text-to-speech output (e.g. the Google TTS engine).';
+
+  @override
+  String get quickStartTitle => 'Quick start';
+
+  @override
+  String get quickStartSubtitle =>
+      'Tap a card to fill the message box, edit it if you like, then press send.';
+
+  @override
+  String get quickStartTripTitle => 'Trip poster';
+
+  @override
+  String get quickStartTripDesc => 'Plan a short trip and design a poster';
+
+  @override
+  String get quickStartTripPrompt =>
+      'Plan a 3-day 2-night trip to Chiang Mai for 2 people with a sample budget of 8,000 THB, relaxed style, and make a poster for the trip.';
+
+  @override
+  String get quickStartFortuneTitle => 'Daily fortune card';
+
+  @override
+  String get quickStartFortuneDesc => 'Just for fun, a daily fortune card';
+
+  @override
+  String get quickStartFortunePrompt =>
+      'Make a fun daily fortune card for someone born on a Monday (for entertainment only), with a lucky color and a short motto.';
+
+  @override
+  String get quickStartTcasTitle => 'TCAS portfolio';
+
+  @override
+  String get quickStartTcasDesc =>
+      'Outline a portfolio for university admission';
+
+  @override
+  String get quickStartTcasPrompt =>
+      'Help me outline a portfolio for a TCAS application. Sample student: Mali, Grade 12, interested in design, with 3 sample poster works. Tell me what to check on the official sources.';
+
+  @override
+  String get quickStartClipTitle => 'Trip recap clip';
+
+  @override
+  String get quickStartClipDesc => 'A short storyboard for a trip recap video';
+
+  @override
+  String get quickStartClipPrompt =>
+      'Write a storyboard for a 30-second recap clip of the sample Chiang Mai trip: 5 scenes with captions.';
+
+  @override
+  String get aboutSectionCredits => 'Credits';
+
+  @override
+  String get aboutCreditsDweis =>
+      'MIMI AI is derived from the DWeis project, licensed under the MIT License. Copyright (c) 2026 3d-jq.';
+
+  @override
+  String get aboutCreditsTerminal =>
+      'The terminal sandbox module (operit_terminal) is adapted from Operit under LGPL-3.0 and bundles busybox (GPL-2.0), proot (GPL-2.0-or-later) and bash (GPL-3.0-or-later). Source code: https://github.com/3d-jq/personal-agent-app (folder android/operit_terminal).';
+
+  @override
+  String get aboutCreditsLibraries =>
+      'Open-source libraries used by the app are listed under \"View open-source licenses\".';
 }
