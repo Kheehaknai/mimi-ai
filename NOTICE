@@ -1,0 +1,12 @@
+MIMI AI
+Extended from DWeis (personal-agent-app), Copyright (c) 2026 3d-jq, MIT License.
+https://github.com/3d-jq/personal-agent-app - see LICENSE.
+
+The terminal sandbox module in android/operit_terminal is adapted from Operit
+(https://github.com/AAswordman/Operit), LGPL-3.0. It bundles busybox (GPL-2.0),
+proot (GPL-2.0 or later) and bash (GPL-3.0 or later).
+See android/operit_terminal/LICENSE and android/operit_terminal/NOTICE.md.
+
+Sarabun font: SIL Open Font License 1.1.
+Office artwork: see assets/office/CREDITS.md.
+Flutter packages: listed in the app under About > open-source licenses.
