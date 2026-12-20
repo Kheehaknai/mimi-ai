@@ -188,19 +188,28 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
   /// Per-seat constant that desynchronises the idle motions.
   double _offset(SeatSpec seat) => OfficeLayout.seats.indexOf(seat) * 1.37;
 
-  /// Gray, slightly faded look of a cancelled agent.
-  static const List<double> _grayMatrix = [
-    0.33, 0.59, 0.11, 0, 0, //
-    0.33, 0.59, 0.11, 0, 0,
-    0.33, 0.59, 0.11, 0, 0,
-    0, 0, 0, 0.72, 0,
-  ];
+  /// Cancelled agents are only slightly desaturated (28 %): brightness and
+  /// colour of hair and clothes stay, and nothing turns transparent. The
+  /// bubble above the head carries the status.
+  static const double _cancelSaturation = 0.72;
+  static final List<double> _grayMatrix = _saturationMatrix(_cancelSaturation);
+
+  static List<double> _saturationMatrix(double s) {
+    const lr = 0.2126, lg = 0.7152, lb = 0.0722;
+    final i = 1 - s;
+    return [
+      lr * i + s, lg * i, lb * i, 0, 0, //
+      lr * i, lg * i + s, lb * i, 0, 0,
+      lr * i, lg * i, lb * i + s, 0, 0,
+      0, 0, 0, 1, 0,
+    ];
+  }
 
   void _beginLook(Canvas canvas, AgentStatus? status, Rect bounds) {
     if (status == AgentStatus.cancelled) {
       canvas.saveLayer(
         bounds,
-        Paint()..colorFilter = const ColorFilter.matrix(_grayMatrix),
+        Paint()..colorFilter = ColorFilter.matrix(_grayMatrix),
       );
     } else {
       canvas.save();

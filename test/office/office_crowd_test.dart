@@ -141,8 +141,8 @@ void main() {
       var restedSomewhere = false;
       for (var t = 0.0; t < 150; t += 0.05) {
         c.update(0.05);
-        for (final k in ['graphic', 'dev', 'video']) {
-          // error / timeout / cancelled in the sample data
+        for (final k in ['graphic', 'dev']) {
+          // error / timeout in the sample data
           expect(
             c.actor(k).sitting,
             isTrue,

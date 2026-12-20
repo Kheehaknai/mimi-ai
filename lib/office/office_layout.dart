@@ -86,11 +86,11 @@ class OfficeLayout {
     ),
     SeatSpec(
       agent: 'video',
-      // Behind the desk like dev / graphic; the clip line is a little lower
-      // than theirs so the camera and the headphones round his neck show.
+      // Behind the desk like dev / graphic; the desk edge cuts him at the
+      // waist so head, shoulders, camera and headphones are above the desk.
       anchor: Offset(1020 / imageW, 896 / imageH),
-      sit: Offset(1023 / imageW, 866 / imageH),
-      clipY: 852 / imageH,
+      sit: Offset(1023 / imageW, 838 / imageH),
+      clipY: 826 / imageH,
       tap: Rect.fromLTRB(1005 / imageW, 760 / imageH, 1100 / imageW, 905 / imageH),
     ),
     // Production: two desks in the top-left room.
