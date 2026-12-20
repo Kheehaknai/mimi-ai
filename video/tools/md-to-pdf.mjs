@@ -40,6 +40,31 @@ function resolveUrl(u) {
   return pathToFileURL(path.resolve(mdDir, decodeURI(u))).href;
 }
 
+
+// [รูป: path — คำอธิบาย] -> ถ้าพบไฟล์ภาพจริงให้แทรกรูป ถ้าไม่พบแสดงกรอบประ (บอกว่ายังขาดภาพ)
+const assetRoots = [mdDir, path.resolve(mdDir, ".."), path.resolve(mdDir, "..", "..", "source"), path.resolve(mdDir, "..", "..", "wt", "lane-f")];
+let figFound = 0, figMissing = 0;
+function figure(line) {
+  const body = line.replace(/^\[รูป:\s*/, "").replace(/\]\s*$/, "");
+  const k = body.search(/\s[—–]\s|\s-\s/);
+  const filesPart = (k >= 0 ? body.slice(0, k) : body).trim();
+  const cap = k >= 0 ? body.slice(k).replace(/^\s[—–-]\s/, "").trim() : "";
+  const names = filesPart.split(/\s*,\s*/).map((x) => x.replace(/\\/g, "/"));
+  const found = [];
+  for (const rel of names) {
+    if (!/\.(png|jpe?g|gif|webp)$/i.test(rel)) continue;
+    const roots = assetRoots.concat(path.resolve(mdDir, "..", "checkpoint1", "screens"));
+    const file = roots.map((r) => path.resolve(r, rel)).find((f) => fs.existsSync(f) && fs.statSync(f).isFile());
+    if (file) found.push(file);
+  }
+  if (found.length && found.length === names.length) {
+    figFound += found.length;
+    return found.map((f, n) => `<figure><img src="${pathToFileURL(f).href}" alt="">${n === found.length - 1 ? `<figcaption>${inline(cap || filesPart)}</figcaption>` : ""}</figure>`).join("");
+  }
+  figMissing++;
+  return `<p class="fig">${inline(line)}</p>`;
+}
+
 // ---------- block ----------
 function convert(md) {
   const lines = md.replace(/\r\n/g, "\n").split("\n");
@@ -61,6 +86,16 @@ function convert(md) {
       i++;
       out.push(`<pre><code>${esc(buf.join("\n"))}</code></pre>`);
       continue;
+    }
+    // <p align="center"><img src="..." width="220"><br>คำอธิบาย</p> -> รูป + คำบรรยาย (แก้ src ให้ชี้ไฟล์จริง)
+    const pim = line.match(/^\s*<p[^>]*>\s*<img\s+src="([^"]+)"(?:\s+width="(\d+)")?[^>]*>\s*(?:<br\s*\/?>)?(.*?)<\/p>\s*$/i);
+    if (pim) {
+      const f = path.resolve(mdDir, decodeURI(pim[1]));
+      if (fs.existsSync(f)) {
+        figFound++;
+        out.push(`<figure class="shot"><img src="${pathToFileURL(f).href}" style="width:${Math.min(+pim[2] || 220, 300)}px"><figcaption>${inline(pim[3].trim())}</figcaption></figure>`);
+      } else { figMissing++; out.push(`<p class="fig">${inline(`[รูป: ไม่พบไฟล์ ${pim[1]}]`)}</p>`); }
+      i++; continue;
     }
     // raw html block line (เช่น <div style=...> ... </div>)
     if (/^\s*<\/?(div|center|span|p|img|hr|br|table|section)\b[^>]*>\s*$/i.test(line)) { out.push(line); i++; continue; }
@@ -104,10 +139,26 @@ function convert(md) {
       !(lines[i].includes("|") && i + 1 < lines.length && isTableSep(lines[i + 1])) &&
       !/^\s*<\/?(div|center|table|section)\b[^>]*>\s*$/i.test(lines[i])) buf.push(lines[i++]);
     const text = buf.map((l) => l.trim()).join("\n");
+    const figLines = buf.map((l) => l.trim());
+    if (figLines.every((l) => /^\[รูป:/.test(l))) {
+      const figs = figLines.map(figure);
+      out.push(`<div class="figs">${figs.join("")}</div>`);
+      continue;
+    }
     const cls = /^\[รูป:/.test(text) ? ' class="fig"' : "";
     out.push(`<p${cls}>${inline(text).replace(/\n/g, "<br>")}</p>`);
   }
-  return out.join("\n");
+  // รูปหน้าจอที่อยู่ติดกัน -> จัดเรียงข้างกัน (ประหยัดหน้า) แถวละไม่เกิน 3 รูป
+  const joined = [];
+  let row = [];
+  const flush = () => { if (row.length) { joined.push(`<div class="shotrow">${row.join("")}</div>`); row = []; } };
+  for (const l of out) {
+    if (l.startsWith('<figure class="shot">')) { row.push(l); if (row.length === 3) flush(); }
+    else if (row.length && l.trim() === "") { /* คั่นว่างระหว่างรูป ไม่ตัดแถว */ }
+    else { flush(); joined.push(l); }
+  }
+  flush();
+  return joined.join("\n");
 }
 function renderList(items) {
   let html = ""; const stack = [];
@@ -117,7 +168,7 @@ function renderList(items) {
     if (!stack.length) open(it);
     else if (it.indent > stack[stack.length - 1].indent) open(it);
     else html += "</li>";
-    html += `<li>${inline(it.text)}`;
+    html += /^\[รูป:/.test(it.text) ? `<li class="figli">${`<div class="figs">${figure(it.text.split("<br>")[0])}</div>`}` : `<li>${inline(it.text)}`;
   }
   while (stack.length) html += `</li></${stack.pop().t}>`;
   return html;
@@ -142,11 +193,23 @@ code { font-family: Consolas, "Courier New", Sarabun, monospace; font-size: 11.5
 pre { font-family: Consolas, "Courier New", Sarabun, monospace; font-size: 10pt; line-height: 1.35; background: #F6F6F1; border: 1px solid #D9D5C7; padding: 6pt 8pt; white-space: pre-wrap; overflow-wrap: anywhere; page-break-inside: auto; margin: 0 0 10pt; }
 pre code { font-size: inherit; background: none; padding: 0; }
 table { border-collapse: collapse; width: 100%; margin: 0 0 10pt; font-size: 12pt; }
-th, td { border: 1px solid #999; padding: 3pt 5pt; vertical-align: top; overflow-wrap: anywhere; }
+th, td { border: 1px solid #999; padding: 3pt 5pt; vertical-align: top; overflow-wrap: break-word; }
+td code, th code { overflow-wrap: anywhere; }
 th { background: #E4E8D4; }
 tr { page-break-inside: avoid; }
 blockquote { margin: 0 0 8pt; padding: 2pt 10pt; border-left: 3px solid #ADC178; color: #333; }
 img { max-width: 100%; max-height: 200mm; display: block; margin: 6pt auto; }
+.figs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8pt 12pt; margin: 6pt 0 10pt; page-break-inside: avoid; }
+li.figli { list-style: none; margin-left: -14pt; }
+figure { margin: 0; text-align: center; max-width: 48%; }
+div.shotrow { display: flex; gap: 8pt; justify-content: center; align-items: flex-start; page-break-inside: avoid; margin: 8pt 0; }
+div.shotrow figure.shot { margin: 0; max-width: 33%; }
+figure.shot { max-width: 100%; margin: 8pt auto; page-break-inside: avoid; }
+figure.shot img { max-height: 100mm; width: auto; max-width: 100%; }
+figure.shot figcaption { font-size: 10pt; }
+figure img { max-height: 105mm; width: auto; max-width: 100%; margin: 0 auto; border: 1px solid #ccc; }
+figcaption { font-size: 10.5pt; color: #444; margin-top: 2pt; }
+.figs > p.fig { width: 100%; margin: 0; }
 .pb { page-break-after: always; height: 0; }
 .pb + h1 { page-break-before: auto; }
 body > div:first-child { padding-top: 55mm; }
@@ -185,5 +248,6 @@ try {
     displayHeaderFooter: true, headerTemplate: "<span></span>",
     footerTemplate: `<div style="width:100%;font-size:10px;text-align:center;color:#555;font-family:sans-serif"><span class="pageNumber"></span></div>`,
   });
+  console.log(`รูปที่แทรกจริง ${figFound} | ยังไม่มีไฟล์ภาพ ${figMissing}`);
   console.log("PDF:", path.resolve(outFile), (fs.statSync(path.resolve(outFile)).size / 1024 / 1024).toFixed(2) + " MB");
 } finally { await browser.close(); }
