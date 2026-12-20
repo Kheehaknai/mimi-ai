@@ -160,6 +160,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguage => 'Language';
 
   @override
+  String get officeFlairChat1 => 'Out of coffee again';
+
+  @override
+  String get officeFlairChat2 => 'This meeting could be a message';
+
+  @override
+  String get officeFlairChat3 => 'The bug looks cute today';
+
+  @override
+  String get officeFlairChat4 => 'Is it Friday yet?';
+
+  @override
+  String get officeFlairChat5 => 'Who hit refresh again?';
+
+  @override
+  String get officeFlairChat6 => 'Done… I think';
+
+  @override
+  String officeTipWorking(String name, String task) {
+    return '$name: working on $task';
+  }
+
+  @override
+  String officeTipStatus(String name, String status) {
+    return '$name: $status';
+  }
+
+  @override
+  String officeTipIdle(String name, String doing) {
+    return '$name: idle · $doing';
+  }
+
+  @override
+  String officeTipSample(String text) {
+    return 'Sample · $text';
+  }
+
+  @override
+  String get officeDoSitting => 'resting at the desk';
+
+  @override
+  String get officeDoWalking => 'walking around';
+
+  @override
+  String get officeDoSofa => 'lying on the sofa';
+
+  @override
+  String get officeDoStool => 'sitting on a pouf';
+
+  @override
+  String get officeDoCafeOrder => 'ordering coffee';
+
+  @override
+  String get officeDoCafeTable => 'sipping coffee';
+
+  @override
+  String get officeDoChat => 'chatting';
+
+  @override
+  String get officeDoCarrying => 'carrying a task over';
+
+  @override
   String get settingsLanguageSubtitle => 'Choose the app display language';
 
   @override

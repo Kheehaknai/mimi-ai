@@ -7,7 +7,9 @@ import 'dart:ui' as ui;
 import 'package:personal_agent_app/office/office_characters.dart';
 import 'package:personal_agent_app/office/office_activities.dart';
 import 'package:personal_agent_app/office/office_crowd.dart';
+import 'package:personal_agent_app/office/office_flair.dart';
 import 'package:personal_agent_app/office/office_game.dart';
+import 'package:personal_agent_app/office/office_strings.dart';
 import 'package:personal_agent_app/office/office_layout.dart';
 import 'package:personal_agent_app/office/office_paths.dart';
 import 'package:personal_agent_app/office/office_screen.dart';
@@ -45,6 +47,7 @@ OfficeSnapshot _allStatuses() => OfficeSnapshot(
 
 void main() {
   seatedMotionTests();
+  flairTests();
   setUpAll(loadGoldenFonts);
   characterCloseUps();
 
@@ -388,6 +391,14 @@ void main() {
       await expectLater(
         find.byType(OfficeView),
         matchesGoldenFile('goldens/office_walkers_th.png'),
+      );
+    }, skip: !goldenFontsAvailable);
+
+    testWidgets('office, no task has ever run: no "?" anywhere, everyone rests', (tester) async {
+      await pumpOffice(tester, const OfficeSnapshot(tasks: [], statusByKey: {}));
+      await expectLater(
+        find.byType(OfficeView),
+        matchesGoldenFile('goldens/office_no_tasks_en.png'),
       );
     }, skip: !goldenFontsAvailable);
 
@@ -783,6 +794,18 @@ class _NoCharacters extends OfficeCharacterPainter {
       {double? walkPhase}) {}
 }
 
+void flairTests() {
+  group('flair (decoration)', () {
+    test('ARB has one Thai and one English line for every chat slot', () {
+      for (final s in [OfficeStrings.thai(), OfficeStrings.english()]) {
+        expect(s.flairChatLines.length, kFlairChatLineCount);
+        expect(s.flairChatLines.toSet().length, kFlairChatLineCount);
+        expect(s.flairChatLines.every((l) => l.trim().isNotEmpty), isTrue);
+      }
+    });
+  });
+}
+
 void seatedMotionTests() {
   group('seatedMotion: six statuses move differently', () {
     ({double dx, double dy, double rot, double sy}) at(AgentStatus? s, double t) =>
@@ -790,7 +813,7 @@ void seatedMotionTests() {
 
     test('every status has its own signature over time', () {
       final sigs = <String>{};
-      for (final s in [...AgentStatus.values, null]) {
+      for (final s in AgentStatus.values) {
         final b = StringBuffer();
         for (var i = 0; i < 40; i++) {
           final m = at(s, i * 0.1);
@@ -799,7 +822,13 @@ void seatedMotionTests() {
         }
         sigs.add(b.toString());
       }
-      expect(sigs.length, AgentStatus.values.length + 1);
+      expect(sigs.length, AgentStatus.values.length);
+    });
+
+    test('unknown status moves exactly like idle (no "?" pose)', () {
+      for (var i = 0; i < 40; i++) {
+        expect(at(null, i * 0.1), at(AgentStatus.idle, i * 0.1));
+      }
     });
 
     test('timeout slumps and cancelled droops without moving', () {

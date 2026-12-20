@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flame/game.dart';
@@ -81,10 +82,16 @@ class _OfficeScreenState extends State<OfficeScreen> {
         listenable: h,
         builder: (context, _) {
           var snap = OfficeSnapshot.fromHub(h);
-          if (showMockWhenEmpty && snap.tasks.isEmpty && h.agentStatus.isEmpty) {
+          if (showMockWhenEmpty &&
+              snap.tasks.isEmpty &&
+              h.agentStatus.isEmpty) {
             snap = OfficeSnapshot.mock();
           }
-          return OfficeView(snapshot: snap, background: _background, characters: _characters);
+          return OfficeView(
+            snapshot: snap,
+            background: _background,
+            characters: _characters,
+          );
         },
       ),
     );
@@ -132,6 +139,10 @@ class OfficeView extends StatefulWidget {
   /// Zoom buttons on screen (tests turn them off for clean pictures).
   final bool showControls;
 
+  /// Space under the zoom buttons (the screen raises it above the
+  /// "command the team" button so the two never overlap).
+  final double controlsBottom;
+
   /// Starting zoom (1 = whole picture) and picture point at the view center.
   final double initialZoom;
   final Offset? initialCenter;
@@ -148,6 +159,7 @@ class OfficeView extends StatefulWidget {
     this.debugPaths = false,
     this.crowd,
     this.showControls = true,
+    this.controlsBottom = 8,
     this.initialZoom = 1,
     this.initialCenter,
   });
@@ -159,11 +171,69 @@ class OfficeView extends StatefulWidget {
 class _OfficeViewState extends State<OfficeView> {
   OfficeGame? _game;
   late double _zoom = widget.initialZoom;
-  late Offset _center = widget.initialCenter ??
+  late Offset _center =
+      widget.initialCenter ??
       const Offset(OfficeLayout.imageW / 2, OfficeLayout.imageH / 2);
   Size _size = Size.zero;
   OfficeViewport? _gestureStart;
   Offset _gestureFocal = Offset.zero;
+  Timer? _tipTimer;
+
+  /// Nearest agent (by where its body is right now) to a screen point, or
+  /// null. Walking agents are found where they are, not at their desk.
+  String? _agentAt(Offset screen) {
+    final g = _game;
+    if (g == null) return null;
+    final p = _viewport.toImage(screen);
+    String? best;
+    var bestD = double.infinity;
+    for (final seat in OfficeLayout.seats) {
+      final a = g.crowd.actor(seat.agent);
+      final w = seat.sizePx;
+      final body = (a.sitting && !seat.stands)
+          ? seat.sitFeet.translate(0, -w * 0.5)
+          : a.pos.translate(0, -w * 0.5);
+      final d = (body - p).distance;
+      if (d < w * 0.7 && d < bestD) {
+        best = seat.agent;
+        bestD = d;
+      }
+    }
+    if (best != null) return best;
+    final hit = OfficeLayout.hitTest(
+      Offset(p.dx / OfficeLayout.imageW, p.dy / OfficeLayout.imageH),
+    );
+    return hit?.key;
+  }
+
+  /// Shows the tip for the agent at [screen] (one at a time); null hides it
+  /// after a short while.
+  void _tipAt(Offset? screen) {
+    final key = screen == null ? null : _agentAt(screen);
+    _tipTimer?.cancel();
+    if (key != null) {
+      _game?.tipKey = key;
+    } else {
+      _tipTimer = Timer(
+        const Duration(milliseconds: 2500),
+        () => _game?.tipKey = null,
+      );
+    }
+  }
+
+  void _holdTip() {
+    _tipTimer?.cancel();
+    _tipTimer = Timer(
+      const Duration(milliseconds: 2500),
+      () => _game?.tipKey = null,
+    );
+  }
+
+  @override
+  void dispose() {
+    _tipTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
@@ -206,8 +276,11 @@ class _OfficeViewState extends State<OfficeView> {
   }
 
   void _zoomBy(double factor) => _apply(
-        _viewport.zoomAround(Offset(_size.width / 2, _size.height / 2), _zoom * factor),
-      );
+    _viewport.zoomAround(
+      Offset(_size.width / 2, _size.height / 2),
+      _zoom * factor,
+    ),
+  );
 
   void _openDetails(StudioAgentSpec spec) {
     final s = OfficeStrings.of(context);
@@ -223,21 +296,34 @@ class _OfficeViewState extends State<OfficeView> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(children: [
-                Expanded(
-                  child: Text(spec.name, style: Theme.of(context).textTheme.titleMedium),
-                ),
-                if (snap.isMock)
-                  Text(s.mockBadge,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      spec.name,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  if (snap.isMock)
+                    Text(
+                      s.mockBadge,
                       style: const TextStyle(
-                          color: OfficePalette.mockBorder, fontWeight: FontWeight.w700)),
-              ]),
+                        color: OfficePalette.mockBorder,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                ],
+              ),
               const SizedBox(height: 4),
               Text(s.groupName(spec.group)),
               const SizedBox(height: 8),
-              Text(status == null ? s.statusUnknown : s.agentStatus(status),
-                  style: TextStyle(
-                      color: OfficePalette.agent(status), fontWeight: FontWeight.w600)),
+              Text(
+                status == null ? s.statusUnknown : s.agentStatus(status),
+                style: TextStyle(
+                  color: OfficePalette.agent(status),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const SizedBox(height: 12),
               if (task == null)
                 Text(s.nothingYet)
@@ -274,7 +360,10 @@ class _OfficeViewState extends State<OfficeView> {
             width: double.infinity,
             color: OfficePalette.mockFill,
             padding: const EdgeInsets.all(10),
-            child: Text(s.mockBanner, style: const TextStyle(color: OfficePalette.mockText)),
+            child: Text(
+              s.mockBanner,
+              style: const TextStyle(color: OfficePalette.mockText),
+            ),
           ),
         Expanded(
           child: LayoutBuilder(
@@ -290,60 +379,90 @@ class _OfficeViewState extends State<OfficeView> {
                       onPointerSignal: (e) {
                         if (e is PointerScrollEvent) {
                           final f = e.scrollDelta.dy > 0 ? 0.88 : 1 / 0.88;
-                          _apply(_viewport.zoomAround(e.localPosition, _zoom * f));
+                          _apply(
+                            _viewport.zoomAround(e.localPosition, _zoom * f),
+                          );
                         }
                       },
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onScaleStart: (d) {
-                          _gestureStart = _viewport;
-                          _gestureFocal = d.localFocalPoint;
-                        },
-                        onScaleUpdate: (d) {
-                          final start = _gestureStart;
-                          if (start == null) return;
-                          _apply(start
-                              .zoomAround(_gestureFocal, start.zoom * d.scale)
-                              .panBy(d.localFocalPoint - _gestureFocal));
-                        },
-                        onTapUp: (d) {
-                          final p = _viewport.toImage(d.localPosition);
-                          final spec = OfficeLayout.hitTest(
-                            Offset(p.dx / OfficeLayout.imageW, p.dy / OfficeLayout.imageH),
-                          );
-                          if (spec != null) _openDetails(spec);
-                        },
-                        child: ClipRect(child: RepaintBoundary(child: GameWidget(game: _game!))),
+                      child: MouseRegion(
+                        // Hover only where the platform sends it (desktop /
+                        // web). A touch screen uses press-and-hold below.
+                        onHover: (e) => _tipAt(e.localPosition),
+                        onExit: (_) => _holdTip(),
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onLongPressStart: (d) => _tipAt(d.localPosition),
+                          onLongPressMoveUpdate: (d) {
+                            final k = _agentAt(d.localPosition);
+                            if (k != null) {
+                              _tipTimer?.cancel();
+                              _game?.tipKey = k;
+                            }
+                          },
+                          onLongPressEnd: (_) => _holdTip(),
+                          onLongPressCancel: _holdTip,
+                          onScaleStart: (d) {
+                            _gestureStart = _viewport;
+                            _gestureFocal = d.localFocalPoint;
+                          },
+                          onScaleUpdate: (d) {
+                            final start = _gestureStart;
+                            if (start == null) return;
+                            _apply(
+                              start
+                                  .zoomAround(
+                                    _gestureFocal,
+                                    start.zoom * d.scale,
+                                  )
+                                  .panBy(d.localFocalPoint - _gestureFocal),
+                            );
+                          },
+                          onTapUp: (d) {
+                            final p = _viewport.toImage(d.localPosition);
+                            final spec = OfficeLayout.hitTest(
+                              Offset(
+                                p.dx / OfficeLayout.imageW,
+                                p.dy / OfficeLayout.imageH,
+                              ),
+                            );
+                            if (spec != null) _openDetails(spec);
+                          },
+                          child: ClipRect(
+                            child: RepaintBoundary(
+                              child: GameWidget(game: _game!),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
                   if (widget.showControls)
                     Positioned(
-                    right: 8,
-                    bottom: 8,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _ZoomButton(
-                          icon: Icons.add,
-                          tooltip: s.zoomIn,
-                          onPressed: () => _zoomBy(1.4),
-                        ),
-                        const SizedBox(height: 6),
-                        _ZoomButton(
-                          icon: Icons.remove,
-                          tooltip: s.zoomOut,
-                          onPressed: () => _zoomBy(1 / 1.4),
-                        ),
-                        const SizedBox(height: 6),
-                        _ZoomButton(
-                          icon: Icons.fit_screen,
-                          tooltip: s.zoomFit,
-                          onPressed: () => _apply(OfficeViewport.fit(_size)),
-                        ),
-                      ],
+                      right: 8,
+                      bottom: widget.controlsBottom,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _ZoomButton(
+                            icon: Icons.add,
+                            tooltip: s.zoomIn,
+                            onPressed: () => _zoomBy(1.4),
+                          ),
+                          const SizedBox(height: 6),
+                          _ZoomButton(
+                            icon: Icons.remove,
+                            tooltip: s.zoomOut,
+                            onPressed: () => _zoomBy(1 / 1.4),
+                          ),
+                          const SizedBox(height: 6),
+                          _ZoomButton(
+                            icon: Icons.fit_screen,
+                            tooltip: s.zoomFit,
+                            onPressed: () => _apply(OfficeViewport.fit(_size)),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
                 ],
               );
             },
@@ -358,16 +477,22 @@ class _ZoomButton extends StatelessWidget {
   final IconData icon;
   final String tooltip;
   final VoidCallback onPressed;
-  const _ZoomButton({required this.icon, required this.tooltip, required this.onPressed});
+  const _ZoomButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
 
   @override
   Widget build(BuildContext context) => Material(
-        color: OfficePalette.roomSignFill.withValues(alpha: 0.92),
-        shape: const CircleBorder(side: BorderSide(color: OfficePalette.lightBrown2)),
-        child: IconButton(
-          icon: Icon(icon, color: OfficePalette.darkGreen1),
-          tooltip: tooltip,
-          onPressed: onPressed,
-        ),
-      );
+    color: OfficePalette.roomSignFill.withValues(alpha: 0.92),
+    shape: const CircleBorder(
+      side: BorderSide(color: OfficePalette.lightBrown2),
+    ),
+    child: IconButton(
+      icon: Icon(icon, color: OfficePalette.darkGreen1),
+      tooltip: tooltip,
+      onPressed: onPressed,
+    ),
+  );
 }
