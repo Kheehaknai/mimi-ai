@@ -145,6 +145,10 @@ void main() {
     ]);
 
     expect(script.bodies, hasLength(9));
+    // The reminder is the coordinator's last message, never a sub-agent's.
+    final first = (jsonDecode(script.bodies[0]) as Map)['messages'] as List;
+    expect(first.last['content'], contains('MUST be a delegate_task call'));
+    expect(script.bodies[1], isNot(contains('MUST be a delegate_task call')));
     // QA sees the real work, and only the newest version on the second pass.
     expect(script.bodies[3], contains('DRAFT-ONE'));
     expect(script.bodies[7], contains('DRAFT-TWO'));

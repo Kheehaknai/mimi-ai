@@ -79,25 +79,14 @@ void main() {
     });
   });
 
-  test('coordinator with a QA member is told to delegate and review', () {
+  test('only a coordinator with a QA member gets the delegate reminder', () {
     final qa = StudioRoster.qa.name;
-    String build({required bool coordinator, required List<String> names}) =>
-        buildAgentSystemPrompt(
-          Agent(id: 'a', name: 'A', role: 'r', isCoordinator: coordinator),
-          memberNames: names,
-          memberRoles: const {},
-          isGroupChat: true,
-        );
-    final prompt = build(coordinator: true, names: ['A', qa]);
-    expect(prompt, contains('<final_check>'));
-    expect(prompt, contains('delegate the review to "$qa"'));
-    expect(
-      build(coordinator: true, names: ['A', 'B']),
-      isNot(contains('<final_check>')),
-    );
-    expect(
-      build(coordinator: false, names: ['A', qa]),
-      isNot(contains('<final_check>')),
-    );
+    Agent agent(bool coordinator) =>
+        Agent(id: 'a', name: 'A', role: 'r', isCoordinator: coordinator);
+    final text = coordinatorReminder(agent(true), ['A', qa]);
+    expect(text, contains('delegate_task'));
+    expect(text, contains('"$qa"'));
+    expect(coordinatorReminder(agent(true), ['A', 'B']), isNull);
+    expect(coordinatorReminder(agent(false), ['A', qa]), isNull);
   });
 }

@@ -36,6 +36,7 @@ class AgentRunner {
     String systemPrompt,
     String selfLabel, {
     DateTime? now,
+    String? reminder,
   }) {
     final history = <Map<String, dynamic>>[
       {'role': 'system', 'content': systemPrompt},
@@ -64,7 +65,10 @@ class AgentRunner {
     if (now != null) {
       history.add({
         'role': 'user',
-        'content': 'Current time: ${PromptBuilder.currentTimeContext(now)}',
+        'content': [
+          'Current time: ${PromptBuilder.currentTimeContext(now)}',
+          ?reminder,
+        ].join('\n\n'),
       });
     }
     return history;
@@ -174,7 +178,13 @@ class AgentRunner {
         mapped.add(_GroupMsg(label, content, m.isUser));
       }
 
-      final messages = _buildHistory(mapped, systemPrompt, agent.name, now: DateTime.now());
+      final messages = _buildHistory(
+        mapped,
+        systemPrompt,
+        agent.name,
+        now: DateTime.now(),
+        reminder: isGroupChat ? coordinatorReminder(agent, memberNames) : null,
+      );
       final scopedRegistry = _scopedRegistry(agent, dispatchTools: dispatchTools);
       // 每个 Agent 每次执行前重置工具调用计数：配额归该 Agent 当轮独占，
       // 避免群里权限相同的子 Agent 共用同一缓存 registry、且群聊从不 resetCallCounts

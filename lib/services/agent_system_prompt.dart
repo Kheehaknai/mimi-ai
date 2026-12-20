@@ -142,17 +142,21 @@ String buildAgentSystemPrompt(
     // SkillRegistry not initialised: ignore.
   }
 
-  // MIMI AI: last words win with small models; without this Gemini Flash Lite
-  // sometimes answered specialist work itself and skipped QA.
-  final qa = StudioRoster.qa.name;
-  if (isGroupChat && agent.isCoordinator && memberNames.contains(qa)) {
-    buf.writeln('<final_check>');
-    buf.writeln('Before you answer, check: does the request need content that belongs to a specialist in <team> (menus and recipes, travel plans, horoscopes, TCAS, design, video, code)?');
-    buf.writeln('- Yes → you MUST call delegate_task now, even for a small or simple request and even when the user says not to ask back. Never write that content or its prices yourself.');
-    buf.writeln('- After a specialist delivers, delegate the review to "$qa". Present the work only after QA passes it.');
-    buf.writeln('- No (greeting, small talk, question about the team) → answer yourself.');
-    buf.writeln('</final_check>');
-  }
-
   return buf.toString();
+}
+
+/// MIMI AI: reminder placed at the very end of the coordinator's history, or
+/// null for other agents and teams without QA.
+///
+/// Tool calls are not part of the group history, so old summaries look as if
+/// the coordinator wrote them itself. Gemini Flash Lite copied that pattern and
+/// skipped both the specialist and QA; the last message is what it follows.
+String? coordinatorReminder(Agent agent, List<String> memberNames) {
+  final qa = StudioRoster.qa.name;
+  if (!agent.isCoordinator || !memberNames.contains(qa)) return null;
+  return '[System check before you reply to the latest user message]\n'
+      '- Your earlier answers in this history were built from delegate_task results (tool calls are not shown). Do not copy that format without delegating again.\n'
+      '- If the request needs content of a specialist in <team> (menus, recipes, travel plans, horoscopes, TCAS, design, video, code), your next action MUST be a delegate_task call, even for a small request or when the user says not to ask back. Never write that content or its prices yourself.\n'
+      '- After a specialist delivers, delegate the review to "$qa" and present the work only after it passes.\n'
+      '- For a greeting, small talk or a question about the team, answer yourself.';
 }
