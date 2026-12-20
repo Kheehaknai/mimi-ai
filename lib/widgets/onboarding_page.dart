@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../l10n/app_localizations.dart';
 import '../core/agent_colors.dart';
 import 'package:personal_agent_app/core/design_tokens.dart';
 import '../core/service_locator.dart';
@@ -95,7 +96,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
           ),
           const SizedBox(height: 24),
           Text(
-            '欢迎使用 DWeis',
+            AppLocalizations.of(context).onboardingWelcome,
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -104,7 +105,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
           ),
           const SizedBox(height: 12),
           Text(
-            '你的全能 AI 助手\n可以聊天、搜索、生成图片视频、管理笔记和提醒',
+            AppLocalizations.of(context).onboardingSubtitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 15,
@@ -121,8 +122,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
             style: ElevatedButton.styleFrom(
               minimumSize: const Size(double.infinity, 52),
             ),
-            child: const Text(
-              '开始设置',
+            child: Text(
+              AppLocalizations.of(context).onboardingStart,
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
           ),
@@ -133,7 +134,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
               widget.onComplete();
             },
             child: Text(
-              '稍后设置',
+              AppLocalizations.of(context).onboardingLater,
               style: TextStyle(fontSize: 15, color: nc.textSecondary),
             ),
           ),
@@ -155,7 +156,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            '配置 AI 后端',
+            AppLocalizations.of(context).onboardingBackendTitle,
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
@@ -164,7 +165,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            '选择一个服务商并填入 API Key',
+            AppLocalizations.of(context).onboardingBackendHint,
             style: TextStyle(fontSize: 15, color: nc.textSecondary),
           ),
           const SizedBox(height: 24),
@@ -225,12 +226,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
           ),
           if (_preset.freeTierDataNotice) ...[
             const SizedBox(height: 16),
-            // TODO(lane C): move to ARB when onboarding is handed over.
             Text(
-              'ระดับฟรีของ Gemini อาจนำข้อมูลที่ส่งไปใช้ปรับปรุงบริการ '
-              'ระหว่างทดสอบ/demo ใช้ข้อมูลสมมติเท่านั้น\n'
-              'Gemini free tier may use your prompts to improve Google services. '
-              'Use made-up data only while testing.',
+              AppLocalizations.of(context).privacyFreeTierNotice,
               style: TextStyle(
                 fontSize: 13,
                 color: nc.textSecondary,
@@ -244,8 +241,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
             style: ElevatedButton.styleFrom(
               minimumSize: const Size(double.infinity, 52),
             ),
-            child: const Text(
-              '完成设置',
+            child: Text(
+              AppLocalizations.of(context).onboardingFinish,
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
           ),

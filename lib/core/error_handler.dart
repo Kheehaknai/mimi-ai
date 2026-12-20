@@ -1,9 +1,11 @@
+import 'app_config.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/agent_colors.dart';
 import '../core/design_tokens.dart';
 import '../services/log_service.dart';
+import '../l10n/locale_controller.dart';
 /// 全局错误处理入口。
 ///
 /// 负责三处兜底：
@@ -47,31 +49,31 @@ class ErrorHandler {
         s.contains('failed host lookup') ||
         s.contains('errno') ||
         s.contains('handshake')) {
-      return '网络连接不太稳定，请检查网络后重试';
+      return currentL10n().errNetwork;
     }
     if (s.contains('timeout') || s.contains('timed out') || s.contains('deadline')) {
-      return '请求超时了，请稍后再试一次';
+      return currentL10n().errTimeout;
     }
     if (s.contains('401') ||
         s.contains('unauthorized') ||
         s.contains('api key') ||
         s.contains('authentication') ||
         s.contains('invalid api')) {
-      return '后端鉴权失败，请检查 API Key 配置';
+      return currentL10n().errAuth;
     }
     if (s.contains('429') ||
         s.contains('rate limit') ||
         s.contains('too many requests')) {
-      return '请求过于频繁，稍等片刻再试';
+      return currentL10n().errRateLimitShort;
     }
     if (s.contains('quota') || s.contains('insufficient') || s.contains('billing')) {
-      return '当前账户额度不足，请检查套餐';
+      return currentL10n().errQuota;
     }
     if (s.contains('context length') ||
         (s.contains('token') && s.contains('exceed'))) {
-      return '单次内容超出模型长度限制，试试分段发送';
+      return currentL10n().errContextLength;
     }
-    return '出了点小问题，请稍后重试';
+    return currentL10n().errGeneric;
   }
 
   /// 构建自定义错误占位 widget，替换默认红屏。
@@ -101,7 +103,7 @@ class ErrorHandler {
               ),
               const SizedBox(height: 16),
               Text(
-                '页面出错了',
+                currentL10n().errPageTitle,
                 style: TextStyle(
                   fontSize: FontToken.headline,
                   fontWeight: WeightToken.semibold,
@@ -110,7 +112,7 @@ class ErrorHandler {
               ),
               const SizedBox(height: 8),
               Text(
-                '请重启应用或返回上一页重试。完整错误已记录，可一键导出日志。',
+                currentL10n().errPageBody,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: FontToken.body, color: nc.textSecondary),
               ),
@@ -139,7 +141,7 @@ class ErrorHandler {
               ElevatedButton.icon(
                 onPressed: () => _shareLog(),
                 icon: const Icon(Icons.share, size: 18),
-                label: const Text('导出运行日志并分享'),
+                label: Text(currentL10n().errExportShareLog),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: nc.primary,
                   foregroundColor: Colors.white,
@@ -165,7 +167,7 @@ class ErrorHandler {
       await channel.invokeMethod('shareFile', {
         'path': path,
         'mimeType': 'text/markdown',
-        'title': 'DWeis 运行日志',
+        'title': currentL10n().logShareTitle(AppConfig.appName),
       });
     } catch (_) {
       // 分享失败不影响主流程

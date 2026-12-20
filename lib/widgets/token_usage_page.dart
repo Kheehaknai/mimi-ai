@@ -907,7 +907,7 @@ class _CompressionSection extends StatelessWidget {
 String _fmtInt(int v) => v.toString().replaceAllMapped(
     RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
 
-String _fmtCny(double v) => '¥${v.toStringAsFixed(2)}';
+String _fmtCny(double v) => v.toStringAsFixed(2);
 
 String _fmtEditable(double v) => v.toStringAsFixed(4).replaceAllMapped(
     RegExp(r'0+$'), (m) => '').replaceAll(RegExp(r'\.$'), '');

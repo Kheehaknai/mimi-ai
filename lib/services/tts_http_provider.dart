@@ -81,7 +81,7 @@ class HttpTtsProvider implements TtsProvider {
     );
     final data = resp.data;
     if (data is List<int>) return Uint8List.fromList(data);
-    throw Exception('音频响应格式异常');
+    throw Exception('Unexpected audio response format');
   }
 
   @override

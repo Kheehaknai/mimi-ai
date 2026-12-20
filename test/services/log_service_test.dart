@@ -80,20 +80,20 @@ void main() {
           appVersion: '1.4.21', buildNumber: '17', platform: 'android');
 
       // 报告头
-      expect(md, contains('# DWeis 运行日志报告'));
-      expect(md, contains('应用版本：1.4.21 (17)'));
-      expect(md, contains('平台：android'));
+      expect(md, contains('# MIMI AI run log report'));
+      expect(md, contains('App version: 1.4.21 (17)'));
+      expect(md, contains('Platform: android'));
 
       // 致命错误被高亮成独立章节
-      expect(md, contains('## 致命错误（Fatal）'));
+      expect(md, contains('## Fatal errors'));
       expect(md, contains('RangeError'));
       // 异常类型从消息首段提取
-      expect(md, contains('**异常类型**：RangeError'));
+      expect(md, contains('**Exception type**: RangeError'));
       // 堆栈被收进代码块
       expect(md, contains('#0      _frozenBlockWidgets.length='));
 
       // 完整日志保留，含普通/警告行
-      expect(md, contains('## 完整日志'));
+      expect(md, contains('## Full log'));
       expect(md, contains('hello-world'));
       expect(md, contains('socket closed'));
     });
@@ -101,8 +101,8 @@ void main() {
     test('无致命错误时仍生成完整日志章节', () {
       const onlyInfo = '[2026-07-10 19:30:02.000] [I] [Tag] hello-world\n';
       final md = LogService.formatMarkdownReport(onlyInfo);
-      expect(md, contains('# DWeis 运行日志报告'));
-      expect(md, contains('完整日志'));
+      expect(md, contains('# MIMI AI run log report'));
+      expect(md, contains('Full log'));
       expect(md, isNot(contains('## 致命错误')));
       expect(md, contains('hello-world'));
     });

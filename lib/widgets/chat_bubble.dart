@@ -214,7 +214,7 @@ class ChatBubble extends StatelessWidget {
 
     // Strip [附件: xxx] from display text
     final cleanText = msg.text
-        .replaceAll(RegExp(r'\n?\[附件: [^\]]+\]'), '')
+        .replaceAll(RegExp(r'\n?\[(?:附件|Attachment): [^\]]+\]'), '')
         .trim();
 
     final bubble = Padding(

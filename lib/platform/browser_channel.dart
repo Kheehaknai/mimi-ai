@@ -192,11 +192,11 @@ class BrowserChannel {
       return result as T;
     } on PlatformException catch (e) {
       throw BrowserException(
-        e.message ?? '浏览器操作失败: $method',
+        e.message ?? 'Browser operation failed: $method',
         e,
       );
     } on MissingPluginException catch (e) {
-      throw BrowserException('浏览器原生模块未就绪（请使用 Android 构建）', e);
+      throw BrowserException('Browser native module is not ready (use an Android build)', e);
     }
   }
 }

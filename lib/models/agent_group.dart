@@ -12,7 +12,7 @@ class AgentGroup {
 
   AgentGroup({
     required this.id,
-    this.name = '新群',
+    this.name = 'New group',
     this.description = '',
     List<String>? agentIds,
     List<ChatMessage>? messages,
@@ -44,7 +44,7 @@ class AgentGroup {
 
   factory AgentGroup.fromJson(Map<String, dynamic> j) => AgentGroup(
     id: j['id'] as String,
-    name: j['name'] as String? ?? '新群',
+    name: j['name'] as String? ?? 'New group',
     description: j['description'] as String? ?? '',
     agentIds: (j['agentIds'] as List?)?.cast<String>() ?? [],
     messages:

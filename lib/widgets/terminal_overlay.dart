@@ -72,7 +72,7 @@ class _TerminalOverlayState extends State<TerminalOverlay> {
       if (!ready.ready) {
         // 环境未就绪（bash 未生成等）：明确提示并直接展示原生磁盘诊断，
         // 不再继续 start 以免卡在加载圈，也不再需要去翻运行日志。
-        final diag = ready.diag.isNotEmpty ? '\n诊断: ${ready.diag}' : '';
+        final diag = ready.diag.isNotEmpty ? '\nDiagnostics: ${ready.diag}' : '';
         final uiDiag = ready.diag.isNotEmpty ? currentL10n().terminalDiag(ready.diag) : '';
         log.e('Terminal', '环境未就绪：ensureReady 返回 false$diag');
         if (mounted) {

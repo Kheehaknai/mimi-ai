@@ -25,6 +25,7 @@ import 'package:personal_agent_app/widgets/agent_group/group_chat_runner.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_dispatch_models.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_message_window.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_context_usage.dart';
+import '../../l10n/locale_controller.dart';
 
 /// 群聊的「状态 + 编排」控制器。
 ///
@@ -236,7 +237,7 @@ class GroupChatController extends ChangeNotifier {
       final agent = allAgents.where((a) => a.id == id).firstOrNull;
       if (agent != null) {
         _messages.add(ChatMessage(
-          text: '${agent.name} 加入了群聊',
+          text: currentL10n().systemGroupJoined(agent.name),
           isUser: false,
           speakerId: 'system',
         ));
@@ -246,7 +247,7 @@ class GroupChatController extends ChangeNotifier {
       final agent = allAgents.where((a) => a.id == id).firstOrNull;
       if (agent != null) {
         _messages.add(ChatMessage(
-          text: '${agent.name} 离开了群聊',
+          text: currentL10n().systemGroupLeft(agent.name),
           isUser: false,
           speakerId: 'system',
         ));
@@ -285,7 +286,7 @@ class GroupChatController extends ChangeNotifier {
 
     if (!await getIt<ConnectivityService>().check()) {
       _messages.add(ChatMessage(
-        text: '当前无网络连接，请检查网络后重试',
+        text: currentL10n().systemNoNetwork,
         isUser: false,
         speakerId: 'system',
       ));
@@ -298,7 +299,7 @@ class GroupChatController extends ChangeNotifier {
 
     if (!_aiSettings.hasVendor) {
       _messages.add(ChatMessage(
-        text: '请先在侧边栏设置中配置 AI 后端',
+        text: currentL10n().systemConfigureBackendFirst,
         isUser: false,
         speakerId: 'system',
       ));

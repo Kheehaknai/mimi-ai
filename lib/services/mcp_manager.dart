@@ -34,7 +34,7 @@ class McpManager {
     try {
       await client.connect();
     } catch (e) {
-      throw Exception('无法连接到 MCP 服务器: ${server.name} ($e)');
+      throw Exception('Cannot connect to MCP server: ${server.name} ($e)');
     }
 
     _clients[server.id] = client;
@@ -68,7 +68,7 @@ class McpManager {
   ) async {
     final client = _clients[serverId];
     if (client == null) {
-      throw Exception('MCP 服务器未连接: $serverId');
+      throw Exception('MCP server not connected: $serverId');
     }
     return await client.callTool(toolName, arguments);
   }

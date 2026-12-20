@@ -10,6 +10,7 @@ import 'ai_service_anthropic.dart';
 import 'chat_stream_event.dart';
 import 'log_service.dart';
 import 'token_usage_tracker.dart';
+import '../l10n/locale_controller.dart';
 
 export 'ai_service_base.dart' show AiResponse;
 
@@ -60,7 +61,7 @@ class AIService {
 
   /// Fetch available model IDs.
   Future<List<String>> fetchModels() async {
-    if (_isAnthropic) throw Exception('Anthropic 不支持获取模型列表');
+    if (_isAnthropic) throw Exception(currentL10n().errModelListAnthropic);
     final url = '${normalizeUrl(baseUrl)}/models';
     try {
       final response = await AiHttpClient.sharedDio.get(
@@ -68,7 +69,7 @@ class AIService {
         options: Options(headers: _openAi.authHeaders),
       );
       final data = response.data['data'] as List?;
-      if (data == null) throw Exception('该厂商不支持获取模型列表');
+      if (data == null) throw Exception(currentL10n().errModelListUnsupported);
       return data
           .map<String>((m) => (m['id'] ?? '').toString())
           .where((id) => id.isNotEmpty)
@@ -76,10 +77,10 @@ class AIService {
         ..sort();
     } on DioException catch (e) {
       // Server reason (e.g. Gemini 400 "API key not valid") instead of the
-      // raw Dio dump. TODO(lane C): localize the prefix.
-      throw Exception('Failed to load models: ${friendlyError(e)}');
+      // raw Dio dump.
+      throw Exception(currentL10n().errModelListFailed(friendlyError(e)));
     } catch (e) {
-      throw Exception('Failed to load models: $e');
+      throw Exception(currentL10n().errModelListFailed('$e'));
     }
   }
 
@@ -97,7 +98,7 @@ class AIService {
     }
     final url = '${normalizeUrl(baseUrl)}/chat/completions';
     log.d('AIService', 'Summarize request: ${messages.length} messages');
-      perf.summarize('请求', '${messages.length} 条消息');
+      perf.summarize('request', '${messages.length} messages');
     try {
       final response = await AiHttpClient.retryPost(
         url,
@@ -137,7 +138,7 @@ class AIService {
         );
       }
       log.d('AIService', 'Summarize success: ${result.length} chars');
-      perf.summarize('完成', '${result.length} 字符');
+      perf.summarize('done', '${result.length} chars');
       return result;
     } catch (e) {
       log.e('AIService', 'Summarize failed', e);

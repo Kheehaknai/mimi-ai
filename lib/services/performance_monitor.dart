@@ -73,7 +73,7 @@ class PerformanceMonitor {
   }
 
   void toolBatch(int count, int totalMs) {
-    _emit('tool', '批次完成', '$count 个工具 / ${totalMs}ms');
+    _emit('tool', 'batch done', '$count tools / ${totalMs}ms');
   }
 
   void compression(String label, String value) {

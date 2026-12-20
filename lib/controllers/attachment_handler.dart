@@ -33,10 +33,10 @@ Future<AttachmentEncoded> encodeAttachment({
     final bytes = await file.readAsBytes();
     final base64 = base64Encode(bytes);
     final name = file.path.split(Platform.pathSeparator).last;
-    final typeLabel = attachmentType == 'image' ? '图片' : '文档';
+    final typeLabel = attachmentType == 'image' ? 'image' : 'document';
     final displayText = originalText.isEmpty
-        ? '[附件: $typeLabel $name]'
-        : '$originalText\n[附件: $typeLabel $name]';
+        ? '[Attachment: $typeLabel $name]'
+        : '$originalText\n[Attachment: $typeLabel $name]';
     return AttachmentEncoded(
       base64: base64,
       name: name,

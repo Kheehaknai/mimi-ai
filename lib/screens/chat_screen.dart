@@ -203,7 +203,7 @@ class _ChatScreenState extends State<ChatScreen>
     try {
       await _controller.switchSession(id);
     } catch (e) {
-      debugPrint('切换会话失败: $e');
+      debugPrint('Failed to switch session: $e');
     }
     if (!mounted) return;
     setState(() => _switching = false);

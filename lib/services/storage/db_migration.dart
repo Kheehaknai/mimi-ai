@@ -147,7 +147,7 @@ class DbMigration {
         final preview = msgs.isNotEmpty ? _previewOf(msgs.last) : null;
         final newMap = {
           'id': id,
-          'title': map['title'] ?? '新对话',
+          'title': map['title'] ?? 'New chat',
           'createdAt': map['createdAt'] ?? 0,
           'updatedAt': map['updatedAt'] ?? 0,
           'type': map['type'] ?? 'chat',
