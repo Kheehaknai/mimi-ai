@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:personal_agent_app/l10n/app_localizations.dart';
+import 'package:personal_agent_app/office/office_characters.dart';
 
 /// Flutter's test font (Ahem) draws every glyph as a square, so the golden
 /// tests load fonts already installed on the Windows dev machine (no download,
@@ -31,7 +33,10 @@ Widget testApp(Widget home, {Locale locale = const Locale('en'), bool fonts = fa
   return MaterialApp(
     locale: locale,
     supportedLocales: const [Locale('en'), Locale('th')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    localizationsDelegates: [
+      AppLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ],
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       useMaterial3: true,
@@ -42,11 +47,23 @@ Widget testApp(Widget home, {Locale locale = const Locale('en'), bool fonts = fa
   );
 }
 
-/// Decodes the decoration sheet straight from disk (the asset folder is not
+/// Decodes the office picture straight from disk (the asset folder may not be
 /// registered in pubspec.yaml yet, so the test bundle cannot serve it).
 /// Call inside `tester.runAsync`.
-Future<ui.Image> loadDecorSheet() async {
-  final bytes = File('assets/office/PixelOfficeAssets.png').readAsBytesSync();
+Future<ui.Image> loadOfficeBg() async {
+  final bytes = File('assets/office/office_bg.webp').readAsBytesSync();
   final codec = await ui.instantiateImageCodec(bytes);
   return (await codec.getNextFrame()).image;
+}
+
+/// The ten character pictures straight from disk (same reason as
+/// [loadOfficeBg]). Call inside `tester.runAsync`.
+Future<OfficeCharacterPainter> loadCharacterPainter() async {
+  final out = <String, ui.Image>{};
+  for (final k in ImageCharacterPainter.keys) {
+    final bytes = File('assets/office/characters/$k.png').readAsBytesSync();
+    final codec = await ui.instantiateImageCodec(bytes);
+    out[k] = (await codec.getNextFrame()).image;
+  }
+  return ImageCharacterPainter(out);
 }

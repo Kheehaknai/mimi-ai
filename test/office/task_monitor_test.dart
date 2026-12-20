@@ -5,6 +5,7 @@ import 'package:personal_agent_app/office/office_snapshot.dart';
 import 'package:personal_agent_app/office/task_monitor/task_monitor_screen.dart';
 import 'package:personal_agent_app/services/agent_activity_hub.dart';
 import 'package:personal_agent_app/widgets/agent_group/group_chat_coordinator.dart';
+import 'package:personal_agent_app/widgets/agent_group/qa_flow.dart' show QaVerdict;
 
 import 'test_support.dart';
 
@@ -64,6 +65,7 @@ OfficeSnapshot _fixedRealSnapshot() {
       startedAt: s,
       finishedAt: tookSec == null ? null : s.add(Duration(seconds: tookSec)),
       resultPreview: result,
+      requests: tookSec == null ? null : 2,
     );
   }
 
@@ -137,18 +139,94 @@ void main() {
     });
   });
 
+  group('plain text and QA verdict', () {
+    test('plainText drops Markdown markers', () {
+      expect(plainText('**วัน 1** ไปวัด\n## หัวข้อ\n- ข้อ a\n`code` [ลิงก์](http://x)'),
+          'วัน 1 ไปวัด\nหัวข้อ\n• ข้อ a\ncode ลิงก์');
+    });
+
+    testWidgets('QA card shows pass/fail pill, plain result and rework label', (tester) async {
+      phone(tester);
+      final t0 = DateTime(2026, 12, 20, 10);
+      TaskRecord qa(String id, QaVerdict? v, int attempt) => TaskRecord(
+            id: id,
+            groupId: 'g',
+            agentId: 'u-qa',
+            agentName: StudioRoster.qa.name,
+            brief: 'review $id',
+            state: TaskState.done,
+            createdAt: t0,
+            startedAt: t0,
+            finishedAt: t0.add(const Duration(seconds: 9)),
+            resultPreview: '**ผล:** ตรวจแล้ว',
+            verdict: v,
+            attempt: attempt,
+          );
+      await tester.pumpWidget(testApp(
+        Scaffold(
+          body: TaskMonitorView(
+            snapshot: OfficeSnapshot(
+              tasks: [qa('a', QaVerdict.pass, 1), qa('b', QaVerdict.fail, 2), qa('c', null, 1)],
+              statusByKey: const {},
+            ),
+          ),
+        ),
+        locale: const Locale('th'),
+      ));
+      expect(find.text('QA ผ่าน'), findsOneWidget);
+      expect(find.text('QA ไม่ผ่าน'), findsOneWidget);
+      expect(find.text('ถูกตีกลับ แก้ครั้งที่ 1'), findsOneWidget);
+      expect(find.textContaining('**'), findsNothing);
+      expect(find.textContaining('ผล: ตรวจแล้ว'), findsNWidgets(3));
+    });
+  });
+
   group('TaskMonitorScreen', () {
     testWidgets('empty hub shows the MOCK banner and a badge on each row', (tester) async {
       phone(tester);
-      await tester.pumpWidget(testApp(TaskMonitorScreen(hub: AgentActivityHub())));
+      await tester.pumpWidget(testApp(TaskMonitorScreen(hub: AgentActivityHub(), showMockWhenEmpty: true)));
       expect(find.textContaining('MOCK — sample data'), findsOneWidget);
       expect(find.text('MOCK'), findsNWidgets(3));
+    });
+
+    testWidgets('empty hub (default) shows a Thai empty state, no fake tasks', (tester) async {
+      phone(tester);
+      await tester.pumpWidget(testApp(
+        TaskMonitorScreen(hub: AgentActivityHub()),
+        locale: const Locale('th'),
+      ));
+      expect(find.text('ยังไม่มีงานที่มอบหมาย'), findsOneWidget);
+      expect(find.textContaining('จำลอง'), findsNothing);
+      expect(find.textContaining('MOCK'), findsNothing);
+      expect(find.byType(Card), findsNothing);
+    });
+
+    testWidgets('all task states show the right Thai label', (tester) async {
+      phone(tester);
+      final hub = AgentActivityHub();
+      final states = TaskState.values;
+      for (var i = 0; i < states.length; i++) {
+        hub.startTask(
+          id: 'x$i',
+          groupId: 'g',
+          agentId: 'u-dev',
+          agentName: StudioRoster.dev.name,
+          brief: 'งาน $i',
+        );
+        if (states[i] != TaskState.running) {
+          hub.finishTask('x$i', state: states[i] == TaskState.queued ? TaskState.done : states[i], result: 'r$i');
+        }
+      }
+      await tester.pumpWidget(testApp(TaskMonitorScreen(hub: hub), locale: const Locale('th')));
+      for (final label in ['กำลังทำ', 'เสร็จ', 'ผิดพลาด', 'หมดเวลา', 'ถูกยกเลิก']) {
+        expect(find.text(label), findsWidgets, reason: label);
+      }
     });
 
     testWidgets('Thai locale shows the Thai mock banner', (tester) async {
       phone(tester);
       await tester.pumpWidget(testApp(
-        TaskMonitorScreen(hub: AgentActivityHub()),
+        TaskMonitorScreen(hub: AgentActivityHub(), showMockWhenEmpty: true),
         locale: const Locale('th'),
       ));
       expect(find.textContaining('จำลอง — ข้อมูลตัวอย่าง'), findsOneWidget);
@@ -179,6 +257,19 @@ void main() {
   });
 
   group('golden', () {
+    testWidgets('task monitor, empty state, Thai', (tester) async {
+      phone(tester);
+      await tester.pumpWidget(testApp(
+        Scaffold(body: TaskMonitorView(snapshot: OfficeSnapshot(tasks: const [], statusByKey: const {}))),
+        locale: const Locale('th'),
+        fonts: true,
+      ));
+      await expectLater(
+        find.byType(TaskMonitorView),
+        matchesGoldenFile('goldens/task_monitor_empty_th.png'),
+      );
+    }, skip: !goldenFontsAvailable);
+
     testWidgets('task monitor, mock data, Thai', (tester) async {
       phone(tester);
       await tester.pumpWidget(testApp(

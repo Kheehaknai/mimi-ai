@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Sarabun"; font-weight: 400; src: url("../fonts/Sarabun-Regular.ttf"); }
+  @font-face { font-family: "Sarabun"; font-weight: 700; src: url("../fonts/Sarabun-Bold.ttf"); }
+  html, body { margin: 0; background: #111; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Sarabun", sans-serif; color: #582F0E;
+    background: linear-gradient(180deg, #F6F6F1 0%, #EAE7E0 100%); }
+  .plate { position: absolute; left: 140px; top: 220px; width: 800px; height: 800px; border-radius: 50%; background: #D4C88C; box-shadow: 0 30px 80px rgba(88,47,14,.35); }
+  .plate::after { content: ""; position: absolute; inset: 70px; border-radius: 50%; background: #A4B07E; }
+  #title { position: absolute; left: 80px; right: 80px; top: 1090px; max-height: 290px; overflow: hidden; overflow-wrap: anywhere; text-align: center; font-size: 92px; font-weight: 700; line-height: 1.25; opacity: 0; text-wrap: balance; }
+  #ings { position: absolute; left: 100px; right: 100px; top: 1400px; max-height: 280px; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
+  .chip { max-width: 880px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 50px; padding: 12px 38px; border-radius: 60px; background: #606C38; color: #F6F6F1; opacity: 0; }
+  #meta { position: absolute; left: 40px; right: 40px; top: 1700px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 60px; line-height: 1.25; overflow-wrap: anywhere; text-align: center; font-size: 62px; font-weight: 700; color: #6D4930; }
+  #meta div { opacity: 0; }
+  .foot { position: absolute; top: 90px; left: 0; right: 0; text-align: center; font-size: 40px; letter-spacing: 8px; color: #8B5E34; }
+</style>
+</head>
+<body>
+<div id="stage" data-composition-id="food-menu" data-start="0" data-duration="12" data-width="1080" data-height="1920">
+  <div class="foot">TODAY'S MENU</div>
+  <div class="plate" id="plate"></div>
+  <div id="title"></div>
+  <div id="ings"></div>
+  <div id="meta"></div>
+  <script id="mimi-data" type="application/json">{"title":"ผัดกะเพราหมูสับไข่ดาว","ingredients":["หมูสับ","ใบกะเพรา","พริก","กระเทียม","ไข่ไก่"],"price":"60 บาท","calories":"520 kcal"}</script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <script>
+    const D = JSON.parse(document.getElementById("mimi-data").textContent);
+    // ย่อขนาดตัวอักษรอัตโนมัติถ้าข้อความยาวเกินจำนวนบรรทัดที่กำหนด (ไม่ให้ล้นกรอบเงียบ ๆ)
+    function fit(el, maxLines, minPx) {
+      const cs = getComputedStyle(el); let s = parseFloat(cs.fontSize);
+      const ratio = (parseFloat(cs.lineHeight) || s * 1.25) / s;
+      el.style.overflowWrap = "anywhere";
+      while (el.scrollHeight > maxLines * s * ratio + 2 && s > minPx) { s -= 2; el.style.fontSize = s + "px"; }
+    }
+    const fontsReady = Promise.all([document.fonts.load("400 40px Sarabun"), document.fonts.load("700 40px Sarabun")]);
+    const TOTAL = 12;
+    document.getElementById("title").textContent = D.title;
+    const ings = document.getElementById("ings");
+    D.ingredients.forEach((t) => { const c = document.createElement("span"); c.className = "chip"; c.textContent = t; ings.appendChild(c); });
+    const meta = document.getElementById("meta");
+    [D.price, D.calories].forEach((t) => { if (t) { const m = document.createElement("div"); m.textContent = t; meta.appendChild(m); } });
+    fontsReady.then(() => {
+      fit(document.getElementById("title"), 2, 48);
+      const ig = document.getElementById("ings");
+      if (ig.scrollHeight > 240) ig.querySelectorAll(".chip").forEach((c) => { c.style.fontSize = "34px"; c.style.maxWidth = "430px"; });
+      const m = document.getElementById("meta"); if (m.offsetHeight > 2 * 62 * 1.25 + 4) m.style.fontSize = "44px";
+    });
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#plate", { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.2, ease: "back.out(1.4)" }, 0);
+    tl.to("#plate", { rotation: 20, duration: TOTAL, ease: "none" }, 0);
+    tl.to("#title", { opacity: 1, y: 0, duration: 0.8 }, 1.2);
+    tl.from("#title", { y: 50, duration: 0.8 }, 1.2);
+    tl.to(".chip", { opacity: 1, duration: 0.5, stagger: 0.45 }, 2.4);
+    tl.to("#meta div", { opacity: 1, duration: 0.6, stagger: 0.4 }, 2.4 + D.ingredients.length * 0.45 + 0.4);
+    tl.to({}, { duration: TOTAL }, 0);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["food-menu"] = tl;
+  </script>
+</div>
+</body>
+</html>

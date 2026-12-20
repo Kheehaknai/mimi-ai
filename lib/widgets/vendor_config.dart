@@ -1,3 +1,7 @@
+/// Keeps printable ASCII only: a paste can add spaces, line breaks, zero-width
+/// or Thai characters, which API keys never contain.
+String cleanApiKey(String raw) => raw.replaceAll(RegExp(r'[^\x21-\x7E]'), '');
+
 /// AI 厂商配置数据模型
 ///
 /// [protocol] 显式声明该厂商走哪种接口协议：

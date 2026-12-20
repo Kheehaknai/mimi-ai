@@ -343,7 +343,8 @@ class _ModelSettingsViewState extends State<ModelSettingsView> {
                 _InfoRow(
                   label: 'API Key',
                   value:
-                      '${vendor.apiKey.substring(0, vendor.apiKey.length.clamp(0, 8))}...',
+                      // Never show key characters: screenshots leak them.
+                      '•••••••• (${vendor.apiKey.length})',
                   nc: nc,
                 ),
               ],

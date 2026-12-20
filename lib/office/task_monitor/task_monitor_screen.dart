@@ -4,6 +4,7 @@ import '../../core/service_locator.dart';
 import '../../core/studio_roster.dart';
 import '../../services/agent_activity_hub.dart';
 import '../../widgets/agent_group/group_chat_coordinator.dart' show AgentStatus;
+import '../../widgets/agent_group/qa_flow.dart' show QaVerdict;
 import '../office_palette.dart';
 import '../office_snapshot.dart';
 import '../office_strings.dart';
@@ -11,7 +12,8 @@ import '../office_strings.dart';
 /// List-style Task Monitor: current status of every team member plus the real
 /// delegated tasks, read from [AgentActivityHub] (read-only).
 ///
-/// While the hub is empty it shows clearly labelled sample data.
+/// While the hub is empty it shows an empty state (sample data only when
+/// [showMockWhenEmpty] is set, always labelled MOCK).
 class TaskMonitorScreen extends StatelessWidget {
   /// Injected in tests; defaults to the app-wide hub.
   final AgentActivityHub? hub;
@@ -20,7 +22,7 @@ class TaskMonitorScreen extends StatelessWidget {
   const TaskMonitorScreen({
     super.key,
     this.hub,
-    this.showMockWhenEmpty = true,
+    this.showMockWhenEmpty = false,
   });
 
   @override
@@ -29,11 +31,8 @@ class TaskMonitorScreen extends StatelessWidget {
     final s = OfficeStrings.of(context);
     return Scaffold(
       backgroundColor: OfficePalette.pageBackground,
-      appBar: AppBar(
-        title: Text(s.taskMonitorTitle),
-        backgroundColor: OfficePalette.appBarBackground,
-        foregroundColor: OfficePalette.appBarForeground,
-      ),
+      // AppBar colors come from the app theme (lane C) so all tabs match.
+      appBar: AppBar(title: Text(s.taskMonitorTitle)),
       body: ListenableBuilder(
         listenable: h,
         builder: (context, _) {
@@ -46,6 +45,17 @@ class TaskMonitorScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Result previews are short Markdown from the model; the monitor shows plain
+/// text, so drop the markers (bold, headings, backticks, bullets).
+String plainText(String md) {
+  var s = md
+      .replaceAll(RegExp(r'\*\*|__|`'), '')
+      .replaceAllMapped(RegExp(r'^\s{0,3}#{1,6}\s*', multiLine: true), (_) => '')
+      .replaceAllMapped(RegExp(r'^\s*[-*]\s+', multiLine: true), (_) => '• ')
+      .replaceAllMapped(RegExp(r'\[([^\]]+)\]\([^)]*\)'), (m) => m[1]!);
+  return s.trim();
 }
 
 /// Pure view of an [OfficeSnapshot] (no hub), used by the screen and tests.
@@ -212,6 +222,15 @@ class _TaskCard extends StatelessWidget {
                   _Pill(text: s.mockBadge, color: OfficePalette.mockBorder),
                   const SizedBox(width: 6),
                 ],
+                if (task.verdict != null) ...[
+                  _Pill(
+                    text: task.verdict == QaVerdict.pass ? s.verdictPass : s.verdictFail,
+                    color: task.verdict == QaVerdict.pass
+                        ? OfficePalette.verdictPass
+                        : OfficePalette.verdictFail,
+                  ),
+                  const SizedBox(width: 6),
+                ],
                 _Pill(text: s.taskState(task.state), color: color),
               ],
             ),
@@ -227,14 +246,16 @@ class _TaskCard extends StatelessWidget {
                   Text('${s.duration} ${s.formatDuration(took)}', style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
                 if (end == null && task.state == TaskState.running)
                   Text(s.running, style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
+                if (task.requests != null)
+                  Text('${s.requestsLabel} ${task.requests}', style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
                 if (task.attempt > 1)
-                  Text('${s.attempt} ${task.attempt}', style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
+                  Text(s.reworkLabel(task.attempt), style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
               ],
             ),
             if (task.resultPreview != null) ...[
               const SizedBox(height: 6),
               Text(
-                '${failed ? s.errorLabel : s.result}: ${task.resultPreview}',
+                '${failed ? s.errorLabel : s.result}: ${plainText(task.resultPreview!)}',
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: failed ? OfficePalette.failedText : OfficePalette.textPrimary),

@@ -76,16 +76,20 @@ class OfficeSnapshot {
             result: 'วันที่ 1 ดอยสุเทพ · วันที่ 2 ปาย · วันที่ 3 ตลาดวโรรส'),
         task('m2', StudioRoster.graphic, 'ออกแบบโปสเตอร์ทริปเชียงใหม่', TaskState.error, 190, 21,
             result: 'สร้างภาพไม่สำเร็จ: เครื่องมือไม่พร้อมใช้งาน'),
-        task('m3', StudioRoster.qa, 'ตรวจโปสเตอร์และแผนทริป', TaskState.running, 25, null),
+        task('m3', StudioRoster.qa, 'ตรวจโปสเตอร์และแผนทริป', TaskState.done, 90, 25,
+            result: 'ตัวอย่างผลตรวจ (ข้อมูลจำลอง)'),
       ],
       statusByKey: {
         StudioRoster.serve.key: AgentStatus.idle,
         StudioRoster.travel.key: AgentStatus.replied,
         StudioRoster.graphic.key: AgentStatus.error,
-        StudioRoster.qa.key: AgentStatus.thinking,
+        StudioRoster.qa.key: AgentStatus.replied,
+        StudioRoster.pm.key: AgentStatus.idle,
+        StudioRoster.fortune.key: AgentStatus.idle,
+        StudioRoster.tcas.key: AgentStatus.idle,
         StudioRoster.food.key: AgentStatus.idle,
         StudioRoster.dev.key: AgentStatus.timeout,
-        StudioRoster.video.key: AgentStatus.cancelled,
+        StudioRoster.video.key: AgentStatus.idle,
       },
     );
   }

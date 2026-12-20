@@ -75,6 +75,10 @@ class AIService {
           .where((id) => id.isNotEmpty)
           .toList()
         ..sort();
+    } on DioException catch (e) {
+      // Server reason (e.g. Gemini 400 "API key not valid") instead of the
+      // raw Dio dump.
+      throw Exception(currentL10n().errModelListFailed(friendlyError(e)));
     } catch (e) {
       throw Exception(currentL10n().errModelListFailed('$e'));
     }
@@ -216,6 +220,7 @@ class AIService {
                 'id': tc.id,
                 'type': 'function',
                 'function': {'name': tc.name, 'arguments': jsonEncode(tc.arguments)},
+                if (tc.extraContent != null) 'extra_content': tc.extraContent,
               })
           .toList(),
     };

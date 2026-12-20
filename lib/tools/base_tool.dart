@@ -40,10 +40,15 @@ class ToolCall {
   final String name;
   final Map<String, dynamic> arguments;
 
+  /// Provider data that must be sent back unchanged with this call
+  /// (Gemini 3+ puts its thought signature here; omitting it gives HTTP 400).
+  final Map<String, dynamic>? extraContent;
+
   const ToolCall({
     required this.id,
     required this.name,
     required this.arguments,
+    this.extraContent,
   });
 
   factory ToolCall.fromJson(Map<String, dynamic> json) {
@@ -57,6 +62,7 @@ class ToolCall {
       id: json['id']?.toString() ?? '',
       name: func?['name']?.toString() ?? json['name']?.toString() ?? '',
       arguments: args.cast<String, dynamic>(),
+      extraContent: (json['extra_content'] as Map?)?.cast<String, dynamic>(),
     );
   }
 

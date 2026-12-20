@@ -225,7 +225,7 @@ class _AddVendorBodyState extends State<_AddVendorBody> {
               onPressed: () {
                 final preset = _matchingPreset;
                 final n = widget.nameCtrl.text.trim();
-                var k = widget.keyCtrl.text.trim();
+                var k = cleanApiKey(widget.keyCtrl.text);
                 if (k.isEmpty && preset != null && !preset.needsKey) {
                   k = VendorPreset.placeholderKey;
                 }
@@ -371,7 +371,7 @@ class _EditVendorBodyState extends State<_EditVendorBody> {
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: () {
-                final k = widget.keyCtrl.text.trim();
+                final k = cleanApiKey(widget.keyCtrl.text);
                 if (k.isEmpty) return;
                 final n = isBuiltIn
                     ? widget.vendor.name
