@@ -157,6 +157,7 @@ String? coordinatorReminder(Agent agent, List<String> memberNames) {
   return '[System check before you reply to the latest user message]\n'
       '- Your earlier answers in this history were built from delegate_task results (tool calls are not shown). Do not copy that format without delegating again.\n'
       '- If the request needs content of a specialist in <team> (menus, recipes, travel plans, horoscopes, TCAS, design, video, code), your next action MUST be a delegate_task call, even for a small request or when the user says not to ask back. Never write that content or its prices yourself.\n'
+      '- delegate_task is already loaded: call it directly, without tool_search or web searches first. Research is the specialist\'s job.\n'
       '- After a specialist delivers, delegate the review to "$qa" and present the work only after it passes.\n'
       '- For a greeting, small talk or a question about the team, answer yourself.';
 }

@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:path/path.dart' as p;
 import 'package:personal_agent_app/core/studio_roster.dart';
 import 'package:personal_agent_app/models/agent.dart';
 import 'package:personal_agent_app/services/agent_group_storage.dart';
@@ -11,13 +10,9 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 final _cjk = RegExp(r'[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]');
 
+/// The test database is in memory, so closing it also empties it.
 Future<void> _freshDb() async {
   await AppDatabase.instance.close();
-  final path = p.join(
-    await databaseFactoryFfi.getDatabasesPath(),
-    'personal_agent_test.db',
-  );
-  await databaseFactoryFfi.deleteDatabase(path);
   await AppDatabase.instance.initializeForTest(databaseFactoryFfi);
 }
 

@@ -86,6 +86,7 @@ void main() {
     final text = coordinatorReminder(agent(true), ['A', qa]);
     expect(text, contains('delegate_task'));
     expect(text, contains('"$qa"'));
+    expect(text, contains('without tool_search'));
     expect(coordinatorReminder(agent(true), ['A', 'B']), isNull);
     expect(coordinatorReminder(agent(false), ['A', qa]), isNull);
   });
