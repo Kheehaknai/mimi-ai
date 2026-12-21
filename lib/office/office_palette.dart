@@ -96,6 +96,7 @@ class OfficePalette {
   /// Decorative flair (sleeping Z, coffee cup, steam) — never status colours.
   static const Color flairZ = Color(0xFF4A6FA5);
   static const Color flairCup = Color(0xFF7A4A2A);
+  static const Color flairNote = Color(0xFFB0507A);
   static const Color flairSteam = Color(0xFFF6F2E8);
 
   static const Color verdictPass = darkGreen1;

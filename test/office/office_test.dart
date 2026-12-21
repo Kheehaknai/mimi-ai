@@ -402,6 +402,18 @@ void main() {
       );
     }, skip: !goldenFontsAvailable);
 
+    testWidgets('office, wide window (tablet/desktop): picture fits, not stretched', (tester) async {
+      await pumpOffice(
+        tester,
+        OfficeSnapshot.mock(now: DateTime(2026, 12, 19, 10)),
+        size: const Size(1000, 640),
+      );
+      await expectLater(
+        find.byType(OfficeView),
+        matchesGoldenFile('goldens/office_wide_en.png'),
+      );
+    }, skip: !goldenFontsAvailable);
+
     testWidgets('office, mock data, English', (tester) async {
       await pumpOffice(tester, OfficeSnapshot.mock(now: DateTime(2026, 12, 19, 10)));
       await expectLater(

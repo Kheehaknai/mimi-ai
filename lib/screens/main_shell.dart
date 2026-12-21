@@ -4,6 +4,7 @@ import '../core/app_router.dart';
 import '../core/agent_colors.dart';
 import '../core/design_tokens.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/responsive_scaffold.dart';
 import '../office/office_screen.dart';
 import '../office/task_monitor/task_monitor_screen.dart';
 import 'chat_screen.dart';
@@ -53,7 +54,7 @@ class _MainShellState extends State<MainShell> {
 
   Widget _content(MainTab tab) {
     if (!_visited.contains(tab)) return const SizedBox.shrink();
-    return switch (tab) {
+    final page = switch (tab) {
       MainTab.office =>
         widget.officeBuilder?.call(context) ??
             OfficeScreen(
@@ -63,33 +64,57 @@ class _MainShellState extends State<MainShell> {
         widget.teamTasksBuilder?.call(context) ?? const TaskMonitorScreen(),
       MainTab.chat => widget.chatBuilder?.call(context) ?? const ChatScreen(),
     };
+    // Wide screens: chat and team tasks keep a readable width; the Office
+    // fills the frame (its picture fits it by itself).
+    return ResponsiveContent(limit: tab != MainTab.office, child: page);
   }
 
   @override
   Widget build(BuildContext context) {
     final nc = AgentColors.of(context);
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    return Scaffold(
+    final l = AppLocalizations.of(context);
+    return ResponsiveScaffold(
       backgroundColor: nc.background,
-      // Inner screens (chat) resize for the keyboard themselves; the bar is
-      // hidden while typing so it never floats above the keyboard.
-      resizeToAvoidBottomInset: false,
+      destinations: [
+        for (final (tab, icon, active, label) in _navItems(l))
+          ResponsiveDestination(
+            key: ValueKey('tab_${tab.name}'),
+            icon: icon,
+            selectedIcon: active,
+            label: label,
+          ),
+      ],
+      selectedIndex: _tab.index,
+      onSelected: _select,
       body: IndexedStack(
         index: _tab.index,
         children: [for (final t in MainTab.values) _content(t)],
       ),
-      bottomNavigationBar: keyboardOpen
+      // Phones: the bar is hidden while typing so it never floats above the
+      // keyboard.
+      compactBottomBar: keyboardOpen
           ? null
-          : MainShellNavBar(
-              current: _tab,
-              onSelected: (t) => setState(() {
-                _tab = t;
-                _visited.add(t);
-              }),
-            ),
+          : MainShellNavBar(current: _tab, onSelected: (t) => _select(t.index)),
     );
   }
+
+  void _select(int i) => setState(() {
+    _tab = MainTab.values[i];
+    _visited.add(_tab);
+  });
 }
+
+List<(MainTab, IconData, IconData, String)> _navItems(AppLocalizations l) => [
+  (MainTab.office, Icons.home_outlined, Icons.home, l.tabOffice),
+  (
+    MainTab.teamTasks,
+    Icons.event_available_outlined,
+    Icons.event_available,
+    l.tabTeamTasks,
+  ),
+  (MainTab.chat, Icons.chat_bubble_outline, Icons.chat_bubble, l.tabChat),
+];
 
 /// Cream, rounded bottom bar with a green underline on the selected tab
 /// (follows the project owner's mock-up).
@@ -107,21 +132,7 @@ class MainShellNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final nc = AgentColors.of(context);
     final l = AppLocalizations.of(context);
-    final items = <(MainTab, IconData, IconData, String)>[
-      (MainTab.office, Icons.home_outlined, Icons.home, l.tabOffice),
-      (
-        MainTab.teamTasks,
-        Icons.event_available_outlined,
-        Icons.event_available,
-        l.tabTeamTasks,
-      ),
-      (
-        MainTab.chat,
-        Icons.chat_bubble_outline,
-        Icons.chat_bubble,
-        l.tabChat,
-      ),
-    ];
+    final items = _navItems(l);
     return Material(
       color: nc.surface,
       elevation: 0,

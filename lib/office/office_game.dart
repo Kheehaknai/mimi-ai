@@ -643,6 +643,8 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     switch (actor.activity) {
       case ActivityKind.sofa:
         if (_flairBudget.take()) paintSleepZ(canvas, top, g.clock + _offset(seat), px * 1.5);
+      case ActivityKind.stool:
+        if (_flairBudget.take()) paintMusicNote(canvas, top, g.clock + _offset(seat), px * 1.3);
       case ActivityKind.cafeOrder:
         if (_flairBudget.take()) paintCoffeeBubble(canvas, top, px * 1.4);
       case ActivityKind.cafeTable:
