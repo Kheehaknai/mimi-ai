@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_agent_app/core/studio_roster.dart';
 import 'package:personal_agent_app/l10n/app_localizations.dart';
+import 'package:personal_agent_app/office/office_activities.dart';
 import 'package:personal_agent_app/office/office_crowd.dart';
 import 'package:personal_agent_app/office/office_game.dart';
 import 'package:personal_agent_app/office/office_layout.dart';
@@ -136,12 +137,98 @@ void main() {
       expect(game.tipKey, isNull);
     });
 
-    testWidgets('a short tap still opens the details and shows no tip', (tester) async {
+    testWidgets('a short tap opens the details AND the tip shows the moment the finger is down',
+        (tester) async {
       final game = await pump(tester, noTasks);
-      await tester.tapAt(seatPoint(tester, 'travel'));
+      final g = await tester.startGesture(seatPoint(tester, 'travel'));
+      await tester.pump(const Duration(milliseconds: 20)); // no waiting for a long press
+      expect(game.tipKey, 'travel');
+      await g.up();
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text(StudioRoster.travel.name), findsOneWidget);
-      expect(game.tipKey, isNull);
+      expect(find.text(StudioRoster.travel.name), findsOneWidget); // details opened
+      await tester.pump(const Duration(seconds: 3));
+      expect(game.tipKey, isNull); // tip gone 2.5 s after release
+    });
+
+    testWidgets('pointer-down tip works for every agent and every status', (tester) async {
+      for (final st in [null, ...AgentStatus.values]) {
+        final snap = OfficeSnapshot(
+          tasks: const [],
+          statusByKey: {if (st != null) for (final a in StudioRoster.all) a.key: st},
+        );
+        final game = await pump(tester, snap);
+        for (final a in StudioRoster.all) {
+          final g = await tester.startGesture(seatPoint(tester, a.key));
+          await tester.pump(const Duration(milliseconds: 20));
+          expect(game.tipKey, a.key, reason: '${a.key} status $st');
+          await g.up();
+          // a tap opens the details sheet: close it again
+          await tester.pump(const Duration(milliseconds: 400));
+          if (find.byType(BottomSheet).evaluate().isNotEmpty) {
+            Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+          }
+          await tester.pump(const Duration(seconds: 3));
+          game.tipKey = null;
+        }
+      }
+    });
+
+    testWidgets('lying on the sofa and resting on a pouf: pointer-down shows the tip',
+        (tester) async {
+      tester.view.physicalSize = const Size(400, 480);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final crowd = OfficeCrowd(random: math.Random(5))..sync(noTasks);
+      final found = <ActivityKind, OfficeActor>{};
+      for (var t = 0.0; t < 1200 && found.length < 2; t += 0.1) {
+        crowd.update(0.1);
+        for (final a in crowd.actors) {
+          if (a.mode == ActorMode.atSpot &&
+              (a.activity == ActivityKind.sofa || a.activity == ActivityKind.stool)) {
+            found.putIfAbsent(a.activity!, () => a);
+          }
+        }
+        // stop right when both kinds are occupied at the same moment
+        if (found.length == 2 &&
+            !found.values.every((a) => a.mode == ActorMode.atSpot)) {
+          found.clear();
+        }
+      }
+      expect(found.length, 2, reason: 'seeded crowd should reach sofa and pouf');
+      // freeze the crowd in that moment and press on each
+      await tester.pumpWidget(testApp(
+        Scaffold(body: OfficeView(snapshot: noTasks, animate: false, crowd: crowd)),
+      ));
+      await tester.pump();
+      await tester.pump();
+      final game =
+          tester.widget<GameWidget<OfficeGame>>(find.byType(GameWidget<OfficeGame>)).game!;
+      final box = tester.getRect(find.byType(OfficeView));
+      final vp = OfficeViewport.fit(box.size);
+      for (final entry in found.entries) {
+        final a = entry.value;
+        final seat = OfficeLayout.seatOf(a.key);
+        final at = box.topLeft + vp.toScreen(a.pos.translate(0, -seat.sizePx * 0.5));
+        final g = await tester.startGesture(at);
+        await tester.pump(const Duration(milliseconds: 20));
+        expect(game.tipKey, a.key, reason: '${entry.key}');
+        final text = officeTipText(
+          s: OfficeStrings.thai(),
+          snapshot: noTasks,
+          spec: StudioRoster.all.firstWhere((s) => s.key == a.key),
+          actor: a,
+        );
+        expect(
+          text,
+          entry.key == ActivityKind.sofa ? contains('ว่าง · กำลังนอนพัก') : contains('ว่าง · กำลังนั่งเก้าอี้กลม'),
+        );
+        await g.up();
+        await tester.pump(const Duration(milliseconds: 400));
+        if (find.byType(BottomSheet).evaluate().isNotEmpty) {
+          Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+        }
+        await tester.pump(const Duration(seconds: 3));
+      }
     });
 
     testWidgets('mouse hover shows the tip where the platform sends hover', (tester) async {
@@ -167,10 +254,12 @@ void main() {
       final b = await tester.startGesture(c + const Offset(20, 0));
       await a.moveBy(const Offset(-60, 0));
       await b.moveBy(const Offset(60, 0));
+      expect(game.tipKey, isNull); // a second finger (pinch) hides the tip
       await a.up();
       await b.up();
       await tester.pump();
       expect(game.viewZoom, greaterThan(1.5));
+      await tester.pump(const Duration(seconds: 3));
       expect(game.tipKey, isNull);
     });
   });
