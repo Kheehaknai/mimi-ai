@@ -117,10 +117,10 @@ void main() {
     expect(run(7), run(7));
   });
 
-  test('working or problem statuses never stroll; unknown (no task yet) rests like idle', () {
+  test('problem statuses never stroll; unknown (no task yet) rests like idle', () {
     final c = crowd();
     final busy = {
-      'serve': AgentStatus.thinking,
+      'serve': AgentStatus.error,
       'pm': AgentStatus.error,
       'food': AgentStatus.timeout,
       'travel': AgentStatus.cancelled,
@@ -355,6 +355,152 @@ void main() {
       steps++;
     }
     expect(c.walkSpeed, inInclusiveRange(100, 200));
+  });
+
+  group('work calls everybody back to the desk (real data)', () {
+    final working = OfficeSnapshot(
+      tasks: [_task('w1', StudioRoster.dev, TaskState.running)],
+      statusByKey: {'dev': AgentStatus.thinking},
+    );
+    const noTasks = OfficeSnapshot(tasks: [], statusByKey: {});
+
+    // The coordinator carrying a real task is working, not strolling.
+    bool settled(OfficeActor a) =>
+        a.sitting ||
+        (a.key == 'serve' &&
+            (a.mode == ActorMode.delivering ||
+                a.mode == ActorMode.handingOver ||
+                a.mode == ActorMode.returning));
+    bool allSeated(OfficeCrowd c) => c.actors.every(settled);
+
+    // Starts a fresh seeded crowd in the quiet state until [pick] finds an
+    // actor in the wanted state, returns that crowd.
+    OfficeCrowd until(bool Function(OfficeActor) pick, {int seeds = 80}) {
+      for (var seed = 1; seed <= seeds; seed++) {
+        final c = crowd(seed: seed)..sync(noTasks);
+        for (var t = 0.0; t < 900; t += 0.1) {
+          c.update(0.1);
+          if (c.actors.any(pick)) return c;
+        }
+      }
+      fail('no seed produced the wanted state');
+    }
+
+    final cases = <String, bool Function(OfficeActor)>{
+      'walking out': (a) => a.mode == ActorMode.toSpot,
+      'standing at a stroll spot':
+          (a) => a.mode == ActorMode.atSpot && a.activity == null,
+      'lying on the sofa':
+          (a) => a.mode == ActorMode.atSpot && a.activity == ActivityKind.sofa,
+      'on a pouf':
+          (a) => a.mode == ActorMode.atSpot && a.activity == ActivityKind.stool,
+      'ordering coffee':
+          (a) => a.mode == ActorMode.atSpot && a.activity == ActivityKind.cafeOrder,
+      'sipping coffee':
+          (a) => a.mode == ActorMode.atSpot && a.activity == ActivityKind.cafeTable,
+      'in a chat':
+          (a) => a.mode == ActorMode.atSpot && a.activity == ActivityKind.chat,
+      'walking back by themselves': (a) => a.mode == ActorMode.toSeat,
+    };
+
+    for (final e in cases.entries) {
+      test('${e.key}: work starts → everybody sits within 12 s, at running pace', () {
+        final c = until(e.value);
+        final out = c.actors.where((a) => !a.sitting && a.key != 'serve').toList();
+        expect(out, isNotEmpty);
+        final far = out
+            .map((a) => (OfficePaths.position(a.seatId)! - a.pos).distance)
+            .reduce(math.max);
+        c.sync(working);
+        var maxStep = 0.0;
+        final before = {for (final a in c.actors) a.key: a.pos};
+        var t = 0.0;
+        while (!allSeated(c) && t < 12) {
+          c.update(0.05);
+          t += 0.05;
+          for (final a in c.actors) {
+            if (a.key != 'serve') maxStep = math.max(maxStep, (a.pos - before[a.key]!).distance);
+            before[a.key] = a.pos;
+          }
+        }
+        expect(allSeated(c), isTrue, reason: 'still out after $t s');
+        // nobody is out in a chat any more, nobody keeps a stale activity
+        expect(c.actors.every((a) => a.activity == null && !c.isChatting(a.key)), isTrue);
+        // faster than a normal walk (150 px/s): a 0.05 s step above 7.5 px
+        if (far > 120) expect(maxStep, greaterThan(150 * 0.05 * 1.3), reason: 'far=$far');
+        expect(maxStep, lessThanOrEqualTo(150 * 1.8 * 0.05 + 0.01));
+      });
+    }
+
+    test('patrolling PM / fortune teller / QA are called back too', () {
+      final c = until((a) =>
+          OfficeCrowd.patrolRoles.contains(a.key) &&
+          (a.mode == ActorMode.toSpot || a.mode == ActorMode.atSpot));
+      c.sync(working);
+      for (var t = 0.0; t < 12; t += 0.05) {
+        c.update(0.05);
+      }
+      expect(allSeated(c), isTrue);
+    });
+
+    test('nobody starts a stroll or a patrol while work is running', () {
+      final c = crowd(seed: 7)..sync(working);
+      for (var t = 0.0; t < 300; t += 0.1) {
+        c.update(0.1);
+        expect(c.actors.every(settled), isTrue, reason: 'someone left at $t s');
+      }
+      expect(c.teamHeld, isTrue);
+    });
+
+    test('after the last work ends: 3–5 s hold, then idle life returns', () {
+      final c = crowd(seed: 9)..sync(working);
+      for (var t = 0.0; t < 30; t += 0.1) {
+        c.update(0.1);
+      }
+      c.sync(noTasks); // all work done
+      expect(c.teamHeld, isTrue);
+      // nobody leaves in the first 3 s
+      for (var t = 0.0; t < 3.0; t += 0.05) {
+        c.update(0.05);
+        expect(c.actors.every((a) => a.sitting), isTrue, reason: 'left too early at $t');
+      }
+      // after at most 5 s the hold is over
+      for (var t = 0.0; t < 2.1; t += 0.05) {
+        c.update(0.05);
+      }
+      expect(c.teamHeld, isFalse);
+      // and the decorative life comes back
+      var out = false;
+      for (var t = 0.0; t < 200 && !out; t += 0.1) {
+        c.update(0.1);
+        out = c.actors.any((a) => !a.sitting);
+      }
+      expect(out, isTrue);
+    });
+
+    test('coordinator waiting for the team also holds everybody', () {
+      const waiting = OfficeSnapshot(
+        tasks: [],
+        statusByKey: {'serve': AgentStatus.thinking},
+        coordinatorWaiting: true,
+      );
+      final c = crowd(seed: 3)..sync(waiting);
+      for (var t = 0.0; t < 120; t += 0.1) {
+        c.update(0.1);
+        expect(c.actors.every((a) => a.sitting), isTrue);
+      }
+    });
+
+    test('sample (mock) data keeps its own life: no team-wide hold', () {
+      final c = crowd(seed: 4)..sync(OfficeSnapshot.mock(now: DateTime(2026, 12, 19, 10)));
+      expect(c.teamHeld, isFalse);
+      var out = false;
+      for (var t = 0.0; t < 200 && !out; t += 0.1) {
+        c.update(0.1);
+        out = c.actors.any((a) => !a.sitting);
+      }
+      expect(out, isTrue);
+    });
   });
 
   group('patrols (simulation)', () {

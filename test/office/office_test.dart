@@ -348,7 +348,7 @@ void main() {
       );
     }, skip: !goldenFontsAvailable);
 
-    testWidgets('office, two agents strolling and one delivering, zoomed', (tester) async {
+    testWidgets('office, a real task: one delivering, the strollers were called back, zoomed', (tester) async {
       // Seeded crowd advanced by hand so the frame is always the same:
       // 30 s of calm (people start strolling), then a real task for QA.
       final calm = OfficeSnapshot(

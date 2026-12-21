@@ -107,6 +107,9 @@ class OfficeActor {
 
   bool _wanderReturn = false;
 
+  /// Hurrying back to the chair because work started (runs faster).
+  bool _run = false;
+
   /// Node the actor last passed and the node it is heading to (the edge it
   /// is on). Null when not walking.
   (String, String)? get edge =>
@@ -153,6 +156,22 @@ class OfficeCrowd {
   final Map<String, AgentStatus?> _status = {};
   bool _mock = true;
 
+  /// A real run is under way (a team member is working, the coordinator waits
+  /// for the team, or a task is open): everybody sits at the desk and nobody
+  /// starts a stroll. Never on sample data.
+  bool _teamBusy = false;
+
+  /// Seconds still to wait after the last work ended before the decorative
+  /// life starts again.
+  double _resume = 0;
+
+  /// Running pace when work calls an agent back, times [walkSpeed].
+  static const double recallPace = 1.8;
+  static const (double, double) resumeDelay = (3, 5);
+
+  /// True while the whole team is held at the desks.
+  bool get teamHeld => _teamBusy || _resume > 0;
+
   final Set<String> _seenTasks = {};
   final List<_Delivery> _deliveries = [];
   _Delivery? _delivery;
@@ -179,6 +198,21 @@ class OfficeCrowd {
 
   void sync(OfficeSnapshot snapshot) {
     _mock = snapshot.isMock;
+    final busy = !_mock &&
+        (snapshot.coordinatorWaiting ||
+            snapshot.statusByKey.values.any((s) => s == AgentStatus.thinking) ||
+            snapshot.tasks.any(
+              (t) => t.state == TaskState.running || t.state == TaskState.queued,
+            ));
+    if (busy && !_teamBusy) {
+      // Work arrived: every decorative activity ends now, everyone hurries back.
+      for (final a in _actors.values) {
+        _callBack(a);
+      }
+    } else if (!busy && _teamBusy) {
+      _resume = resumeDelay.$1 + random.nextDouble() * (resumeDelay.$2 - resumeDelay.$1);
+    }
+    _teamBusy = busy;
     for (final spec in StudioRoster.all) {
       final s = snapshot.statusByKey[spec.key];
       final old = _status[spec.key];
@@ -211,12 +245,29 @@ class OfficeCrowd {
 
   /// Unknown status (no task ever ran) is the same as idle: the agent lives
   /// its normal resting life instead of showing a question mark.
+  /// Ends whatever decorative thing [a] is doing and sends it back to the
+  /// chair at running pace. Deliveries (real work) are left alone.
+  void _callBack(OfficeActor a) {
+    if (a.mode == ActorMode.toSpot || a.mode == ActorMode.atSpot) {
+      final partner = a._partner == null ? null : _actors[a._partner!];
+      _recall(a);
+      // a chat ends for both
+      if (partner != null &&
+          (partner.mode == ActorMode.toSpot || partner.mode == ActorMode.atSpot)) {
+        _recall(partner);
+      }
+    } else if (a.mode == ActorMode.toSeat) {
+      a._run = true;
+    }
+  }
+
   bool _mayRoam(AgentStatus? s) =>
       s == null || s == AgentStatus.idle || s == AgentStatus.replied;
 
   double _drawCalm() => minCalm + random.nextDouble() * (maxCalm - minCalm);
 
   void update(double dt) {
+    if (!_teamBusy && _resume > 0) _resume = math.max(0, _resume - dt);
     for (final a in _actors.values) {
       _step(a, dt);
     }
@@ -258,6 +309,10 @@ class OfficeCrowd {
     for (final key in patrolRoles) {
       final a = _actors[key]!;
       if (!a.sitting) continue;
+      if (teamHeld) {
+        a._patrolCalm = 0;
+        continue;
+      }
       final s = _status[key];
       // The fortune teller has no work status of her own: she only stops
       // walking when a working or problem status is reported.
@@ -411,6 +466,7 @@ class OfficeCrowd {
       key == 'qa' ? !_mock : !patrolRoles.contains(key);
 
   bool _canStart(OfficeActor a) =>
+      !teamHeld &&
       a.sitting &&
       a._calmLimit > 0 &&
       _mayRoam(_status[a.key]) &&
@@ -549,6 +605,7 @@ class OfficeCrowd {
   /// Turn around on the current edge and go back to the chair.
   void _recall(OfficeActor a) {
     a
+      .._run = true
       .._stops.clear()
       ..inspecting = null
       ..activity = null
@@ -671,7 +728,8 @@ class OfficeCrowd {
   }
 
   void _walk(OfficeActor a, double dt) {
-    var budget = walkSpeed * dt;
+    final pace = a._run ? recallPace : 1.0;
+    var budget = walkSpeed * pace * dt;
     while (budget > 0 && a._next < a._ids.length) {
       final target = OfficePaths.position(a._ids[a._next])!;
       final delta = target - a.pos;
@@ -687,7 +745,7 @@ class OfficeCrowd {
         budget = 0;
       }
     }
-    a.walkPhase += dt * walkSpeed / 28;
+    a.walkPhase += dt * walkSpeed * pace / 28;
     if (a._next >= a._ids.length) _arrive(a);
   }
 
@@ -710,6 +768,7 @@ class OfficeCrowd {
           ..calm = 0
           .._calmLimit = _mayRoam(_status[a.key]) ? _drawCalm() : 0
           .._wanderReturn = false
+          .._run = false
           .._patrol = false
           ..inspecting = null
           ..activity = null
