@@ -26,7 +26,7 @@ abstract class _SkillManageBase extends AgentTool {
 
   String list() {
     final skills = _registry.all;
-    if (skills.isEmpty) return '暂无可用 Skill';
+    if (skills.isEmpty) return 'No Skill available';
     final buf = StringBuffer();
     for (final skill in skills) {
       buf.writeln('• ${skill.name}: ${skill.description}');
@@ -35,27 +35,27 @@ abstract class _SkillManageBase extends AgentTool {
       }
     }
     buf.writeln();
-    buf.writeln('使用 skill_read 读取某个 Skill 的详细指令。');
+    buf.writeln('Use skill_read to read the detailed instructions of a Skill.');
     return buf.toString();
   }
 
   String read(Map<String, dynamic> args) {
     final name = args['name'] as String?;
-    if (name == null) return '错误: read 需要提供 name 参数';
+    if (name == null) return 'Error: read requires the name parameter';
     final skill = _registry.all.where((s) => s.name == name || s.id == name).firstOrNull;
-    if (skill == null) return '错误: 找不到技能 "$name"';
+    if (skill == null) return 'Error: skill "$name" not found';
     final buf = StringBuffer();
     buf.writeln('# ${skill.name}');
     buf.writeln();
     buf.writeln(skill.instructions);
     if (skill.cookbookFiles.isNotEmpty) {
       buf.writeln();
-      buf.writeln('## Cookbook 文件');
+      buf.writeln('## Cookbook files');
       for (final f in skill.cookbookFiles) {
         buf.writeln('- $f');
       }
       buf.writeln();
-      buf.writeln('使用 skill_read_cookbook 读取具体步骤文件。');
+      buf.writeln('Use skill_read_cookbook to read a specific step file.');
     }
     return buf.toString();
   }
@@ -63,8 +63,8 @@ abstract class _SkillManageBase extends AgentTool {
   Future<String> readCookbook(Map<String, dynamic> args) async {
     final name = args['name'] as String?;
     final file = args['file'] as String?;
-    if (name == null) return '错误: read_cookbook 需要提供 name 参数';
-    if (file == null) return '错误: read_cookbook 需要提供 file 参数';
+    if (name == null) return 'Error: read_cookbook requires the name parameter';
+    if (file == null) return 'Error: read_cookbook requires the file parameter';
     return await _registry.getCookbookContent(
       _registry.all.where((s) => s.name == name || s.id == name).firstOrNull?.id ?? name,
       file,
@@ -75,15 +75,15 @@ abstract class _SkillManageBase extends AgentTool {
     final name = (args['name'] as String?)?.trim();
     final desc = (args['description'] as String?)?.trim();
     final instructions = (args['instructions'] as String?)?.trim();
-    if (name == null || name.isEmpty) return '错误: create 需要提供 name';
-    if (desc == null || desc.isEmpty) return '错误: create 需要提供 description';
+    if (name == null || name.isEmpty) return 'Error: create requires name';
+    if (desc == null || desc.isEmpty) return 'Error: create requires description';
     if (instructions == null || instructions.isEmpty) {
-      return '错误: create 需要提供 instructions';
+      return 'Error: create requires instructions';
     }
 
     final skillId = name.toLowerCase().replaceAll(RegExp(r'\s+'), '_');
     if (_registry.all.any((s) => s.id == skillId)) {
-      return '错误: 已存在名为 "$name" 的技能';
+      return 'Error: a skill named "$name" already exists';
     }
 
     final keywords = (args['keywords'] as List?)
@@ -119,21 +119,21 @@ abstract class _SkillManageBase extends AgentTool {
     }
 
     final buf = StringBuffer();
-    buf.writeln('已创建技能「$name」');
-    buf.writeln('描述: $desc');
-    buf.writeln('关键词: ${keywords.isEmpty ? "无" : keywords.join("、")}');
+    buf.writeln('Skill "$name" created');
+    buf.writeln('Description: $desc');
+    buf.writeln('Keywords: ${keywords.isEmpty ? "none" : keywords.join(", ")}');
     if (cookbookFiles.isNotEmpty) {
       buf.writeln('Cookbook: ${cookbookFiles.join(", ")}');
     }
-    buf.writeln('技能已持久化，重启后仍然可用。');
+    buf.writeln('The skill is saved and still works after a restart.');
     return buf.toString();
   }
 
   String match(Map<String, dynamic> args) {
     final text = args['text'] as String?;
-    if (text == null) return '错误: match 需要提供 text';
+    if (text == null) return 'Error: match requires text';
     final matched = _registry.matchByKeywords(text);
-    if (matched.isEmpty) return '未找到匹配的 Skill';
+    if (matched.isEmpty) return 'No matching Skill found';
     final buf = StringBuffer();
     for (final skill in matched) {
       buf.writeln('• ${skill.name}: ${skill.description}');
@@ -169,7 +169,7 @@ class SkillReadTool extends _SkillManageBase {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'name': {'type': 'string', 'description': '技能名称'},
+      'name': {'type': 'string', 'description': 'Skill name'},
     },
     'required': ['name'],
   };
@@ -188,8 +188,8 @@ class SkillReadCookbookTool extends _SkillManageBase {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'name': {'type': 'string', 'description': '技能名称'},
-      'file': {'type': 'string', 'description': 'cookbook 文件名'},
+      'name': {'type': 'string', 'description': 'Skill name'},
+      'file': {'type': 'string', 'description': 'cookbook file name'},
     },
     'required': ['name', 'file'],
   };
@@ -208,23 +208,23 @@ class SkillCreateTool extends _SkillManageBase {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'name': {'type': 'string', 'description': '技能名称'},
+      'name': {'type': 'string', 'description': 'Skill name'},
       'description': {
         'type': 'string',
-        'description': '技能描述，应包含触发场景说明',
+        'description': 'Skill description, including when it should trigger',
       },
       'instructions': {
         'type': 'string',
-        'description': '技能指令正文：什么情况下使用、执行什么步骤、用哪些工具',
+        'description': 'Skill instruction body: when to use it, which steps to run, which tools to use',
       },
       'keywords': {
         'type': 'array',
         'items': {'type': 'string'},
-        'description': '触发关键词列表（可选）',
+        'description': 'List of trigger keywords (optional)',
       },
       'cookbook_files': {
         'type': 'object',
-        'description': 'cookbook 文件映射（可选），key=文件名 value=文件内容',
+        'description': 'cookbook file map (optional), key = file name, value = file content',
       },
     },
     'required': ['name', 'description', 'instructions'],
@@ -244,7 +244,7 @@ class SkillMatchTool extends _SkillManageBase {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'text': {'type': 'string', 'description': '用户输入文本'},
+      'text': {'type': 'string', 'description': 'User input text'},
     },
     'required': ['text'],
   };

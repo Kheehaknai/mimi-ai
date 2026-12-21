@@ -225,7 +225,7 @@ void main() {
 
       test('returns error message for nonexistent skill', () {
         final instructions = registry.getInstructions('nonexistent');
-        expect(instructions, contains('找不到'));
+        expect(instructions, contains('not found'));
         expect(instructions, contains('nonexistent'));
       });
 
@@ -252,7 +252,7 @@ void main() {
         registry.registerBuiltInSkills();
         final createSkill = registry.all.firstWhere((s) => s.id == 'create-skill');
         expect(createSkill.keywords, isNotEmpty);
-        expect(createSkill.keywords, contains('创建skill'));
+        expect(createSkill.keywords, contains('create skill'));
       });
 
       test('create-skill has instructions', () {

@@ -1,1 +1,1 @@
-你需要往某个文件里写入内容时用它。注意它是覆盖式写入——会把文件里原来有的内容全部替换掉。如果你只是想追加，先读出来，拼上新内容，再写入。
+Use this when you need to write content into a file. Note that it overwrites: everything already in the file is replaced. To append, read the file first, add the new content and write it back.

@@ -24,20 +24,20 @@ class BrowserGotoTool extends BrowserBaseTool {
   Map<String, dynamic> get parameters => {
         'type': 'object',
         'properties': {
-          'url': {'type': 'string', 'description': '要打开的目标网址，例如 https://www.example.com'},
+          'url': {'type': 'string', 'description': 'Target URL to open, e.g. https://www.example.com'},
         },
         'required': ['url'],
       };
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     final url = (args['url'] as String?)?.trim() ?? '';
-    if (url.isEmpty) return '错误：url 为空';
+    if (url.isEmpty) return 'Error: url is empty';
     try {
       await channel.loadUrl(url);
-      return '已导航到 $url';
+      return 'Navigated to $url';
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '浏览器导航失败：${e.message}';
+      return 'Browser navigation failed: ${e.message}';
     }
   }
 }
@@ -59,10 +59,10 @@ class BrowserBackTool extends BrowserBaseTool {
   Future<String> execute(Map<String, dynamic> args) async {
     try {
       await channel.back();
-      return '已后退';
+      return 'Went back';
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '浏览器后退失败：${e.message}';
+      return 'Browser back failed: ${e.message}';
     }
   }
 }
@@ -84,10 +84,10 @@ class BrowserCloseTool extends BrowserBaseTool {
   Future<String> execute(Map<String, dynamic> args) async {
     try {
       await channel.close();
-      return '已关闭浏览器页面';
+      return 'Browser page closed';
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '浏览器关闭失败：${e.message}';
+      return 'Browser close failed: ${e.message}';
     }
   }
 }
@@ -111,8 +111,8 @@ class BrowserScrollTool extends BrowserBaseTool {
   Map<String, dynamic> get parameters => {
         'type': 'object',
         'properties': {
-          'delta_x': {'type': 'integer', 'description': '水平滚动像素，默认 0'},
-          'delta_y': {'type': 'integer', 'description': '垂直滚动像素，默认 300（负数向上）'},
+          'delta_x': {'type': 'integer', 'description': 'Horizontal scroll pixels, default 0'},
+          'delta_y': {'type': 'integer', 'description': 'Vertical scroll pixels, default 300 (negative scrolls up)'},
         },
         'required': <String>[],
       };
@@ -132,15 +132,15 @@ class BrowserScrollTool extends BrowserBaseTool {
 ''';
     try {
       final data = await evalJson(code);
-      if (data is! Map) return '滚动完成';
+      if (data is! Map) return 'Scroll done';
       final y = (data['scrollY'] as num? ?? 0).toInt();
       final h = (data['scrollHeight'] as num? ?? 0).toInt();
       final vh = (data['innerHeight'] as num? ?? 0).toInt();
       final atBottom = y + vh >= h;
-      return '已滚动（delta $dx,$dy）→ 位置 $y / 总高 $h（${atBottom ? '已在底部' : '可继续向下'}）';
+      return 'Scrolled (delta $dx,$dy) → position $y / total height $h (${atBottom ? 'at the bottom' : 'can scroll down further'})';
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '滚动失败：${e.message}';
+      return 'Scroll failed: ${e.message}';
     }
   }
 }
@@ -158,18 +158,18 @@ class BrowserWaitTool extends BrowserBaseTool {
   Map<String, dynamic> get parameters => {
         'type': 'object',
         'properties': {
-          'ms': {'type': 'integer', 'description': '等待时长（毫秒），默认 1000；dom_stable 模式下建议 3000-5000'},
+          'ms': {'type': 'integer', 'description': 'Wait time in milliseconds, default 1000; 3000-5000 is recommended in dom_stable mode'},
           'selector': {
             'type': 'string',
-            'description': '可选，CSS 选择器；传入则轮询等待该元素出现',
+            'description': 'Optional CSS selector; if given, poll until the element appears',
           },
           'ref': {
             'type': 'string',
-            'description': '可选，来自上一次 browser_snapshot 返回的元素 ref；传入则轮询等待该元素出现（等同 selector=data-bref=ref）',
+            'description': 'Optional element ref from the last browser_snapshot; if given, poll until the element appears (same as selector=data-bref=ref)',
           },
           'dom_stable': {
             'type': 'boolean',
-            'description': '可选，设为 true 则轮询等待 DOM 稳定（body 内 HTML 长度连续相同）。适用于 React/Vue SPA 页面等待客户端渲染完成。',
+            'description': 'Optional; set to true to poll until the DOM is stable (the HTML length of the body stays the same). Use it for React/Vue SPA pages waiting for client-side rendering to finish.',
           },
         },
         'required': <String>[],
@@ -192,12 +192,12 @@ class BrowserWaitTool extends BrowserBaseTool {
           final lenStr = await evalText('document.body.innerHTML.length');
           final len = int.tryParse(lenStr.trim()) ?? 0;
           if (len > 0 && len == last) {
-            return 'DOM 已稳定（HTML 长度 $len，页面加载完成）';
+            return 'DOM is stable (HTML length $len, page loaded)';
           }
           last = len;
           await Future.delayed(const Duration(milliseconds: 200));
         }
-        return '等待超时（${ms}ms）：DOM 未稳定，可能是动态页面持续渲染';
+        return 'Wait timed out (${ms}ms): the DOM is not stable, possibly a dynamic page that keeps rendering';
       }
       if (selector.isNotEmpty) {
         final deadline = DateTime.now().add(Duration(milliseconds: ms));
@@ -206,17 +206,17 @@ class BrowserWaitTool extends BrowserBaseTool {
             'document.querySelectorAll(${jsonEncode(selector)}).length',
           );
           if (found.trim() != '0' && found.trim().isNotEmpty) {
-            return '已等待：元素出现 $selector';
+            return 'Waited: element appeared $selector';
           }
           await Future.delayed(const Duration(milliseconds: 200));
         }
-        return '等待超时（${ms}ms）：$selector 未出现';
+        return 'Wait timed out (${ms}ms): $selector did not appear';
       }
       await Future.delayed(Duration(milliseconds: ms));
-      return '已等待 ${ms}ms';
+      return 'Waited ${ms}ms';
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '等待失败：${e.message}';
+      return 'Wait failed: ${e.message}';
     }
   }
 }

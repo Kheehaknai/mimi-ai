@@ -45,19 +45,19 @@ class TaskPlanStateMachine {
   /// Returns null if valid, or an error message.
   String? validateCreate() {
     final tasks = plan.tasks;
-    if (tasks.isEmpty) return '任务列表为空';
+    if (tasks.isEmpty) return 'The task list is empty';
 
     // 1. Unique IDs
     final ids = <String>{};
     for (final t in tasks) {
-      if (ids.contains(t.id)) return '任务ID ${t.id} 重复';
+      if (ids.contains(t.id)) return 'Duplicate task ID ${t.id}';
       ids.add(t.id);
     }
 
     // 2. parent must exist
     for (final t in tasks) {
       if (t.parentId != null && !ids.contains(t.parentId)) {
-        return '任务 ${t.id} 的父任务 ${t.parentId} 不存在';
+        return 'Parent task ${t.parentId} of task ${t.id} does not exist';
       }
     }
 
@@ -65,7 +65,7 @@ class TaskPlanStateMachine {
     for (final t in tasks) {
       for (final dep in t.dependsOn) {
         if (!ids.contains(dep)) {
-          return '任务 ${t.id} 的依赖 $dep 不存在';
+          return 'Dependency $dep of task ${t.id} does not exist';
         }
       }
     }
@@ -75,7 +75,7 @@ class TaskPlanStateMachine {
       String? p = t.parentId;
       final visited = <String>{};
       while (p != null) {
-        if (!visited.add(p)) return '任务 ${t.id} 的父子关系存在环';
+        if (!visited.add(p)) return 'The parent chain of task ${t.id} contains a cycle';
         p = tasks.cast<TaskNode?>().firstWhere(
               (x) => x?.id == p,
               orElse: () => null,
@@ -94,13 +94,13 @@ class TaskPlanStateMachine {
     // 6. dep cannot point to self
     for (final t in tasks) {
       if (t.dependsOn.contains(t.id)) {
-        return '任务 ${t.id} 不能依赖自身';
+        return 'Task ${t.id} cannot depend on itself (dependency cycle)';
       }
     }
 
     // 7. At least one leaf task
     final leafCount = tasks.where((t) => t.isLeaf(tasks)).length;
-    if (leafCount == 0) return '任务计划必须至少有一个叶子任务';
+    if (leafCount == 0) return 'A plan must have at least one leaf task';
 
     return null; // valid
   }
@@ -119,7 +119,7 @@ class TaskPlanStateMachine {
     for (final dep in task.dependsOn) {
       if (visiting.contains(dep)) {
         stack.add(dep);
-        return '依赖存在环: ${stack.join(' → ')}';
+        return 'Dependency cycle: ${stack.join(' → ')}';
       }
       visiting.add(dep);
       stack.add(dep);
@@ -154,7 +154,7 @@ class TaskPlanStateMachine {
     String? blockedReason,
   }) {
     final task = plan.findTask(taskId);
-    if (task == null) return TransitionResult.error('找不到任务 $taskId');
+    if (task == null) return TransitionResult.error('Task $taskId not found');
 
     final old = task.status;
 
@@ -166,21 +166,21 @@ class TaskPlanStateMachine {
       }
       // pending → pending, inProgress → inProgress, blocked → blocked: warn
       return TransitionResult.ok(
-        warning: '任务 $taskId 已经是 $newStatus 状态',
+        warning: 'Task $taskId is already $newStatus',
       );
     }
 
     // Forbidden: done / failed cannot regress
     if (old == TaskStatus.done || old == TaskStatus.failed) {
       return TransitionResult.error(
-        '任务 $taskId 已${old == TaskStatus.done ? '完成' : '失败'}，不可回退',
+        'Task $taskId is already ${old == TaskStatus.done ? 'done' : 'failed'} and cannot be reverted',
       );
     }
 
     // Check target transition validity
     switch (newStatus) {
       case TaskStatus.pending:
-        return TransitionResult.error('不允许将任务回退到 pending 状态');
+        return TransitionResult.error('A task cannot be reverted to pending');
 
       case TaskStatus.inProgress:
         return _transitionToInProgress(task, note);
@@ -206,7 +206,7 @@ class TaskPlanStateMachine {
           })
           .join(', ');
       return TransitionResult.error(
-        '任务 ${task.id} 的依赖未完成: $unmet',
+        'Dependencies not done for task ${task.id}: $unmet',
       );
     }
 
@@ -214,7 +214,7 @@ class TaskPlanStateMachine {
     if (!_parentCanProgress(task)) {
       final parent = plan.findTask(task.parentId!);
       return TransitionResult.error(
-        '父任务 ${task.parentId} 状态为 ${parent?.status.name}，不能推进子任务',
+        'Parent task ${task.parentId} is ${parent?.status.name}, so its subtask cannot advance',
       );
     }
 
@@ -226,7 +226,7 @@ class TaskPlanStateMachine {
     if (otherInProgress.isNotEmpty) {
       final ids = otherInProgress.map((t) => t.id).join(', ');
       return TransitionResult.error(
-        '已有其他叶子任务正在执行中: $ids。请先完成或阻塞它们再开始新任务。',
+        'Another leaf task is already running: $ids. Finish or block it before starting a new task.',
       );
     }
 
@@ -248,7 +248,7 @@ class TaskPlanStateMachine {
       if (notDone.isNotEmpty) {
         final ids = notDone.map((c) => c.id).join(', ');
         return TransitionResult.error(
-          '父任务 ${task.id} 不能直接标记为完成，还有子任务未完成: $ids',
+          'Parent task ${task.id} cannot be marked done directly; subtasks not done: $ids',
         );
       }
     }
@@ -266,7 +266,7 @@ class TaskPlanStateMachine {
   ) {
     if ((note == null || note.isEmpty) && (blockedReason == null || blockedReason.isEmpty)) {
       return TransitionResult.error(
-        '将任务设为 failed 时必须提供 note 说明原因',
+        'A note explaining the reason is required when setting a task to failed',
       );
     }
     task.status = TaskStatus.failed;
@@ -283,7 +283,7 @@ class TaskPlanStateMachine {
   ) {
     if ((note == null || note.isEmpty) && (blockedReason == null || blockedReason.isEmpty)) {
       return TransitionResult.error(
-        '将任务设为 blocked 时必须提供 note 或 blockedReason 说明阻塞原因',
+        'A note or blockedReason is required when setting a task to blocked',
       );
     }
     task.status = TaskStatus.blocked;
@@ -309,7 +309,7 @@ class TaskPlanStateMachine {
         _syncParents(next);
         return AdvanceResult(
           true,
-          '没有正在执行的任务，已自动将 ${next.id} "${next.title}" 设为进行中',
+          'No task was running; ${next.id} "${next.title}" was set to in progress automatically',
           nextTaskId: next.id,
         );
       }
@@ -325,7 +325,7 @@ class TaskPlanStateMachine {
       final ids = current.map((t) => t.id).join(', ');
       return AdvanceResult(
         false,
-        '检测到多个叶子任务正在执行: $ids。请用 update 明确将某个设为 done/failed/blocked 后再 advance。',
+        'Multiple leaf tasks are running: $ids. Use update to set one to done/failed/blocked, then advance.',
       );
     }
 
@@ -340,7 +340,7 @@ class TaskPlanStateMachine {
       _syncParents(next);
       return AdvanceResult(
         true,
-        '✅ 已完成 ${cur.id} "${cur.title}"，下一步: ${next.id} "${next.title}"',
+        '✅ Completed ${cur.id} "${cur.title}", next: ${next.id} "${next.title}"',
         nextTaskId: next.id,
       );
     }
@@ -352,14 +352,14 @@ class TaskPlanStateMachine {
     if (allDoneOrFailed) {
       return AdvanceResult(
         true,
-        '✅ 已完成 ${cur.id} "${cur.title}"\n⚠️ 所有步骤已完成，请调用 verify 校验通过后再输出最终答案。',
+        '✅ Completed ${cur.id} "${cur.title}"\n⚠️ All steps are done. Call verify and pass it before giving the final answer.',
       );
     }
 
     // Some tasks remain but none are ready
     return AdvanceResult(
       true,
-      '✅ 已完成 ${cur.id} "${cur.title}"\n'
+      '✅ Completed ${cur.id} "${cur.title}"\n'
       '${_buildBlockedReport()}',
     );
   }
@@ -369,19 +369,19 @@ class TaskPlanStateMachine {
         .where((t) =>
             t.status == TaskStatus.pending || t.status == TaskStatus.blocked)
         .toList();
-    if (pending.isEmpty) return '没有等待中的任务';
+    if (pending.isEmpty) return 'There are no waiting tasks';
 
     final buf = StringBuffer();
-    buf.writeln('以下任务尚未就绪:');
+    buf.writeln('These tasks are not ready yet:');
     for (final t in pending) {
       final reasons = <String>[];
       if (t.status == TaskStatus.blocked) {
-        reasons.add('已阻塞${t.blockedReason != null ? ': ${t.blockedReason}' : ''}');
+        reasons.add('blocked${t.blockedReason != null ? ': ${t.blockedReason}' : ''}');
       }
       for (final dep in t.dependsOn) {
         final d = plan.findTask(dep);
         if (d != null && d.status != TaskStatus.done) {
-          reasons.add('依赖 ${d.id} "${d.title}" 未完成 (当前: ${d.status.name})');
+          reasons.add('dependency ${d.id} "${d.title}" is not done (current: ${d.status.name})');
         }
       }
       if (t.parentId != null) {
@@ -389,16 +389,16 @@ class TaskPlanStateMachine {
         if (p != null &&
             p.status != TaskStatus.inProgress &&
             p.status != TaskStatus.done) {
-          reasons.add('父任务 ${p.id} 状态为 ${p.status.name}');
+          reasons.add('parent task ${p.id} is ${p.status.name}');
         }
       }
-      final reasonText = reasons.isEmpty ? '原因未知' : reasons.join('; ');
+      final reasonText = reasons.isEmpty ? 'unknown reason' : reasons.join('; ');
       buf.writeln('  ⬜ ${t.id} "${t.title}" — $reasonText');
     }
-    buf.writeln('\n建议:');
-    buf.writeln('  - update(task_id, blocked, blockedReason) — 阻塞无法推进的任务');
-    buf.writeln('  - update(task_id, failed, note) — 标记失败');
-    buf.writeln('  - update(task_id, in_progress) — 手动启动（需满足依赖）');
+    buf.writeln('\nSuggestions:');
+    buf.writeln('  - update(task_id, blocked, blockedReason) — block a task that cannot proceed');
+    buf.writeln('  - update(task_id, failed, note) — mark as failed');
+    buf.writeln('  - update(task_id, in_progress) — start manually (dependencies must be met)');
     return buf.toString();
   }
 
@@ -420,25 +420,25 @@ class TaskPlanStateMachine {
         if (children.isNotEmpty) {
           if (children.every((c) => c.status == TaskStatus.done) &&
               t.status != TaskStatus.done) {
-            inconsistent.add('父任务 ${t.id} 应为 done (子任务已全部完成)');
+            inconsistent.add('parent task ${t.id} should be done (all subtasks are done)');
           }
           if (children.any((c) => c.status == TaskStatus.inProgress) &&
               t.status != TaskStatus.inProgress) {
-            inconsistent.add('父任务 ${t.id} 应为 in_progress (有子任务进行中)');
+            inconsistent.add('parent task ${t.id} should be in_progress (a subtask is running)');
           }
         }
       }
       if (inconsistent.isNotEmpty) {
         return VerifyResult(
           false,
-          '❌ 校验失败！父子任务状态不一致:\n${inconsistent.map((s) => '  - $s').join('\n')}\n'
-          '请用 update 修复后再 verify。',
+          '❌ Verification failed! Parent/child task states are inconsistent:\n${inconsistent.map((s) => '  - $s').join('\n')}\n'
+          'Fix with update, then verify again.',
         );
       }
       plan.verified = true;
       return const VerifyResult(
         true,
-        '✅ 校验通过！所有任务已完成，现在可以输出最终答案了。',
+        '✅ Verification passed! All tasks are done. You can now give the final answer.',
       );
     }
 
@@ -446,20 +446,20 @@ class TaskPlanStateMachine {
 
     // Build detailed recovery report
     final buf = StringBuffer();
-    buf.writeln('❌ 校验失败！还有 ${notDone.length} 个任务未完成:');
+    buf.writeln('❌ Verification failed! ${notDone.length} task(s) are not done:');
     buf.writeln();
 
     for (final t in notDone) {
       final statusLabel = switch (t.status) {
-        TaskStatus.pending => '待开始',
-        TaskStatus.inProgress => '进行中',
-        TaskStatus.blocked => '已阻塞',
+        TaskStatus.pending => 'pending',
+        TaskStatus.inProgress => 'in progress',
+        TaskStatus.blocked => 'blocked',
         _ => t.status.name,
       };
       buf.write('  ${t.id} "${t.title}" — $statusLabel');
 
       if (t.blockedReason != null) {
-        buf.write(' | 阻塞原因: ${t.blockedReason}');
+        buf.write(' | Blocked reason: ${t.blockedReason}');
       }
       buf.writeln();
 
@@ -471,16 +471,16 @@ class TaskPlanStateMachine {
           })
           .toList();
       if (unmetDeps.isNotEmpty) {
-        buf.writeln('    未满足依赖: ${unmetDeps.join(', ')}');
+        buf.writeln('    Unmet dependencies: ${unmetDeps.join(', ')}');
       }
     }
 
     buf.writeln();
-    buf.writeln('📋 推荐操作:');
-    buf.writeln('  - 如有阻塞任务: update(task_id, blocked, blockedReason)');
-    buf.writeln('  - 如有失败任务: update(task_id, failed, note)');
-    buf.writeln('  - 如可继续: advance() 或 update(task_id, in_progress)');
-    buf.writeln('  - 完成后再次调用 verify');
+    buf.writeln('📋 Recommended actions:');
+    buf.writeln('  - If a task is blocked: update(task_id, blocked, blockedReason)');
+    buf.writeln('  - If a task failed: update(task_id, failed, note)');
+    buf.writeln('  - If you can continue: advance() or update(task_id, in_progress)');
+    buf.writeln('  - Call verify again when done');
 
     return VerifyResult(false, buf.toString());
   }

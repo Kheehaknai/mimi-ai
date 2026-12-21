@@ -26,23 +26,23 @@ class BrowserClickTool extends BrowserBaseTool {
   Map<String, dynamic> get parameters => {
         'type': 'object',
         'properties': {
-          'ref': {'type': 'string', 'description': '目标元素 ref（来自 browser_snapshot）'},
-          'cssPath': {'type': 'string', 'description': '可选，CSS 路径（来自 snapshot 的 cssPath 字段）。当 React 重渲染导致 ref 失效时，可传此值作为备用定位'},
+          'ref': {'type': 'string', 'description': 'Target element ref (from browser_snapshot)'},
+          'cssPath': {'type': 'string', 'description': 'Optional CSS path (the cssPath field from the snapshot). Pass it as a fallback locator when a React re-render invalidates the ref'},
         },
         'required': ['ref'],
       };
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     final ref = args['ref']?.toString() ?? '';
-    if (ref.isEmpty) return '错误：ref 为空';
+    if (ref.isEmpty) return 'Error: ref is empty';
     final cssPath = (args['cssPath'] as String? ?? '').trim();
     try {
       final r = await channel.click(ref, cssPath.isEmpty ? null : cssPath);
-      if (r.startsWith('ref_not_found')) return BrowserBaseTool.friendlyError(r, '点击');
+      if (r.startsWith('ref_not_found')) return BrowserBaseTool.friendlyError(r, 'Click');
       return r;
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return BrowserBaseTool.friendlyError(e.message, '点击');
+      return BrowserBaseTool.friendlyError(e.message, 'Click');
     }
   }
 }
@@ -58,9 +58,9 @@ class BrowserTypeTool extends BrowserBaseTool {
   Map<String, dynamic> get parameters => {
         'type': 'object',
         'properties': {
-          'ref': {'type': 'string', 'description': '目标输入框 ref'},
-          'text': {'type': 'string', 'description': '要输入的文本'},
-          'cssPath': {'type': 'string', 'description': '可选，CSS 路径（来自 snapshot 的 cssPath 字段），React 重渲染后 ref 失效时用作备用定位'},
+          'ref': {'type': 'string', 'description': 'Target input ref'},
+          'text': {'type': 'string', 'description': 'Text to type'},
+          'cssPath': {'type': 'string', 'description': 'Optional CSS path (the cssPath field from the snapshot), used as a fallback locator when a React re-render invalidates the ref'},
         },
         'required': ['ref', 'text'],
       };
@@ -68,16 +68,16 @@ class BrowserTypeTool extends BrowserBaseTool {
   Future<String> execute(Map<String, dynamic> args) async {
     final ref = args['ref']?.toString() ?? '';
     final text = args['text']?.toString() ?? '';
-    if (ref.isEmpty) return '错误：ref 为空';
-    if (text.isEmpty) return '错误：text 为空';
+    if (ref.isEmpty) return 'Error: ref is empty';
+    if (text.isEmpty) return 'Error: text is empty';
     final cssPath = (args['cssPath'] as String? ?? '').trim();
     try {
       final r = await channel.type(ref, text, cssPath.isEmpty ? null : cssPath);
-      if (r.contains('ref_not_found')) return BrowserBaseTool.friendlyError(r, '输入');
+      if (r.contains('ref_not_found')) return BrowserBaseTool.friendlyError(r, 'Type');
       return r;
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return BrowserBaseTool.friendlyError(e.message, '输入');
+      return BrowserBaseTool.friendlyError(e.message, 'Type');
     }
   }
 }
@@ -93,28 +93,28 @@ class BrowserSelectTool extends BrowserBaseTool {
   Map<String, dynamic> get parameters => {
         'type': 'object',
         'properties': {
-          'ref': {'type': 'string', 'description': '目标 select 元素 ref（来自 browser_snapshot）'},
-          'value': {'type': 'string', 'description': '要选择的 option 的 value 或显示文本'},
-          'cssPath': {'type': 'string', 'description': '可选，CSS 路径（来自 snapshot 的 cssPath 字段），用于 ref 失效时 fallback'},
+          'ref': {'type': 'string', 'description': 'Target select element ref (from browser_snapshot)'},
+          'value': {'type': 'string', 'description': 'Value or display text of the option to select'},
+          'cssPath': {'type': 'string', 'description': 'Optional CSS path (the cssPath field from the snapshot), used as a fallback when the ref is invalid'},
         },
         'required': ['ref', 'value'],
       };
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     final ref = args['ref']?.toString() ?? '';
-    if (ref.isEmpty) return '错误：ref 为空';
+    if (ref.isEmpty) return 'Error: ref is empty';
     final value = args['value']?.toString() ?? '';
-    if (value.isEmpty) return '错误：value 为空';
+    if (value.isEmpty) return 'Error: value is empty';
     final cssPath = (args['cssPath'] as String? ?? '').trim();
     try {
       final r = await channel.select(ref, value, cssPath.isEmpty ? null : cssPath);
       if (r.contains('ref_not_') || r.contains('option_not_')) {
-        return BrowserBaseTool.friendlyError(r, '选择', value);
+        return BrowserBaseTool.friendlyError(r, 'Select', value);
       }
       return r;
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return BrowserBaseTool.friendlyError(e.message, '选择');
+      return BrowserBaseTool.friendlyError(e.message, 'Select');
     }
   }
 }
@@ -132,12 +132,12 @@ class BrowserFillFormTool extends BrowserBaseTool {
         'properties': {
           'fields': {
             'type': 'array',
-            'description': '表单字段列表',
+            'description': 'List of form fields',
             'items': {
               'type': 'object',
               'properties': {
-                'ref': {'type': 'string', 'description': '元素 ref'},
-                'text': {'type': 'string', 'description': '要填入的文本'},
+                'ref': {'type': 'string', 'description': 'Element ref'},
+                'text': {'type': 'string', 'description': 'Text to fill in'},
               },
               'required': ['ref', 'text'],
             },
@@ -148,7 +148,7 @@ class BrowserFillFormTool extends BrowserBaseTool {
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     final fieldsRaw = args['fields'];
-    if (fieldsRaw is! List) return '错误：fields 必须是数组';
+    if (fieldsRaw is! List) return 'Error: fields must be an array';
     final fields = <Map<String, String>>[];
     for (final f in fieldsRaw) {
       if (f is Map) {
@@ -161,12 +161,12 @@ class BrowserFillFormTool extends BrowserBaseTool {
         fields.add(field);
       }
     }
-    if (fields.isEmpty) return '错误：fields 为空';
+    if (fields.isEmpty) return 'Error: fields is empty';
     try {
       return await channel.fillForm(fields);
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '浏览器填充表单失败：${e.message}';
+      return 'Browser form fill failed: ${e.message}';
     }
   }
 }
@@ -184,19 +184,19 @@ class BrowserEvaluateTool extends BrowserBaseTool {
   Map<String, dynamic> get parameters => {
         'type': 'object',
         'properties': {
-          'code': {'type': 'string', 'description': '要执行的 JavaScript 源码'},
+          'code': {'type': 'string', 'description': 'JavaScript source code to run'},
         },
         'required': ['code'],
       };
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     final code = args['code']?.toString() ?? '';
-    if (code.isEmpty) return '错误：code 为空';
+    if (code.isEmpty) return 'Error: code is empty';
     try {
       return await channel.evaluateJs(code);
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '浏览器执行 JS 失败：${e.message}';
+      return 'Browser JS execution failed: ${e.message}';
     }
   }
 }
@@ -237,25 +237,25 @@ class BrowserScreenshotTool extends BrowserBaseTool {
         }
       }
       if (b64 == null || b64.isEmpty) {
-        final msg = lastEx?.message ?? '原生返回为空';
-        return '浏览器截图失败：$msg（WebView 可能尚未就绪，请先打开浏览器并加载页面后再试）';
+        final msg = lastEx?.message ?? 'empty native response';
+        return 'Browser screenshot failed: $msg (the WebView may not be ready; open the browser and load a page first, then retry)';
       }
       final bytes = base64Decode(b64);
-      if (bytes.isEmpty) return '浏览器截图失败：解码后内容为空';
+      if (bytes.isEmpty) return 'Browser screenshot failed: the decoded content is empty';
       final dir = await getApplicationDocumentsDirectory();
       final ts = DateTime.now().millisecondsSinceEpoch;
       final file = File('${dir.path}/browser_shot_$ts.png');
       await file.writeAsBytes(bytes);
-      return '浏览器截图已生成\n\n![浏览器截图](file://${file.path})';
+      return 'Browser screenshot created\n\n![Browser screenshot](file://${file.path})';
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return BrowserBaseTool.friendlyError(e.message, '截图');
+      return BrowserBaseTool.friendlyError(e.message, 'Screenshot');
     } on FormatException catch (e) {
-      log.e('Browser', '截图 base64 解码失败', e);
-      return '浏览器截图失败：返回数据无法解码';
+      log.e('Browser', 'Screenshot base64 decode failed', e);
+      return 'Browser screenshot failed: the returned data cannot be decoded';
     } catch (e) {
-      log.e('Browser', '浏览器截图异常', e);
-      return '浏览器截图失败：$e';
+      log.e('Browser', 'Browser screenshot error', e);
+      return 'Browser screenshot failed: $e';
     }
   }
 }
@@ -271,15 +271,15 @@ class BrowserHoverTool extends BrowserBaseTool {
   Map<String, dynamic> get parameters => {
         'type': 'object',
         'properties': {
-          'ref': {'type': 'string', 'description': '目标元素 ref（来自 browser_snapshot）'},
-          'cssPath': {'type': 'string', 'description': '可选，CSS 路径（来自 snapshot 的 cssPath 字段）'},
+          'ref': {'type': 'string', 'description': 'Target element ref (from browser_snapshot)'},
+          'cssPath': {'type': 'string', 'description': 'Optional CSS path (the cssPath field from the snapshot)'},
         },
         'required': ['ref'],
       };
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     final ref = (args['ref'] as String? ?? '').trim();
-    if (ref.isEmpty) return '错误：ref 为空';
+    if (ref.isEmpty) return 'Error: ref is empty';
     final cssPath = (args['cssPath'] as String? ?? '').trim();
     final sel = cssPath.isNotEmpty
         ? "document.querySelector('[data-bref=' + ${jsonEncode(ref)} + ']') || document.querySelector(${jsonEncode(cssPath)})"
@@ -296,10 +296,10 @@ class BrowserHoverTool extends BrowserBaseTool {
 ''';
     try {
       final r = await evalText(code);
-      return r.contains('ref_not_found') ? '悬停失败：未找到 ref=$ref' : '已悬停元素 $ref';
+      return r.contains('ref_not_found') ? 'Hover failed: ref=$ref not found' : 'Hovered element $ref';
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '悬停失败：${e.message}';
+      return 'Hover failed: ${e.message}';
     }
   }
 }

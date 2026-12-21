@@ -123,7 +123,7 @@ void main() {
 
     test('空命令返回错误', () async {
       final r = await tool.execute({'command': '   '});
-      expect(r, contains('command 为空'));
+      expect(r, contains('command is empty'));
     });
 
     test('正常执行调用 channel.exec 并格式化输出', () async {
@@ -133,8 +133,8 @@ void main() {
       });
       expect(fake.lastExecCommand, 'ls -la');
       expect(fake.lastExecTimeoutMs, 5000);
-      expect(r, contains('状态: OK'));
-      expect(r, contains('退出码: 0'));
+      expect(r, contains('State: OK'));
+      expect(r, contains('Exit code: 0'));
       expect(r, contains('hello'));
     });
   });
@@ -145,7 +145,7 @@ void main() {
         ..ensureReadyResult = const EnsureReadyResult(ready: true);
       final tool = TerminalStatusTool(fake);
       final r = await tool.execute({});
-      expect(r, contains('已就绪'));
+      expect(r, contains('is ready'));
       expect(tool.readOnly, isTrue);
     });
 
@@ -157,7 +157,7 @@ void main() {
         );
       final tool = TerminalStatusTool(fake);
       final r = await tool.execute({});
-      expect(r, contains('未就绪'));
+      expect(r, contains('not ready'));
       expect(r, contains('nativeLib(.so)'));
     });
   });
@@ -205,7 +205,7 @@ void main() {
     test('TerminalStatusTool 失败时记录 E 级日志', () async {
       final tool = TerminalStatusTool(_ThrowingChannel());
       final r = await tool.execute({});
-      expect(r, contains('终端沙箱不可用'));
+      expect(r, contains('Terminal sandbox unavailable'));
       expect(
         lines.any((l) => l.contains('[E]') && l.contains('[Terminal]')),
         isTrue,
@@ -215,7 +215,7 @@ void main() {
     test('TerminalRunTool 失败时记录 E 级日志', () async {
       final tool = TerminalRunTool(_ThrowingChannel());
       final r = await tool.execute({'command': 'ls -la'});
-      expect(r, contains('终端执行失败'));
+      expect(r, contains('Terminal execution failed'));
       expect(
         lines.any((l) => l.contains('[E]') && l.contains('[Terminal]')),
         isTrue,

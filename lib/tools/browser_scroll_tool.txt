@@ -1,1 +1,1 @@
-滚动浏览器页面。delta_x/delta_y 为相对像素（默认向下滚 300）。长页面操作前先用本工具滚到目标区域，再 browser_snapshot 获取该区域元素。返回滚动后的位置与是否到底。
+Scroll the browser page. delta_x/delta_y are relative pixels (default scroll down 300). On long pages, scroll to the target area with this tool first and then use browser_snapshot to get that area's elements. Returns the new position and whether the bottom was reached.

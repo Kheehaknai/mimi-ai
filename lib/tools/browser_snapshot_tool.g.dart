@@ -3,6 +3,6 @@
 
 /// Tool description for `browser_snapshot_tool`.
 const String browserSnapshotToolDescription = r'''
-获取当前浏览器页面的可交互元素清单（按钮/链接/输入框等），每个元素带 ref 和 cssPath。后续 click/type/hover 优先用 ref 定位，若 React 重渲染导致 ref 失效，可用 cssPath 作为 fallback 重新查找元素。返回含 inViewport（是否在视口内）、visible（是否真正可见）、disabled（是否禁用）字段——请优先操作 visible=true 且 disabled=false 的元素。元素很多时，先 browser_scroll 滚动到目标区域再 snapshot。
+Get the list of interactive elements (buttons, links, inputs and so on) on the current browser page; every element carries a ref and a cssPath. Later click/type/hover calls should locate by ref first; if a React re-render invalidates the ref, use the cssPath as a fallback to find the element again. The result contains inViewport (inside the viewport), visible (really visible) and disabled fields: prefer elements with visible=true and disabled=false. With many elements, first browser_scroll to the target area and then snapshot.
 '''
 ;

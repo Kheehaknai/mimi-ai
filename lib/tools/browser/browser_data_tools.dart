@@ -39,7 +39,7 @@ class BrowserSnapshotTool extends BrowserBaseTool {
   Future<String> execute(Map<String, dynamic> args) async {
     try {
       final els = await channel.snapshot();
-      if (els.isEmpty) return '页面暂无可见的可交互元素（可能仍在加载或无表单）。';
+      if (els.isEmpty) return 'The page has no visible interactive elements yet (it may still be loading or have no form).';
       final lines = els.map((e) {
         final parts = <String>['[${e.ref}] ${e.tag}'];
         if (e.text.isNotEmpty) parts.add('text="${e.text}"');
@@ -54,10 +54,10 @@ class BrowserSnapshotTool extends BrowserBaseTool {
         if (flags.isNotEmpty) parts.add('(${flags.join(',')})');
         return parts.join(' ');
       }).toList();
-      return '页面元素（${els.length}，优先操作 visible 且非 disabled 的）：\n${lines.join('\n')}';
+      return 'Page elements (${els.length}, prefer visible and non-disabled ones):\n${lines.join('\n')}';
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '浏览器快照失败：${e.message}';
+      return 'Browser snapshot failed: ${e.message}';
     }
   }
 }
@@ -77,11 +77,11 @@ class BrowserGetTextTool extends BrowserBaseTool {
         'properties': {
           'offset': {
             'type': 'integer',
-            'description': '起始字符偏移（用于分页续读），默认 0',
+            'description': 'Start character offset (for paged reading), default 0',
           },
           'max_length': {
             'type': 'integer',
-            'description': '本次最多返回的字符数，默认 6000，最大 18000',
+            'description': 'Maximum characters returned this time, default 6000, max 18000',
           },
         },
         'required': <String>[],
@@ -93,11 +93,11 @@ class BrowserGetTextTool extends BrowserBaseTool {
     if (maxLen <= 0 || maxLen > 18000) maxLen = 18000;
     try {
       final text = await evalText('document.body.innerText');
-      if (text.isEmpty) return '页面暂无可见文本（可能仍在加载或内容为纯图片）。';
+      if (text.isEmpty) return 'The page has no visible text yet (it may still be loading or contain only images).';
       return topPaginate(text, offset, maxLen);
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '读取页面文本失败：${e.message}';
+      return 'Failed to read page text: ${e.message}';
     }
   }
 }
@@ -115,10 +115,10 @@ class BrowserGetReadableTool extends BrowserBaseTool {
   Map<String, dynamic> get parameters => {
         'type': 'object',
         'properties': {
-          'offset': {'type': 'integer', 'description': '起始字符偏移（分页续读），默认 0'},
+          'offset': {'type': 'integer', 'description': 'Start character offset (paged reading), default 0'},
           'max_length': {
             'type': 'integer',
-            'description': '本次最多返回的字符数，默认 6000，最大 18000',
+            'description': 'Maximum characters returned this time, default 6000, max 18000',
           },
         },
         'required': <String>[],
@@ -142,11 +142,11 @@ class BrowserGetReadableTool extends BrowserBaseTool {
 ''';
     try {
       final text = await evalText(code);
-      if (text.isEmpty) return '未能提取到可读正文（页面可能无文字内容）。';
+      if (text.isEmpty) return 'Could not extract readable content (the page may have no text).';
       return topPaginate(text, offset, maxLen);
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '提取正文失败：${e.message}';
+      return 'Failed to extract content: ${e.message}';
     }
   }
 }
@@ -184,20 +184,20 @@ class BrowserGetPageInfoTool extends BrowserBaseTool {
 ''';
     try {
       final data = await evalJson(code);
-      if (data is! Map) return '获取页面信息失败：返回格式异常';
+      if (data is! Map) return 'Failed to get page info: unexpected response format';
       final atBottom = (data['scrollY'] as num? ?? 0) +
               (data['innerHeight'] as num? ?? 0) >=
           (data['scrollHeight'] as num? ?? 0);
-      return '页面信息：\n'
-          '标题: ${data['title']}\n'
+      return 'Page info:\n'
+          'Title: ${data['title']}\n'
           'URL: ${data['url']}\n'
-          '加载状态: ${data['readyState']}\n'
-          '滚动位置: ${data['scrollY']} / 总高 ${data['scrollHeight']}（${atBottom ? '已在底部' : '可继续向下滚动'}）\n'
-          '视口: ${data['innerWidth']}x${data['innerHeight']}\n'
-          '元素总数: ${data['elementCount']}';
+          'Load state: ${data['readyState']}\n'
+          'Scroll position: ${data['scrollY']} / total height ${data['scrollHeight']} (${atBottom ? 'at the bottom' : 'can scroll down further'})\n'
+          'Viewport: ${data['innerWidth']}x${data['innerHeight']}\n'
+          'Total elements: ${data['elementCount']}';
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '获取页面信息失败：${e.message}';
+      return 'Failed to get page info: ${e.message}';
     }
   }
 }
@@ -217,11 +217,11 @@ class BrowserFindElementsTool extends BrowserBaseTool {
         'properties': {
           'selector': {
             'type': 'string',
-            'description': 'CSS 选择器，例如 "a", ".news-item", "#results div"',
+            'description': 'CSS selector, e.g. "a", ".news-item", "#results div"',
           },
           'limit': {
             'type': 'integer',
-            'description': '最多展示的元素数，默认 50',
+            'description': 'Maximum number of elements to show, default 50',
           },
         },
         'required': ['selector'],
@@ -229,7 +229,7 @@ class BrowserFindElementsTool extends BrowserBaseTool {
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     final sel = (args['selector'] as String? ?? '').trim();
-    if (sel.isEmpty) return '错误：selector 为空';
+    if (sel.isEmpty) return 'Error: selector is empty';
     final limit = (args['limit'] as num?)?.toInt() ?? 50;
     final code = '''
 (function(){
@@ -254,11 +254,11 @@ class BrowserFindElementsTool extends BrowserBaseTool {
 ''';
     try {
       final data = await evalJson(code);
-      if (data is! Map) return '查找元素失败：返回格式异常';
+      if (data is! Map) return 'Failed to find elements: unexpected response format';
       final count = data['count'] ?? 0;
       final shown = data['shown'] ?? 0;
       final items = data['items'];
-      if (items is! List || items.isEmpty) return '未匹配到任何元素：selector=$sel';
+      if (items is! List || items.isEmpty) return 'No element matched: selector=$sel';
       final lines = items.map((it) {
         final m = it as Map;
         final parts = <String>['<${m['tag']}>'];
@@ -269,10 +269,10 @@ class BrowserFindElementsTool extends BrowserBaseTool {
         if ((m['href'] ?? '').toString().isNotEmpty) parts.add('→ ${m['href']}');
         return parts.join(' ');
       }).toList();
-      return '匹配 $count 个元素（展示 $shown）：$sel\n${lines.join('\n')}';
+      return 'Matched $count element(s) (showing $shown): $sel\n${lines.join('\n')}';
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '查找元素失败：${e.message}';
+      return 'Failed to find elements: ${e.message}';
     }
   }
 }
@@ -288,10 +288,10 @@ class BrowserSearchTool extends BrowserBaseTool {
   Map<String, dynamic> get parameters => {
         'type': 'object',
         'properties': {
-          'query': {'type': 'string', 'description': '搜索关键词'},
+          'query': {'type': 'string', 'description': 'Search keywords'},
           'engine': {
             'type': 'string',
-            'description': '搜索引擎：bing / google / duckduckgo / baidu，默认 bing',
+            'description': 'Search engine: bing / google / duckduckgo / baidu, default bing',
           },
         },
         'required': ['query'],
@@ -299,7 +299,7 @@ class BrowserSearchTool extends BrowserBaseTool {
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     final query = (args['query'] as String? ?? '').trim();
-    if (query.isEmpty) return '错误：query 为空';
+    if (query.isEmpty) return 'Error: query is empty';
     final engine = (args['engine'] as String? ?? 'bing').toLowerCase();
     String url;
     switch (engine) {
@@ -315,11 +315,11 @@ class BrowserSearchTool extends BrowserBaseTool {
     }
     try {
       await channel.loadUrl(url);
-      return '已在浏览器打开搜索（$engine）：$query\n$url\n'
-          '（建议 browser_wait(800) 后 browser_get_text 读取结果）';
+      return 'Opened a search in the browser ($engine): $query\n$url\n'
+          '(Suggestion: browser_wait(800), then browser_get_text to read the results)';
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '搜索失败：${e.message}';
+      return 'Search failed: ${e.message}';
     }
   }
 }
@@ -337,7 +337,7 @@ class BrowserSetUserAgentTool extends BrowserBaseTool {
         'properties': {
           'ua': {
             'type': 'string',
-            'description': 'UA 字符串；为空则恢复默认桌面 UA',
+            'description': 'UA string; empty restores the default desktop UA',
           },
         },
         'required': <String>[],
@@ -347,10 +347,10 @@ class BrowserSetUserAgentTool extends BrowserBaseTool {
     final ua = (args['ua'] as String? ?? '').trim();
     try {
       await channel.setUserAgent(ua);
-      return ua.isEmpty ? '已恢复默认桌面 UA' : '已设置 UA：$ua';
+      return ua.isEmpty ? 'Restored the default desktop UA' : 'UA set: $ua';
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '设置 UA 失败：${e.message}';
+      return 'Failed to set UA: ${e.message}';
     }
   }
 }
@@ -366,8 +366,8 @@ class BrowserSetViewportTool extends BrowserBaseTool {
   Map<String, dynamic> get parameters => {
         'type': 'object',
         'properties': {
-          'width': {'type': 'integer', 'description': '视口宽度（CSS 像素），如 390 模拟手机'},
-          'height': {'type': 'integer', 'description': '视口高度（CSS 像素），如 844 模拟手机'},
+          'width': {'type': 'integer', 'description': 'Viewport width (CSS pixels), e.g. 390 to simulate a phone'},
+          'height': {'type': 'integer', 'description': 'Viewport height (CSS pixels), e.g. 844 to simulate a phone'},
         },
         'required': ['width', 'height'],
       };
@@ -375,13 +375,13 @@ class BrowserSetViewportTool extends BrowserBaseTool {
   Future<String> execute(Map<String, dynamic> args) async {
     final w = (args['width'] as num?)?.toInt() ?? 0;
     final h = (args['height'] as num?)?.toInt() ?? 0;
-    if (w <= 0 || h <= 0) return '错误：width/height 必须大于 0';
+    if (w <= 0 || h <= 0) return 'Error: width/height must be greater than 0';
     try {
       final r = await channel.setViewport(w, h);
-      return '视口已设置为 $w x $h：$r';
+      return 'Viewport set to $w x $h: $r';
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '设置视口失败：${e.message}';
+      return 'Failed to set viewport: ${e.message}';
     }
   }
 }
@@ -401,7 +401,7 @@ class BrowserGetCookiesTool extends BrowserBaseTool {
         'properties': {
           'url': {
             'type': 'string',
-            'description': '可选，指定 URL；留空则取当前页',
+            'description': 'Optional URL; leave empty for the current page',
           },
         },
         'required': <String>[],
@@ -411,10 +411,10 @@ class BrowserGetCookiesTool extends BrowserBaseTool {
     final url = (args['url'] as String? ?? '').trim();
     try {
       final cookies = await channel.getCookies(url.isEmpty ? null : url);
-      return cookies.isEmpty ? '(无 Cookie)' : cookies;
+      return cookies.isEmpty ? '(no cookies)' : cookies;
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '读取 Cookie 失败：${e.message}';
+      return 'Failed to read cookies: ${e.message}';
     }
   }
 }
@@ -432,23 +432,23 @@ class BrowserSetCookiesTool extends BrowserBaseTool {
         'properties': {
           'cookies': {
             'type': 'string',
-            'description': 'Cookie 字符串，多个用分号分隔',
+            'description': 'Cookie string, separate several with semicolons',
           },
-          'url': {'type': 'string', 'description': '可选，指定 URL；留空则当前页'},
+          'url': {'type': 'string', 'description': 'Optional URL; leave empty for the current page'},
         },
         'required': ['cookies'],
       };
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     final cookies = (args['cookies'] as String? ?? '').trim();
-    if (cookies.isEmpty) return '错误：cookies 为空';
+    if (cookies.isEmpty) return 'Error: cookies is empty';
     final url = (args['url'] as String? ?? '').trim();
     try {
       await channel.setCookies(cookies, url.isEmpty ? null : url);
-      return '已设置 Cookie（${cookies.split(';').where((c) => c.trim().isNotEmpty).length} 项）';
+      return 'Cookies set (${cookies.split(';').where((c) => c.trim().isNotEmpty).length} item(s))';
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '设置 Cookie 失败：${e.message}';
+      return 'Failed to set cookies: ${e.message}';
     }
   }
 }
@@ -466,8 +466,8 @@ class BrowserGetBackboneTool extends BrowserBaseTool {
   Map<String, dynamic> get parameters => {
         'type': 'object',
         'properties': {
-          'max_depth': {'type': 'integer', 'description': '遍历最大深度，默认 4'},
-          'max_nodes': {'type': 'integer', 'description': '最多输出的节点数，默认 200'},
+          'max_depth': {'type': 'integer', 'description': 'Maximum traversal depth, default 4'},
+          'max_nodes': {'type': 'integer', 'description': 'Maximum number of nodes to output, default 200'},
         },
         'required': <String>[],
       };
@@ -502,11 +502,11 @@ class BrowserGetBackboneTool extends BrowserBaseTool {
         .replaceAll('__MAXN__', maxNodes.toString());
     try {
       final tree = await evalText(code);
-      if (tree.isEmpty) return '页面无 DOM 结构可提取';
-      return 'DOM 骨架（max_depth=$maxDepth, max_nodes=$maxNodes）：\n$tree';
+      if (tree.isEmpty) return 'The page has no DOM structure to extract';
+      return 'DOM skeleton (max_depth=$maxDepth, max_nodes=$maxNodes):\n$tree';
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '读取 DOM 骨架失败：${e.message}';
+      return 'Failed to read the DOM skeleton: ${e.message}';
     }
   }
 }
@@ -524,16 +524,16 @@ class BrowserScrollAndCollectTool extends BrowserBaseTool {
   Map<String, dynamic> get parameters => {
         'type': 'object',
         'properties': {
-          'delta_y': {'type': 'integer', 'description': '每次滚动像素，默认 800'},
-          'steps': {'type': 'integer', 'description': '滚动次数，默认 5'},
+          'delta_y': {'type': 'integer', 'description': 'Pixels per scroll, default 800'},
+          'steps': {'type': 'integer', 'description': 'Number of scrolls, default 5'},
           'selector': {
             'type': 'string',
-            'description': '可选，只收集匹配该 CSS 选择器的元素文本',
+            'description': 'Optional; only collect text of elements matching this CSS selector',
           },
-          'offset': {'type': 'integer', 'description': '起始字符偏移（分页续读），默认 0'},
+          'offset': {'type': 'integer', 'description': 'Start character offset (paged reading), default 0'},
           'max_length': {
             'type': 'integer',
-            'description': '本次最多返回的字符数，默认 6000，最大 18000',
+            'description': 'Maximum characters returned this time, default 6000, max 18000',
           },
         },
         'required': <String>[],
@@ -566,14 +566,14 @@ class BrowserScrollAndCollectTool extends BrowserBaseTool {
 ''';
     try {
       final data = await evalJson(code);
-      if (data is! Map) return '滚动收集失败：返回格式异常';
+      if (data is! Map) return 'Scroll-and-collect failed: unexpected response format';
       final text = (data['text'] ?? '').toString();
-      if (text.isEmpty) return '滚动收集未获取到文本（页面可能无文字内容）';
-      final header = '滚动收集完成（${data['steps']} 次，命中 ${data['blocks']} 个文本块）：\n';
+      if (text.isEmpty) return 'Scroll-and-collect got no text (the page may have no text)';
+      final header = 'Scroll-and-collect done (${data['steps']} scrolls, ${data['blocks']} text blocks):\n';
       return header + topPaginate(text, offset, maxLen);
     } on BrowserException catch (e) {
       log.e('Browser', e.message, e.cause);
-      return '滚动收集失败：${e.message}';
+      return 'Scroll-and-collect failed: ${e.message}';
     }
   }
 }

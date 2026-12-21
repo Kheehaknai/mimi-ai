@@ -3,6 +3,6 @@
 
 /// Tool description for `browser_goto_tool`.
 const String browserGotoToolDescription = r'''
-让内置浏览器打开指定网址。参数 url 为目标链接（含 http/https）。打开后务必先调用 browser_wait(dom_stable: true, ms: 3000-5000) 等待页面加载（特别是 React/Vue SPA 需要等客户端渲染完成），再用 browser_snapshot 获取可交互元素、或用 browser_get_text/browser_get_readable 读取页面正文。
+Open the given URL in the built-in browser. The url parameter is the target link (including http/https). After opening, always call browser_wait(dom_stable: true, ms: 3000-5000) to wait for the page to load (especially React/Vue SPAs that need client-side rendering to finish), then use browser_snapshot to get interactive elements or browser_get_text/browser_get_readable to read the page content.
 '''
 ;

@@ -75,12 +75,12 @@ void main() {
     final tool = BrowserGetTextTool(BrowserChannel(ch));
     final r1 = await tool.execute({'offset': 0, 'max_length': 6000});
     expect(r1.length, lessThan(20000));
-    expect(r1, contains('内容较长'));
+    expect(r1, contains('Long content'));
     expect(r1, contains('offset=6000'));
     final r2 = await tool.execute({'offset': 6000, 'max_length': 6000});
     expect(r2, contains('offset=12000'));
     final r3 = await tool.execute({'offset': 18000, 'max_length': 6000});
-    expect(r3, isNot(contains('内容较长')));
+    expect(r3, isNot(contains('Long content')));
   });
 
   test('BrowserGetReadableTool 支持分页', () async {
@@ -90,7 +90,7 @@ void main() {
       return null;
     });
     final r = await BrowserGetReadableTool(BrowserChannel(ch)).execute({'max_length': 5000});
-    expect(r, contains('内容较长'));
+    expect(r, contains('Long content'));
     expect(r, contains('offset=5000'));
   });
 
@@ -106,7 +106,7 @@ void main() {
     final r = await BrowserGetPageInfoTool(BrowserChannel(ch)).execute({});
     expect(r, contains('T'));
     expect(r, contains('https://x.com'));
-    expect(r, contains('可继续向下'));
+    expect(r, contains('can scroll down further'));
   });
 
   test('BrowserFindElementsTool 解析 CSS 选择器结果', () async {
@@ -119,7 +119,7 @@ void main() {
       return null;
     });
     final r = await BrowserFindElementsTool(BrowserChannel(ch)).execute({'selector': 'a.link'});
-    expect(r, contains('匹配 3 个元素'));
+    expect(r, contains('Matched 3 element'));
     expect(r, contains('Go'));
     expect(r, contains('https://g.com'));
   });
@@ -131,8 +131,8 @@ void main() {
       return null;
     });
     final r = await BrowserScrollTool(BrowserChannel(ch)).execute({'delta_y': 300});
-    expect(r, contains('已滚动'));
-    expect(r, contains('可继续向下'));
+    expect(r, contains('Scrolled'));
+    expect(r, contains('can scroll down further'));
   });
 
   test('BrowserWaitTool 固定等待', () async {
@@ -140,7 +140,7 @@ void main() {
     final sw = Stopwatch()..start();
     final r = await BrowserWaitTool(BrowserChannel(ch)).execute({'ms': 200});
     sw.stop();
-    expect(r, contains('已等待 200ms'));
+    expect(r, contains('Waited 200ms'));
     expect(sw.elapsedMilliseconds, greaterThanOrEqualTo(150));
   });
 
@@ -150,7 +150,7 @@ void main() {
       return null;
     });
     final r = await BrowserWaitTool(BrowserChannel(ch)).execute({'ms': 1000, 'selector': '.x'});
-    expect(r, contains('元素出现'));
+    expect(r, contains('element appeared'));
   });
 
   test('BrowserSearchTool 打开搜索引擎', () async {
@@ -165,7 +165,7 @@ void main() {
     final r = await BrowserSearchTool(BrowserChannel(ch)).execute({'query': 'flutter'});
     expect(loaded, contains('bing.com/search'));
     expect(loaded, contains('flutter'));
-    expect(r, contains('已在浏览器打开搜索'));
+    expect(r, contains('Opened a search in the browser'));
   });
 
   test('BrowserSetUserAgentTool 转发 UA', () async {
@@ -179,7 +179,7 @@ void main() {
     });
     final r = await BrowserSetUserAgentTool(BrowserChannel(ch)).execute({'ua': 'Mozilla/5.0 Mobile'});
     expect(ua, 'Mozilla/5.0 Mobile');
-    expect(r, contains('已设置 UA'));
+    expect(r, contains('UA set'));
   });
 
   test('BrowserSetViewportTool 转发宽高', () async {
@@ -194,7 +194,7 @@ void main() {
     final r = await BrowserSetViewportTool(BrowserChannel(ch)).execute({'width': 390, 'height': 844});
     expect(vp?['width'], 390);
     expect(vp?['height'], 844);
-    expect(r, contains('视口已设置为 390 x 844'));
+    expect(r, contains('Viewport set to 390 x 844'));
   });
 
   test('BrowserGetCookiesTool 返回 Cookie', () async {
@@ -217,7 +217,7 @@ void main() {
     });
     final r = await BrowserSetCookiesTool(BrowserChannel(ch)).execute({'cookies': 'a=1; b=2'});
     expect(sc?['cookies'], 'a=1; b=2');
-    expect(r, contains('已设置 Cookie'));
+    expect(r, contains('Cookies set'));
   });
 
   test('BrowserHoverTool 派发悬停事件', () async {
@@ -226,7 +226,7 @@ void main() {
       return null;
     });
     final r = await BrowserHoverTool(BrowserChannel(ch)).execute({'ref': '2'});
-    expect(r, contains('已悬停元素 2'));
+    expect(r, contains('Hovered element 2'));
   });
 
   test('BrowserGetBackboneTool 返回 DOM 骨架', () async {
@@ -236,7 +236,7 @@ void main() {
       return null;
     });
     final r = await BrowserGetBackboneTool(BrowserChannel(ch)).execute({});
-    expect(r, contains('DOM 骨架'));
+    expect(r, contains('DOM skeleton'));
     expect(r, contains('<div>'));
   });
 
@@ -247,7 +247,7 @@ void main() {
       return null;
     });
     final r = await BrowserScrollAndCollectTool(BrowserChannel(ch)).execute({});
-    expect(r, contains('滚动收集完成'));
+    expect(r, contains('Scroll-and-collect done'));
     expect(r, contains('block1'));
   });
 

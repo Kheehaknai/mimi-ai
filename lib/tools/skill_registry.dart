@@ -42,24 +42,24 @@ class SkillRegistry {
     register(Skill(
       id: 'create-skill',
       name: 'create-skill',
-      description: '创建自定义 Skill。当用户想要创建新的 Skill 时使用此工具。',
-      instructions: '''当用户想要创建新的 Skill 时：
+      description: 'Create a custom Skill. Use this when the user wants to create a new Skill.',
+      instructions: '''When the user wants to create a new Skill:
 
-1. 询问用户 Skill 的名称
-2. 询问 Skill 的描述（应说明什么情况下使用这个 Skill）
-3. 询问 Skill 的指令内容（AI 在什么情况下使用这个 Skill，执行什么步骤，用哪些工具）
-4. 询问 Skill 的触发关键词（可选，用逗号分隔）
-5. 调用 skill_create 工具创建技能：
-   skill_create(name="<名称>", description="<描述>", instructions="<指令内容>", keywords=["关键词1", "关键词2"])
-6. 告诉用户 Skill 已创建
+1. Ask for the Skill's name
+2. Ask for the Skill's description (it should say when to use the Skill)
+3. Ask for the Skill's instructions (when the AI should use it, which steps to run, which tools to use)
+4. Ask for trigger keywords (optional, comma separated)
+5. Call the skill_create tool to create the skill:
+   skill_create(name="<name>", description="<description>", instructions="<instructions>", keywords=["keyword1", "keyword2"])
+6. Tell the user the Skill has been created
 
-创建 Skill 时，指令应该清晰描述：
-- 什么情况下激活这个 Skill
-- Skill 需要执行什么步骤
-- 使用哪些工具
+The instructions of a Skill should clearly describe:
+- When to activate the Skill
+- Which steps the Skill must perform
+- Which tools to use
 
-创建后技能自动生效并持久化到磁盘，重启后仍然可用。''',
-      keywords: ['创建skill', '新建skill', '自定义skill', '添加skill'],
+A created skill takes effect immediately and is saved to disk, so it still works after a restart.''',
+      keywords: ['create skill', 'new skill', 'custom skill', 'add skill'],
     ));
   }
 
@@ -102,24 +102,24 @@ class SkillRegistry {
   /// 读取某个 Skill 的正文（第2层）
   String getInstructions(String skillId) {
     final skill = _skills[skillId];
-    if (skill == null) return '错误: 找不到技能 "$skillId"';
+    if (skill == null) return 'Error: skill "$skillId" not found';
     return skill.instructions;
   }
 
   /// 读取某个 Skill 的 cookbook 文件内容（第3层）
   Future<String> getCookbookContent(String skillId, String fileName) async {
     final skill = _skills[skillId];
-    if (skill == null) return '错误: 找不到技能 "$skillId"';
+    if (skill == null) return 'Error: skill "$skillId" not found';
     if (!skill.cookbookFiles.contains(fileName)) {
-      return '错误: 技能 "$skillId" 没有 cookbook 文件 "$fileName"。可用文件：${skill.cookbookFiles.join(", ")}';
+      return 'Error: skill "$skillId" has no cookbook file "$fileName". Available files: ${skill.cookbookFiles.join(", ")}';
     }
     try {
       final dir = await _skillDir();
       final file = File('${dir.path}/${skill.id}/cookbook/$fileName');
       if (file.existsSync()) return file.readAsStringSync();
-      return '错误: cookbook 文件 "$fileName" 不存在';
+      return 'Error: cookbook file "$fileName" does not exist';
     } catch (e) {
-      return '错误: 读取 cookbook 失败: $e';
+      return 'Error: failed to read cookbook: $e';
     }
   }
 
@@ -168,7 +168,7 @@ class SkillRegistry {
               }
               register(skill);
             } catch (e) {
-              log.w('SkillRegistry', '加载技能 ${entry.path} 失败: $e');
+              log.w('SkillRegistry', 'Failed to load skill ${entry.path}: $e');
             }
           }
         } else if (entry is File && entry.path.endsWith('.json')) {
@@ -184,12 +184,12 @@ class SkillRegistry {
             // 删除旧 JSON 文件
             entry.deleteSync();
           } catch (e) {
-            log.w('SkillRegistry', '迁移旧技能JSON失败: $e');
+            log.w('SkillRegistry', 'Failed to migrate old skill JSON: $e');
           }
         }
       }
     } catch (e) {
-      log.e('SkillRegistry', '从磁盘加载技能失败: $e');
+      log.e('SkillRegistry', 'Failed to load skills from disk: $e');
     }
   }
 
@@ -204,7 +204,7 @@ class SkillRegistry {
       final skillMd = File('${skillDir.path}/SKILL.md');
       await skillMd.writeAsString(skill.toMarkdown());
     } catch (e) {
-      log.e('SkillRegistry', '持久化技能失败: $e');
+      log.e('SkillRegistry', 'Failed to persist skill: $e');
     }
   }
 
@@ -217,7 +217,7 @@ class SkillRegistry {
       final file = File('${cookbookDir.path}/$fileName');
       await file.writeAsString(content);
     } catch (e) {
-      log.e('SkillRegistry', '持久化cookbook失败: $e');
+      log.e('SkillRegistry', 'Failed to persist cookbook: $e');
     }
   }
 
@@ -229,7 +229,7 @@ class SkillRegistry {
       final skillDir = Directory('${dir.path}/$skillId');
       if (skillDir.existsSync()) skillDir.deleteSync(recursive: true);
     } catch (e) {
-      log.e('SkillRegistry', '删除技能 $skillId 失败: $e');
+      log.e('SkillRegistry', 'Failed to delete skill $skillId: $e');
     }
   }
 }

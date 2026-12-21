@@ -40,7 +40,7 @@ class TaskPlanStore {
         final result = await task();
         if (!completer.isCompleted) completer.complete(result);
       } catch (e) {
-        if (!completer.isCompleted) completer.complete('执行失败: $e');
+        if (!completer.isCompleted) completer.complete('Execution failed: $e');
       }
     });
     return completer.future;
@@ -90,10 +90,10 @@ class TaskPlanStore {
 
   Future<String> _create(Map<String, dynamic> args) async {
     final title = (args['title'] as String?)?.trim();
-    if (title == null || title.isEmpty) return '错误: 创建计划需要提供 title';
+    if (title == null || title.isEmpty) return 'Error: creating a plan requires a title';
 
     final rawTasks = (args['tasks'] as List?) ?? [];
-    if (rawTasks.isEmpty) return '错误: 创建计划需要提供 tasks 列表';
+    if (rawTasks.isEmpty) return 'Error: creating a plan requires a tasks list';
 
     final tasks = <TaskNode>[];
     for (final raw in rawTasks) {
@@ -104,12 +104,12 @@ class TaskPlanStore {
       final deps = (raw['dependsOn'] as List?)?.cast<String>() ?? const <String>[];
       if (id.isEmpty || taskTitle.isEmpty) continue;
       if (tasks.any((t) => t.id == id)) {
-        return '错误: 任务ID $id 重复，请使用唯一ID';
+        return 'Error: task ID $id is duplicated, use unique IDs';
       }
       tasks.add(TaskNode(id: id, title: taskTitle, parentId: parent, dependsOn: deps));
     }
 
-    if (tasks.isEmpty) return '错误: 没有有效的任务项';
+    if (tasks.isEmpty) return 'Error: there are no valid task items';
 
     _currentPlan = TaskPlan(title: title, tasks: tasks, verified: false);
 
@@ -118,7 +118,7 @@ class TaskPlanStore {
     final validationErr = sm.validateCreate();
     if (validationErr != null) {
       _currentPlan = null;
-      return '❌ 计划创建失败: $validationErr';
+      return '❌ Failed to create plan: $validationErr';
     }
 
     // 自动将第一个可执行叶子任务设为 in_progress
@@ -128,25 +128,25 @@ class TaskPlanStore {
     } else {
       // 无可执行叶子 → 返回阻塞原因
       _currentPlan = null;
-      return '❌ 计划创建失败: 没有可执行的任务。请检查依赖关系是否正确。';
+      return '❌ Failed to create plan: no task can be executed. Check that the dependencies are correct.';
     }
 
     await _savePlan();
-    return _formatProgressWithRemaining('计划已创建');
+    return _formatProgressWithRemaining('Plan created');
   }
 
   Future<String> _update(Map<String, dynamic> args) async {
-    if (_currentPlan == null) return '当前没有活跃计划，请先用 plan_create 创建';
+    if (_currentPlan == null) return 'There is no active plan. Create one with plan_create first';
 
     final taskId = args['task_id'] as String?;
-    if (taskId == null || taskId.isEmpty) return '错误: update 需要提供 task_id';
+    if (taskId == null || taskId.isEmpty) return 'Error: update requires task_id';
 
     final newStatusStr = args['status'] as String?;
-    if (newStatusStr == null) return '错误: update 需要提供 status';
+    if (newStatusStr == null) return 'Error: update requires status';
 
     final newStatus = _parseStatus(newStatusStr);
     if (newStatus == null) {
-      return '错误: status 必须为 pending / in_progress / done / failed / blocked 之一';
+      return 'Error: status must be one of pending / in_progress / done / failed / blocked';
     }
 
     final note = args['note'] as String?;
@@ -170,7 +170,7 @@ class TaskPlanStore {
 
     final warn = result.warning != null ? '\n⚠️ ${result.warning}' : '';
     final msg = StringBuffer()
-      ..write('任务 $taskId 已更新为 $newStatusStr$warn');
+      ..write('Task $taskId updated to $newStatusStr$warn');
     return _formatProgressWithRemaining(msg.toString());
   }
 
@@ -185,7 +185,7 @@ class TaskPlanStore {
 
   Future<String> _advance() async {
     if (_currentPlan == null) {
-      return '错误: 当前没有活跃计划，请先用 plan_create 创建';
+      return 'Error: there is no active plan. Create one with plan_create first';
     }
 
     final sm = TaskPlanStateMachine(_currentPlan!);
@@ -202,25 +202,25 @@ class TaskPlanStore {
   }
 
   String _status() {
-    if (_currentPlan == null) return '当前没有活跃计划';
-    return _formatProgressWithRemaining('当前进度');
+    if (_currentPlan == null) return 'There is no active plan';
+    return _formatProgressWithRemaining('Current progress');
   }
 
   Future<String> _clear() async {
-    if (_currentPlan == null) return '当前没有活跃计划';
+    if (_currentPlan == null) return 'There is no active plan';
 
     if (!_currentPlan!.verified) {
-      return '错误: 计划尚未通过 plan_verify 校验，不能清除。\n'
-          '请先调用 plan_verify 校验通过，输出最终答案后再清除。';
+      return 'Error: the plan has not passed plan_verify and cannot be cleared.\n'
+          'Call plan_verify first, give the final answer, then clear.';
     }
 
     _currentPlan = null;
     await _savePlan();
-    return '计划已清除。';
+    return 'Plan cleared.';
   }
 
   Future<String> _verify() async {
-    if (_currentPlan == null) return '错误: 当前没有活跃计划';
+    if (_currentPlan == null) return 'Error: there is no active plan';
 
     final sm = TaskPlanStateMachine(_currentPlan!);
     final result = sm.verify();
@@ -230,14 +230,14 @@ class TaskPlanStore {
   }
 
   String _formatProgressWithRemaining(String prefix) {
-    if (_currentPlan == null) return '当前没有活跃计划';
+    if (_currentPlan == null) return 'There is no active plan';
     final plan = _currentPlan!;
     final allTasks = plan.tasks;
     final done = allTasks.where((t) => t.status == TaskStatus.done).length;
     final total = allTasks.length;
 
     final buf = StringBuffer()
-      ..writeln('$prefix ($done/$total 已完成)')
+      ..writeln('$prefix ($done/$total done)')
       ..writeln();
 
     // 剩余步骤信息
@@ -249,14 +249,14 @@ class TaskPlanStore {
 
     if (remaining.isEmpty) {
       if (_currentPlan!.verified) {
-        buf.writeln('✅ 所有步骤已完成且校验通过，现在可以输出最终答案了。');
+        buf.writeln('✅ All steps are done and verified. You can now give the final answer.');
       } else {
-        buf.writeln('⚠️ 所有步骤已完成，请调用 plan_verify 校验通过后再输出最终答案。');
+        buf.writeln('⚠️ All steps are done. Call plan_verify and pass it before giving the final answer.');
       }
       return buf.toString();
     }
 
-    buf.writeln('📋 剩余步骤 (${remaining.length} 项):');
+    buf.writeln('📋 Remaining steps (${remaining.length}):');
     for (final task in remaining) {
       final icon = task.status == TaskStatus.inProgress ? '🔄' : '⬜';
       buf.writeln('  $icon ${task.id} ${task.title}');
@@ -266,14 +266,14 @@ class TaskPlanStore {
         .where((t) => t.status == TaskStatus.inProgress)
         .firstOrNull;
     if (nextInProgress != null) {
-      buf.writeln('\n→ 下一步: ${nextInProgress.id} ${nextInProgress.title}');
+      buf.writeln('\n→ Next: ${nextInProgress.id} ${nextInProgress.title}');
     } else {
-      buf.writeln('\n→ 下一步: 调用 plan_advance 继续');
+      buf.writeln('\n→ Next: call plan_advance to continue');
     }
 
     final failed = allTasks.where((t) => t.status == TaskStatus.failed).length;
     if (failed > 0) {
-      buf.writeln('⚠️ $failed 个任务失败');
+      buf.writeln('⚠️ $failed task(s) failed');
     }
 
     return buf.toString();
@@ -287,7 +287,7 @@ class TaskPlanStore {
       await fs.mkdir('/scratch');
       await fs.write('/scratch/plan.json', json);
     } catch (e) {
-      log.e('TaskPlanStore', '保存任务计划失败: $e');
+      log.e('TaskPlanStore', 'Failed to save task plan: $e');
     }
   }
 
@@ -305,7 +305,7 @@ class TaskPlanStore {
       }
     } catch (e) {
       // Log the error for debugging but don't crash — plan is non-critical
-      debugPrint('[TaskPlan] 加载计划失败: $e');
+      debugPrint('[TaskPlan] Failed to load plan: $e');
     }
   }
 }
@@ -332,24 +332,24 @@ class PlanCreateTool extends AgentTool implements PlanStoreHolder {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'title': {'type': 'string', 'description': '计划标题'},
+      'title': {'type': 'string', 'description': 'Plan title'},
       'tasks': {
         'type': 'array',
         'items': {
           'type': 'object',
           'properties': {
-            'id': {'type': 'string', 'description': '任务ID，如 T1, T2, T1.1'},
-            'title': {'type': 'string', 'description': '任务描述'},
-            'parent': {'type': 'string', 'description': '父任务ID（可选，用于子任务）'},
+            'id': {'type': 'string', 'description': 'Task ID, e.g. T1, T2, T1.1'},
+            'title': {'type': 'string', 'description': 'Task description'},
+            'parent': {'type': 'string', 'description': 'Parent task ID (optional, for subtasks)'},
             'dependsOn': {
               'type': 'array',
               'items': {'type': 'string'},
-              'description': '依赖的任务ID列表（可选）',
+              'description': 'IDs of tasks this one depends on (optional)',
             },
           },
           'required': ['id', 'title'],
         },
-        'description': '任务列表，支持通过 parent 字段构建子任务树，dependsOn 指定依赖',
+        'description': 'Task list. Use the parent field to build a subtask tree and dependsOn to set dependencies',
       },
     },
     'required': ['title', 'tasks'],
@@ -377,16 +377,16 @@ class PlanUpdateTool extends AgentTool implements PlanStoreHolder {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'task_id': {'type': 'string', 'description': '任务ID，如 T1, T1.1'},
+      'task_id': {'type': 'string', 'description': 'Task ID, e.g. T1, T1.1'},
       'status': {
         'type': 'string',
         'enum': ['pending', 'in_progress', 'done', 'failed', 'blocked'],
-        'description': '新状态',
+        'description': 'New status',
       },
-      'note': {'type': 'string', 'description': '状态更新备注（可选）'},
+      'note': {'type': 'string', 'description': 'Status update note (optional)'},
       'blockedReason': {
         'type': 'string',
-        'description': '阻塞原因（仅 blocked 或 failed 状态时推荐填写）',
+        'description': 'Reason for blocking (recommended only for blocked or failed status)',
       },
     },
     'required': ['task_id', 'status'],

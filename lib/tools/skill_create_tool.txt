@@ -1,1 +1,1 @@
-用户想让你学会一个新的技能时用它。技能需要有个名字、一段描述说明什么情况下用到它、以及完整的执行指令。创建完告诉用户一声。
+Use this when the user wants you to learn a new skill. A skill needs a name, a description saying when to use it, and complete execution instructions. Tell the user once it is created.

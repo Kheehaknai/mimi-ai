@@ -1,1 +1,1 @@
-用户让你生成一份 AI 日报——汇总某个主题的最新资讯和动态时用它。会主动搜索、筛选、组织成一份结构化的日报。讲清楚要什么主题和时间范围就好。
+Use this when the user asks for an AI daily brief: a summary of the latest news and developments on a topic. It searches, filters and organises the results into a structured daily brief. Just make clear which topic and time range are wanted.

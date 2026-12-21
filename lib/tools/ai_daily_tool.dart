@@ -31,13 +31,13 @@ class AiDailyTool extends AgentTool {
         'https://aihot.virxact.com/api/public/daily',
       );
       if (response.statusCode != 200) {
-        return '获取AI信息失败 (${response.statusCode})';
+        return 'Failed to get AI information (${response.statusCode})';
       }
       return jsonEncode(response.data);
     } on DioException {
-      return '获取AI信息失败';
+      return 'Failed to get AI information';
     } catch (e) {
-      return '获取AI信息错误: $e';
+      return 'Error getting AI information: $e';
     }
   }
 }

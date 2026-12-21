@@ -3,6 +3,6 @@
 
 /// Tool description for `fs_ls_tool`.
 const String fsLsToolDescription = r'''
-你需要看看某个目录下有什么文件的时候用它。就像在电脑上打开一个文件夹——看到里面有哪些文件和子目录，才能知道下一步该读哪个、写哪个。
+Use this when you need to see which files a directory contains. It is like opening a folder on a computer: once you see the files and subdirectories you know which to read or write next.
 '''
 ;

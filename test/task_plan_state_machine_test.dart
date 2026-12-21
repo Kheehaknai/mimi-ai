@@ -36,21 +36,21 @@ void main() {
         TaskNode(id: 'T1', title: 'Task 1'),
         TaskNode(id: 'T1', title: 'Task 1 dup'),
       ]);
-      expect(sm.validateCreate(), contains('重复'));
+      expect(sm.validateCreate(), contains('Duplicate'));
     });
 
     test('rejects parent that does not exist', () {
       final sm = _sm([
         TaskNode(id: 'T1', title: 'Task', parentId: 'T_missing'),
       ]);
-      expect(sm.validateCreate(), contains('父任务'));
+      expect(sm.validateCreate(), contains('Parent task'));
     });
 
     test('rejects dependsOn that does not exist', () {
       final sm = _sm([
         TaskNode(id: 'T1', title: 'Task', dependsOn: ['T_missing']),
       ]);
-      expect(sm.validateCreate(), contains('依赖'));
+      expect(sm.validateCreate(), contains('Dependency'));
     });
 
     test('rejects self-dependency', () {
@@ -66,7 +66,7 @@ void main() {
         TaskNode(id: 'T1', title: 'A', parentId: 'T2'),
         TaskNode(id: 'T2', title: 'B', parentId: 'T1'),
       ]);
-      expect(sm.validateCreate(), contains('环'));
+      expect(sm.validateCreate(), contains('cycle'));
     });
 
     test('rejects dependency cycle', () {
@@ -74,7 +74,7 @@ void main() {
         TaskNode(id: 'T1', title: 'A', dependsOn: ['T2']),
         TaskNode(id: 'T2', title: 'B', dependsOn: ['T1']),
       ]);
-      expect(sm.validateCreate(), contains('环'));
+      expect(sm.validateCreate(), contains('cycle'));
     });
 
     test('accepts valid plan', () {
@@ -114,7 +114,7 @@ void main() {
       ]);
       final result = sm.transition('T2', TaskStatus.inProgress);
       expect(result.ok, isFalse);
-      expect(result.error, contains('依赖未完成'));
+      expect(result.error, contains('Dependencies not done'));
     });
 
     test('pending → inProgress succeeds after dependency done', () {
@@ -135,7 +135,7 @@ void main() {
       sm.transition('T1', TaskStatus.inProgress);
       final result = sm.transition('T2', TaskStatus.inProgress);
       expect(result.ok, isFalse);
-      expect(result.error, contains('已有其他叶子任务'));
+      expect(result.error, contains('Another leaf task'));
     });
 
     test('rejects parent done when children not done', () {
@@ -145,7 +145,7 @@ void main() {
       ]);
       final result = sm.transition('T1', TaskStatus.done);
       expect(result.ok, isFalse);
-      expect(result.error, contains('子任务未完成'));
+      expect(result.error, contains('subtasks not done'));
     });
 
     test('parent done succeeds after all children done', () {
@@ -167,7 +167,7 @@ void main() {
       sm.transition('T1', TaskStatus.done);
       final result = sm.transition('T1', TaskStatus.inProgress);
       expect(result.ok, isFalse);
-      expect(result.error, contains('不可回退'));
+      expect(result.error, contains('cannot be reverted'));
     });
 
     test('failed cannot regress', () {
@@ -175,7 +175,7 @@ void main() {
       sm.transition('T1', TaskStatus.failed, note: 'boom');
       final result = sm.transition('T1', TaskStatus.inProgress);
       expect(result.ok, isFalse);
-      expect(result.error, contains('不可回退'));
+      expect(result.error, contains('cannot be reverted'));
     });
 
     test('done → done is idempotent (ok, no error)', () {
@@ -216,7 +216,7 @@ void main() {
       sm.transition('T1', TaskStatus.failed, note: 'parent dead');
       final result = sm.transition('T1.1', TaskStatus.inProgress);
       expect(result.ok, isFalse);
-      expect(result.error, contains('父任务'));
+      expect(result.error, contains('Parent task'));
     });
 
     test('failing a child syncs parent to failed', () {
@@ -317,7 +317,7 @@ void main() {
       expect(result.message, contains('T1'));
       expect(result.message, contains('T2'));
       expect(result.message, contains('blocked'));
-      expect(result.message, contains('推荐操作'));
+      expect(result.message, contains('Recommended actions'));
     });
 
     test('fails when a task is still in_progress', () {

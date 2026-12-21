@@ -52,7 +52,7 @@ class ListResultData extends ToolResultData {
 
   @override
   String toDisplayString() {
-    if (items.isEmpty) return emptyHint ?? '（无结果）';
+    if (items.isEmpty) return emptyHint ?? '(no results)';
     return items.map((m) {
       if (itemTitleKey != null && itemValueKey != null) {
         return '- ${m[itemTitleKey]}：${m[itemValueKey]}';

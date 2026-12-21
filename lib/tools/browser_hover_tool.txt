@@ -1,1 +1,1 @@
-按 browser_snapshot 的 ref 悬停元素（派发 mouseenter/mouseover/mousemove），用于触发下拉菜单、浮层、hover 提示等。可选传 cssPath（来自 snapshot 的 cssPath 字段），React 重渲染导致 ref 失效时自动用 cssPath 重新查找。悬停后通常配合 browser_snapshot 获取新出现的元素。
+Hover an element by the ref from browser_snapshot (dispatches mouseenter/mouseover/mousemove) to trigger dropdown menus, overlays, hover tips and so on. Optionally pass cssPath (the cssPath field from the snapshot); when a React re-render invalidates the ref, the element is looked up again by cssPath. After hovering, usually call browser_snapshot to get the newly appeared elements.

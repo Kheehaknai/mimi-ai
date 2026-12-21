@@ -3,6 +3,6 @@
 
 /// Tool description for `agnes_image_tool`.
 const String agnesImageToolDescription = r'''
-用户让你画一张图——生成图片、插画、海报之类的时候用它。需要给出具体的画面描述（prompt），越详细生成的效果越接近想象。可指定画面比例、生成数量。图生成之后给用户预览。
+Use this when the user asks you to draw a picture: an image, illustration, poster and so on. Provide a concrete description of the scene (prompt); the more detailed it is, the closer the result is to what was imagined. You can set the aspect ratio and the number of images. Show the user a preview after generation.
 '''
 ;

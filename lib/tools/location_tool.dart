@@ -64,7 +64,7 @@ class LocationTool extends AgentTool {
         ),
       );
     } catch (e) {
-      log.w('LocationTool', '实时定位失败: $e');
+      log.w('LocationTool', 'Live location failed: $e');
     }
 
     // 5. 实时失败 → 回退到缓存（即使过期也用，好过无数据）
@@ -72,7 +72,7 @@ class LocationTool extends AgentTool {
       try {
         position = await Geolocator.getLastKnownPosition();
       } catch (e) {
-        log.w('LocationTool', '获取缓存位置失败: $e');
+        log.w('LocationTool', 'Failed to get the cached location: $e');
       }
     }
 
@@ -124,7 +124,7 @@ class LocationTool extends AgentTool {
         ].join(', ');
       }
     } catch (e) {
-      log.w('LocationTool', 'Geocoder 失败: $e');
+      log.w('LocationTool', 'Geocoder failed: $e');
     }
 
     return result;

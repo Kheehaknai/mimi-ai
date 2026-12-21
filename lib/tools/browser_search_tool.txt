@@ -1,1 +1,1 @@
-在浏览器中直接搜索关键词（无需自己拼 URL）。engine 可选 bing（默认）/ google / duckduckgo / baidu。打开搜索结果页后，用 browser_snapshot 或 browser_get_text 读取结果。
+Search for keywords directly in the browser (no need to build the URL yourself). engine can be bing (default) / google / duckduckgo / baidu. After the results page opens, read the results with browser_snapshot or browser_get_text.

@@ -1,0 +1,1 @@
+Choose an option in the select element ref returned by browser_snapshot (matched by value or display text). Optionally pass cssPath (the cssPath field from the snapshot); when a React re-render invalidates the ref, the element is looked up again by cssPath. After a successful selection the change event is triggered automatically.
