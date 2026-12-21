@@ -3608,6 +3608,12 @@ abstract class AppLocalizations {
   /// **'{name} left the group'**
   String systemGroupLeft(String name);
 
+  /// No description provided for @chatLinkImageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the image from the link. Sending your message as text only.'**
+  String get chatLinkImageFailed;
+
   /// No description provided for @systemNoNetwork.
   ///
   /// In en, this message translates to:

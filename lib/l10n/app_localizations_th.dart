@@ -1930,6 +1930,10 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get chatLinkImageFailed =>
+      'โหลดรูปจากลิงก์ไม่สำเร็จ ส่งเป็นข้อความอย่างเดียวแทน';
+
+  @override
   String get systemNoNetwork => 'ไม่มีอินเทอร์เน็ต ตรวจสอบแล้วลองใหม่';
 
   @override
