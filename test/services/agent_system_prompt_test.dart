@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:personal_agent_app/core/studio_roster.dart';
 import 'package:personal_agent_app/models/agent.dart';
 import 'package:personal_agent_app/services/agent_system_prompt.dart';
 
@@ -76,5 +77,17 @@ void main() {
       expect(prompt, contains('<persona>'));
       expect(prompt, contains('你说话很简洁。'));
     });
+  });
+
+  test('only a coordinator with a QA member gets the delegate reminder', () {
+    final qa = StudioRoster.qa.name;
+    Agent agent(bool coordinator) =>
+        Agent(id: 'a', name: 'A', role: 'r', isCoordinator: coordinator);
+    final text = coordinatorReminder(agent(true), ['A', qa]);
+    expect(text, contains('delegate_task'));
+    expect(text, contains('"$qa"'));
+    expect(text, contains('without searching first'));
+    expect(coordinatorReminder(agent(true), ['A', 'B']), isNull);
+    expect(coordinatorReminder(agent(false), ['A', qa]), isNull);
   });
 }

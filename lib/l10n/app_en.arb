@@ -60,6 +60,45 @@
   },
   "officeCommandTeam": "Command the team",
   "settingsLanguage": "Language",
+  "officeFlairChat1": "Out of coffee again",
+  "officeFlairChat2": "This meeting could be a message",
+  "officeFlairChat3": "The bug looks cute today",
+  "officeFlairChat4": "Is it Friday yet?",
+  "officeFlairChat5": "Who hit refresh again?",
+  "officeFlairChat6": "Done… I think",
+  "officeTipWorking": "{name}: working on {task}",
+  "@officeTipWorking": {
+    "placeholders": {"name": {"type": "String"}, "task": {"type": "String"}}
+  },
+  "officeTipStatus": "{name}: {status}",
+  "@officeTipStatus": {
+    "placeholders": {"name": {"type": "String"}, "status": {"type": "String"}}
+  },
+  "officeTipIdle": "{name}: idle · {doing}",
+  "@officeTipIdle": {
+    "placeholders": {"name": {"type": "String"}, "doing": {"type": "String"}}
+  },
+  "officeTipSample": "Sample · {text}",
+  "@officeTipSample": {
+    "placeholders": {"text": {"type": "String"}}
+  },
+  "officeDoSitting": "resting at the desk",
+  "officeDoWalking": "walking around",
+  "officeDoSofa": "lying on the sofa",
+  "officeDoStool": "sitting on a pouf",
+  "officeDoCafeOrder": "ordering coffee",
+  "officeDoCafeTable": "sipping coffee",
+  "officeDoChat": "chatting",
+  "officeDoCarrying": "carrying a task over",
+  "officeWaitingTeam": "Waiting for the team",
+  "officeTipWaiting": "{name}: waiting for the team",
+  "@officeTipWaiting": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "officeTipWaitingRework": "{name}: waiting for the team · sent back #{round}",
+  "@officeTipWaitingRework": {
+    "placeholders": {"name": {"type": "String"}, "round": {"type": "int"}}
+  },
   "settingsLanguageSubtitle": "Choose the app display language",
   "languageThai": "ไทย",
   "languageEnglish": "English",
@@ -129,6 +168,14 @@
         "type": "int"
       },
       "max": {
+        "type": "int"
+      }
+    }
+  },
+  "rateLimitQueued": "Pacing requests to stay within the per-minute limit, sending in {seconds}s",
+  "@rateLimitQueued": {
+    "placeholders": {
+      "seconds": {
         "type": "int"
       }
     }
@@ -760,7 +807,7 @@
   "ackMission": "Through Agnes AI we want to lower the barrier to high-quality AI, so developers, creators, startups and enterprises can bring advanced AI into their products and businesses more simply, reliably and affordably.",
   "ackBelief": "We believe world-class AI should not belong to a few large institutions, but be a foundation every developer can use, every product can integrate, and every user can benefit from.",
   "ackAgnesSlogan": "Agnes AI — world-class AI for everyone.",
-  "ackMediaCredit": "Image and video generation in this project is powered by large models made freely available by Agnes AI.",
+  "ackMediaCredit": "The optional image and video generation tools of the original project use models made freely available by Agnes AI (this MIMI AI build does not enable them).",
   "ackThanks": "Thank you, Sapiens AI, for opening world-class AI to everyone.",
   "speechTitle": "Speech service",
   "speechSample": "This is a speech synthesis test to preview the current voice service.",
@@ -993,6 +1040,7 @@
   "onboardingLater": "Set up later",
   "onboardingBackendTitle": "Set up AI",
   "onboardingBackendHint": "Choose a provider and enter an API key",
+  "onboardingKeyNotNeeded": "(not needed)",
   "onboardingFinish": "Finish",
   "vendorPickTitle": "Choose an AI provider",
   "vendorDeleteTitle": "Delete provider",
@@ -1268,5 +1316,26 @@
   "aboutCreditsTerminal": "The terminal sandbox module (operit_terminal) is adapted from Operit under LGPL-3.0 and bundles busybox (GPL-2.0), proot (GPL-2.0-or-later) and bash (GPL-3.0-or-later). Source code: https://github.com/3d-jq/personal-agent-app (folder android/operit_terminal).",
   "aboutCreditsLibraries": "Open-source libraries used by the app are listed under \"View open-source licenses\".",
   "agentsTitle": "Agents",
-  "navChats": "Chats"
+  "navChats": "Chats",
+  "toolDeepSearchStart": "Deep search started: {query}",
+  "@toolDeepSearchStart": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "toolDeepSearchRound": "Round {round} · searching \"{query}\"",
+  "@toolDeepSearchRound": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "toolDeepSearchSynthesizing": "Writing the answer…",
+  "toolDeepSearchDone": "Deep search complete"
 }

@@ -3,6 +3,6 @@
 
 /// Tool description for `plan_advance_tool`.
 const String planAdvanceToolDescription = r'''
-当前正在做的任务搞定了，自动把它标成 done、并推进到下一个能做的任务。省得你手动 update 来 update 去。适合那种做完一个就自然推进下一步的场景。
+When the task currently in progress is finished, this marks it done and moves on to the next available task automatically, so you do not need to call update repeatedly. Good for flows where finishing one step naturally leads to the next.
 '''
 ;

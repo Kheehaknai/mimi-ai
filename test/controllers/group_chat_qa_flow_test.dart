@@ -111,10 +111,13 @@ void main() {
     getIt.unregister<ConnectivityService>();
     getIt.registerSingleton<ConnectivityService>(FakeConnectivity());
     originalAdapter = AiHttpClient.sharedDio.httpClientAdapter;
+    AiHttpClient.pacer.reset();
+    AiHttpClient.sleep = (_) async {};
   });
 
   tearDown(() async {
     AiHttpClient.sharedDio.httpClientAdapter = originalAdapter;
+    AiHttpClient.sleep = Future.delayed;
     await resetDependencies();
   });
 
@@ -127,28 +130,35 @@ void main() {
     return (script, c);
   }
 
-  test('QA rejects, the specialist reworks, QA passes', () async {
+  test('QA rejects, the app sends the work back by itself, QA passes', () async {
     final fail = 'ผลตรวจ: ไม่ผ่าน\nแผนกที่ต้องแก้: $_food';
     final (script, c) = await run([
       (_food, 'คิดเมนู'),
       'DRAFT-ONE 150 บาท',
       (_qa, 'ตรวจเมนู'),
       fail,
-      (_food, 'แก้งบ'),
       'DRAFT-TWO 80 บาท',
-      (_qa, 'ตรวจอีกครั้ง'),
       'ผลตรวจ: ผ่าน',
       'เสร็จแล้วค่ะ',
     ]);
 
-    expect(script.bodies, hasLength(9));
+    expect(script.bodies, hasLength(7));
+    // The reminder is the coordinator's last message, never a sub-agent's.
+    final first = (jsonDecode(script.bodies[0]) as Map)['messages'] as List;
+    expect(first.last['content'], contains('MUST be a delegate_task call'));
+    expect(script.bodies[1], isNot(contains('MUST be a delegate_task call')));
     // QA sees the real work, and only the newest version on the second pass.
     expect(script.bodies[3], contains('DRAFT-ONE'));
-    expect(script.bodies[7], contains('DRAFT-TWO'));
-    expect(script.bodies[7], isNot(contains('DRAFT-ONE')));
-    // The coordinator is told the verdict.
+    expect(script.bodies[5], contains('DRAFT-TWO'));
+    expect(script.bodies[5], isNot(contains('DRAFT-ONE')));
+    expect(script.bodies[2], contains('Not reviewed yet'));
+    // The specialist gets its old work and the review.
+    expect(script.bodies[4], contains('QA rejected your work'));
+    expect(script.bodies[4], contains('DRAFT-ONE'));
     expect(script.bodies[4], contains('QA verdict: FAIL'));
-    expect(script.bodies[8], contains('QA verdict: PASS'));
+    // The coordinator gets the newest work and the verdict.
+    expect(script.bodies[6], contains('DRAFT-TWO'));
+    expect(script.bodies[6], contains('QA verdict: PASS'));
     expect(c.messages.last.text, 'เสร็จแล้วค่ะ');
 
     final tasks = getIt<AgentActivityHub>().tasks;
@@ -166,16 +176,21 @@ void main() {
   test('a third rework is refused without spending a request', () async {
     final fail = 'ผลตรวจ: ไม่ผ่าน\nแผนกที่ต้องแก้: $_food';
     final (script, _) = await run([
-      for (var i = 0; i < 3; i++) ...[
-        (_food, 'งาน'),
-        'งานรอบ $i',
-        (_qa, 'ตรวจ'),
-        fail,
-      ],
+      (_food, 'งาน'),
+      'งานรอบ 0',
+      (_qa, 'ตรวจ'),
+      fail,
+      // Automatic rework, rejected again: from here the coordinator decides.
+      'งานรอบ 1',
+      fail,
+      (_food, 'งาน'),
+      'งานรอบ 2',
+      (_qa, 'ตรวจ'),
+      fail,
       (_food, 'ลองอีก'),
       'ยังไม่ผ่านค่ะ',
     ]);
-    expect(script.bodies, hasLength(14));
+    expect(script.bodies, hasLength(12));
     expect(script.bodies.last, contains('Rework limit (2) reached'));
     expect(getIt<AgentActivityHub>().tasks, hasLength(6));
   });

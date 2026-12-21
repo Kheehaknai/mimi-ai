@@ -9,6 +9,7 @@ import '../tools/tool_progress_bus.dart';
 import '../services/log_service.dart';
 import 'chat_stream_event.dart';
 import '../l10n/locale_controller.dart';
+import 'request_pacer.dart';
 
 String normalizeUrl(String url) => url.trim().replaceAll(RegExp(r'/+$'), '');
 
@@ -99,13 +100,17 @@ String rateLimitMessage(DioException e) {
       'Too many requests (429). Retried ${AiHttpClient.max429Retries} times without success; please wait a minute and try again.';
 }
 
-/// A wait in progress because the provider returned 429 (for UI banners).
+/// A wait in progress (for UI banners): after HTTP 429, or in the app's own
+/// queue ([isQueue]) that keeps requests under the provider's limit.
 @immutable
 class RateLimitWait {
   final int attempt;
   final int maxAttempts;
   final Duration delay;
   const RateLimitWait(this.attempt, this.maxAttempts, this.delay);
+  const RateLimitWait.queue(this.delay) : attempt = 0, maxAttempts = 0;
+
+  bool get isQueue => maxAttempts == 0;
 }
 
 class AiResponse {
@@ -142,6 +147,24 @@ class AiHttpClient {
     null,
   );
 
+  /// Keeps every provider under its requests-per-minute limit.
+  static final RequestPacer pacer = RequestPacer();
+
+  static final List<RateLimitWait> _waits = [];
+
+  /// Shows [wait] in the UI while sleeping. Several agents may wait at once;
+  /// the banner stays until the last one is done.
+  static Future<void> _waitVisibly(RateLimitWait wait) async {
+    _waits.add(wait);
+    rateLimitWait.value = wait;
+    try {
+      await sleep(wait.delay);
+    } finally {
+      _waits.remove(wait);
+      rateLimitWait.value = _waits.isEmpty ? null : _waits.last;
+    }
+  }
+
   /// Test hook: replaces the real delay.
   @visibleForTesting
   static Future<void> Function(Duration) sleep = Future.delayed;
@@ -166,6 +189,11 @@ class AiHttpClient {
   }) async {
     var retries429 = 0;
     for (var attempt = 0; ; attempt++) {
+      final queueDelay = pacer.reserve(url);
+      if (queueDelay > Duration.zero) {
+        log.i('AiHttp', 'queued ${queueDelay.inSeconds}s (request limit)');
+        await _waitVisibly(RateLimitWait.queue(queueDelay));
+      }
       try {
         requestCount.value++;
         log.i(
@@ -192,12 +220,7 @@ class AiHttpClient {
           var delay = serverRetryDelay(e) ?? backoff429(retries429);
           if (delay > max429Delay) delay = max429Delay;
           retries429++;
-          rateLimitWait.value = RateLimitWait(retries429, max429Retries, delay);
-          try {
-            await sleep(delay);
-          } finally {
-            rateLimitWait.value = null;
-          }
+          await _waitVisibly(RateLimitWait(retries429, max429Retries, delay));
           continue;
         }
         final status = e.response?.statusCode;

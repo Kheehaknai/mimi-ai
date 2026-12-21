@@ -35,15 +35,12 @@ class ChatScrollToBottomButton extends StatelessWidget {
           horizontal: hasUnread ? 16 : 0,
           vertical: hasUnread ? 10 : 0,
         ),
-        decoration: hasUnread
-            ? BoxDecoration(
-                color: nc.primary,
-                borderRadius: BorderRadius.circular(RadiusToken.xl),
-              )
-            : BoxDecoration(
-                color: nc.surface,
-                shape: BoxShape.circle,
-              ),
+        // Both states use a border radius (18 on a 36 box is a circle): animating
+        // between BoxShape.circle and a radius throws while it interpolates.
+        decoration: BoxDecoration(
+          color: hasUnread ? nc.primary : nc.surface,
+          borderRadius: BorderRadius.circular(hasUnread ? RadiusToken.xl : 18),
+        ),
         child: hasUnread
             ? Row(
                 mainAxisSize: MainAxisSize.min,

@@ -17,13 +17,13 @@ class SaveNoteTool extends AgentTool {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'title': {'type': 'string', 'description': '笔记标题，简洁概括内容主题'},
-      'content': {'type': 'string', 'description': '笔记正文内容，支持 Markdown 格式'},
+      'title': {'type': 'string', 'description': 'Note title, a short summary of the topic'},
+      'content': {'type': 'string', 'description': 'Note body, Markdown supported'},
       'images': {
         'type': 'array',
         'items': {'type': 'string'},
         'description':
-            '图片文件路径列表（file:// 格式），来自 generate_image 工具的返回结果。按顺序插入到内容对应位置',
+            'List of image file paths (file:// format) returned by the generate_image tool. Inserted into the content in order',
       },
     },
     'required': ['title', 'content'],
@@ -31,7 +31,7 @@ class SaveNoteTool extends AgentTool {
 
   @override
   Future<String> execute(Map<String, dynamic> args) async {
-    final title = args['title'] as String? ?? '无标题笔记';
+    final title = args['title'] as String? ?? 'Untitled note';
     var content = args['content'] as String? ?? '';
     final images = (args['images'] as List?)?.cast<String>() ?? [];
 
@@ -39,7 +39,7 @@ class SaveNoteTool extends AgentTool {
       final buf = StringBuffer(content);
       for (final img in images) {
         final path = img.startsWith('file://') ? img : 'file://$img';
-        buf.writeln('\n\n![配图]($path)');
+        buf.writeln('\n\n![image]($path)');
       }
       content = buf.toString();
     }
@@ -51,6 +51,6 @@ class SaveNoteTool extends AgentTool {
     );
 
     await getIt<NoteStorage>().add(note);
-    return '笔记已保存：「$title」${images.isNotEmpty ? '（含 ${images.length} 张图片）' : ''}';
+    return 'Note saved: "$title"${images.isNotEmpty ? ' (with ${images.length} images)' : ''}';
   }
 }

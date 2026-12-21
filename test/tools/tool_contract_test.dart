@@ -99,6 +99,16 @@ void main() {
       expect(tool.toFunctionDefinition()['type'], 'function');
     });
 
+    test('ToolSearchTool points at a loaded tool instead of "not found"', () async {
+      final r = ToolRegistry();
+      final tool = ToolSearchTool(registry: r);
+      r.register(WeatherTool(apiKey: ''));
+      final out = await tool.execute({'query': 'weather'});
+      expect(out, contains('already loaded'));
+      expect(out, contains('call weather directly'));
+      expect(await tool.execute({'query': 'xyz'}), contains('xyz'));
+    });
+
     test('DeferExecuteTool 契约', () {
       final r = ToolRegistry();
       r.register(WeatherTool(apiKey: ''));
@@ -138,7 +148,7 @@ void main() {
 
     test('WebFetchTool 空 URL 返回错误', () async {
       final r = await WebFetchTool().execute({'url': ''});
-      expect(r, contains('错误'));
+      expect(r, contains('Error'));
     });
 
     test('DelegateTaskTool 缺参数返回可读错误', () async {

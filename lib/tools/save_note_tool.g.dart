@@ -3,6 +3,6 @@
 
 /// Tool description for `save_note_tool`.
 const String saveNoteToolDescription = r'''
-用户说要"记下来"或"保存"某段内容时用它。简单笔记就存纯文本，保存完告诉用户一声就好。
+Use this when the user asks to "write down" or "save" some content. For a simple note, store plain text and just tell the user once it is saved.
 '''
 ;

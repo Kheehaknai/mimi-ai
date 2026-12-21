@@ -14,6 +14,15 @@ import '../widgets/skeleton.dart';
 import '../widgets/state_placeholder.dart';
 import '../l10n/app_localizations.dart';
 
+/// Strips raw Markdown markers (**bold**, `code`, # headings, list bullets)
+/// so the one-line chat preview does not show them literally.
+String plainPreview(String s) => s
+    .replaceAll(RegExp(r'```[a-zA-Z]*'), '')
+    .replaceAll(RegExp(r'(\*\*|__|~~|`)'), '')
+    .replaceAll(RegExp(r'^\s{0,3}(#{1,6}|[-*+]|>)\s+', multiLine: true), '')
+    .replaceAll(RegExp(r'\s*\n+\s*'), ' ')
+    .trim();
+
 /// 消息列表页面（类似微信聊天列表，极简对话式升级）
 class MessageListPage extends StatefulWidget {
   const MessageListPage({super.key});
@@ -355,8 +364,8 @@ class _MessageTile extends StatelessWidget {
                       item.lastMessage.isEmpty
                           ? AppLocalizations.of(context).messagesEmptyTitle
                           : (item.lastIsUser
-                              ? AppLocalizations.of(context).messagesYouPrefix(item.lastMessage)
-                              : item.lastMessage),
+                              ? AppLocalizations.of(context).messagesYouPrefix(plainPreview(item.lastMessage))
+                              : plainPreview(item.lastMessage)),
                       style: TextStyle(
                         fontSize: FontToken.body,
                         color: nc.textSecondary,

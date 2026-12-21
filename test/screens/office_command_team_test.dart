@@ -93,6 +93,11 @@ void main() {
 
     final button = find.byKey(const Key('office-command-team'));
     expect(button, findsOneWidget);
+    for (final icon in [Icons.add, Icons.remove, Icons.fit_screen]) {
+      final zoom = find.widgetWithIcon(IconButton, icon);
+      expect(zoom, findsOneWidget);
+      expect(tester.getRect(button).overlaps(tester.getRect(zoom)), isFalse);
+    }
     await tester.tap(button);
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 800));

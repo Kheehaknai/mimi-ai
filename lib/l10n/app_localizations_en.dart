@@ -160,6 +160,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguage => 'Language';
 
   @override
+  String get officeFlairChat1 => 'Out of coffee again';
+
+  @override
+  String get officeFlairChat2 => 'This meeting could be a message';
+
+  @override
+  String get officeFlairChat3 => 'The bug looks cute today';
+
+  @override
+  String get officeFlairChat4 => 'Is it Friday yet?';
+
+  @override
+  String get officeFlairChat5 => 'Who hit refresh again?';
+
+  @override
+  String get officeFlairChat6 => 'Done… I think';
+
+  @override
+  String officeTipWorking(String name, String task) {
+    return '$name: working on $task';
+  }
+
+  @override
+  String officeTipStatus(String name, String status) {
+    return '$name: $status';
+  }
+
+  @override
+  String officeTipIdle(String name, String doing) {
+    return '$name: idle · $doing';
+  }
+
+  @override
+  String officeTipSample(String text) {
+    return 'Sample · $text';
+  }
+
+  @override
+  String get officeDoSitting => 'resting at the desk';
+
+  @override
+  String get officeDoWalking => 'walking around';
+
+  @override
+  String get officeDoSofa => 'lying on the sofa';
+
+  @override
+  String get officeDoStool => 'sitting on a pouf';
+
+  @override
+  String get officeDoCafeOrder => 'ordering coffee';
+
+  @override
+  String get officeDoCafeTable => 'sipping coffee';
+
+  @override
+  String get officeDoChat => 'chatting';
+
+  @override
+  String get officeDoCarrying => 'carrying a task over';
+
+  @override
+  String get officeWaitingTeam => 'Waiting for the team';
+
+  @override
+  String officeTipWaiting(String name) {
+    return '$name: waiting for the team';
+  }
+
+  @override
+  String officeTipWaitingRework(String name, int round) {
+    return '$name: waiting for the team · sent back #$round';
+  }
+
+  @override
   String get settingsLanguageSubtitle => 'Choose the app display language';
 
   @override
@@ -227,6 +302,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String rateLimitWaiting(int seconds, int attempt, int max) {
     return 'Waiting for quota, retrying in ${seconds}s (attempt $attempt/$max)';
+  }
+
+  @override
+  String rateLimitQueued(int seconds) {
+    return 'Pacing requests to stay within the per-minute limit, sending in ${seconds}s';
   }
 
   @override
@@ -1470,7 +1550,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ackMediaCredit =>
-      'Image and video generation in this project is powered by large models made freely available by Agnes AI.';
+      'The optional image and video generation tools of the original project use models made freely available by Agnes AI (this MIMI AI build does not enable them).';
 
   @override
   String get ackThanks =>
@@ -1869,6 +1949,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingBackendHint => 'Choose a provider and enter an API key';
 
   @override
+  String get onboardingKeyNotNeeded => '(not needed)';
+
+  @override
   String get onboardingFinish => 'Finish';
 
   @override
@@ -2236,4 +2319,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navChats => 'Chats';
+
+  @override
+  String toolDeepSearchStart(String query) {
+    return 'Deep search started: $query';
+  }
+
+  @override
+  String toolDeepSearchRound(int round, String query) {
+    return 'Round $round · searching \"$query\"';
+  }
+
+  @override
+  String get toolDeepSearchSynthesizing => 'Writing the answer…';
+
+  @override
+  String get toolDeepSearchDone => 'Deep search complete';
 }

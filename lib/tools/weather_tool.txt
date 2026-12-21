@@ -1,1 +1,1 @@
-用户问你天气怎么样、会不会下雨、要不要带伞的时候用它。去查实时数据，别凭感觉猜。需要知道在哪个城市——如果用户没说的话，你可以用 location 工具获取位置，或者直接问 ta。
+Use this when the user asks about the weather, whether it will rain, or whether to bring an umbrella. Look up live data instead of guessing. You need to know the city; if the user did not say, you can get the position with the location tool, or just ask them. Note: the data source (AMap/Gaode) covers cities in China.

@@ -52,7 +52,9 @@ class AppDatabase {
   /// 仅用于测试：注入外部 DatabaseFactory（如 sqflite_common_ffi）。
   Future<void> initializeForTest(DatabaseFactory factory) async {
     if (_db != null) return;
-    final dbPath = join(await factory.getDatabasesPath(), 'personal_agent_test.db');
+    // In memory: test files run in parallel processes, and a shared file made
+    // them fail at random with "database is locked".
+    const dbPath = inMemoryDatabasePath;
     _db = await factory.openDatabase(
       dbPath,
       options: OpenDatabaseOptions(

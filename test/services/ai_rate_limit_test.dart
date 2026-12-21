@@ -42,6 +42,7 @@ void main() {
   setUp(() {
     original = AiHttpClient.sharedDio.httpClientAdapter;
     waits.clear();
+    AiHttpClient.pacer.reset();
     AiHttpClient.sleep = (d) async => waits.add(d);
   });
 
@@ -131,6 +132,26 @@ void main() {
     expect(waits, hasLength(AiHttpClient.max429Retries));
     expect(friendlyError(error), contains('429'));
     expect(friendlyError(error), contains('Too many requests (429)'));
+  });
+
+  test('the 13th request in a minute is queued and shown to the user', () async {
+    final adapter = _QueueAdapter(
+      List.generate(13, (_) => (200, {'ok': true} as Object)),
+    );
+    AiHttpClient.sharedDio.httpClientAdapter = adapter;
+    AiHttpClient.pacer.now = () => DateTime(2026, 1, 1, 12);
+    RateLimitWait? shown;
+    AiHttpClient.sleep = (d) async {
+      waits.add(d);
+      shown = AiHttpClient.rateLimitWait.value;
+    };
+    for (var i = 0; i < 13; i++) {
+      await post();
+    }
+    expect(adapter.calls, 13);
+    expect(waits, [const Duration(minutes: 1)]);
+    expect(shown!.isQueue, isTrue);
+    expect(AiHttpClient.rateLimitWait.value, isNull);
   });
 
   test('backoff doubles and is capped', () {

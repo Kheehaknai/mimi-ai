@@ -117,22 +117,30 @@ void main() {
     expect(run(7), run(7));
   });
 
-  test('working or problem statuses never stroll, unknown stays seated', () {
+  test('working or problem statuses never stroll; unknown (no task yet) rests like idle', () {
     final c = crowd();
-    c.sync(
-      _snap({
-        'serve': AgentStatus.thinking,
-        'pm': AgentStatus.error,
-        'food': AgentStatus.timeout,
-        'travel': AgentStatus.cancelled,
-        // others unknown
-      }),
-    );
-    _run(c, 120);
-    // The fortune teller has no work status and may still walk about.
+    final busy = {
+      'serve': AgentStatus.thinking,
+      'pm': AgentStatus.error,
+      'food': AgentStatus.timeout,
+      'travel': AgentStatus.cancelled,
+    };
+    c.sync(_snap(busy)); // all others have no status at all
+    final out = <String>{};
+    for (var t = 0.0; t < 200; t += 0.05) {
+      c.update(0.05);
+      for (final a in c.actors) {
+        if (!a.sitting) out.add(a.key);
+      }
+    }
+    // busy / problem agents (the fortune teller aside) never leave their seat
+    for (final k in ['serve', 'pm', 'food', 'travel']) {
+      expect(out.contains(k), isFalse, reason: '$k was busy but left the seat');
+    }
+    // agents with no status take the same breaks as idle ones
     expect(
-      c.actors.where((a) => a.key != 'fortune').every((a) => a.sitting),
-      isTrue,
+      out.intersection({'tcas', 'dev', 'graphic', 'video'}),
+      isNotEmpty,
     );
   });
 

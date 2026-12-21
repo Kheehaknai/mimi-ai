@@ -516,7 +516,29 @@ class GroupChatController extends ChangeNotifier {
   /// delegate_task 工具的业务实现：
   /// 找到子 Agent → 在隔离上下文（用户原始需求 + 任务简报）中跑一次 → 返回其文本。
   /// 用串行锁保证多个委派逐个执行，状态更新可预测；用 _dispatchCount 上限防失控。
+  ///
+  /// MIMI AI: after the first QA rejection the rework and the second review run
+  /// here, without asking the coordinator (see [QaFlow.takeAutoRework]).
   Future<String> _onDelegateTask(String agentName, String brief) async {
+    final review = await _delegateOnce(agentName, brief);
+    if (agentName != StudioRoster.qa.name || _stopped) return review;
+    final targets = _qa.takeAutoRework();
+    if (targets.isEmpty) return review;
+
+    for (final t in targets) {
+      await _delegateOnce(t, _qa.reworkBrief(t, review));
+    }
+    if (_stopped || !_qa.hasUnreviewedWork) return review;
+    final second = await _delegateOnce(
+      agentName,
+      'Second review after rework. Check that every point below was fixed.\n\n'
+      '<first_review>\n$review\n</first_review>',
+    );
+    return '[System] QA rejected the first version, so the app already sent it back once. '
+        'Newest work:\n${_qa.latestWork(targets)}\n\nSecond review:\n$second';
+  }
+
+  Future<String> _delegateOnce(String agentName, String brief) async {
     if (_stopped) {
       return 'Delegation stopped (the user pressed Stop). Stop delegating and summarize the results you already have.';
     }
@@ -543,6 +565,10 @@ class GroupChatController extends ChangeNotifier {
       agentName: child.name,
       brief: brief,
       attempt: isQa ? 1 : _qa.attemptOf(child.name),
+      userRequest: _messages.lastWhere(
+        (m) => m.isUser,
+        orElse: () => ChatMessage(text: '', isUser: true),
+      ).text,
     );
     ChildOutcome? childOutcome;
     String? childResult;
@@ -598,6 +624,11 @@ class GroupChatController extends ChangeNotifier {
       }
       if (isQa) {
         return '$childText\n\n[System] The QA review did not finish. Do not tell the user this work passed QA.';
+      }
+      if (childText.isNotEmpty &&
+          childOutcome == ChildOutcome.ok &&
+          _byName.containsKey(StudioRoster.qa.name)) {
+        return '$childText\n\n[System] Not reviewed yet. When the work is complete, delegate the review to "${StudioRoster.qa.name}" before presenting it.';
       }
       return childText.isNotEmpty ? childText : '(The sub-agent returned no text.)';
     } catch (_) {

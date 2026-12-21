@@ -25,6 +25,11 @@ Future<void> loadGoldenFonts() async {
     await loader.load();
   }
 
+  // Icons: the font ships inside the Flutter SDK already on this machine.
+  final icons = File('${Platform.environment['FLUTTER_ROOT'] ?? r'D:\Development\flutter'}'
+      r'\bin\cache\artifacts\material_fonts\materialicons-regular.otf');
+  if (icons.existsSync()) await load('MaterialIcons', icons);
+
   await load('TestLatin', _latin);
   await load('TestThai', _thai);
 }

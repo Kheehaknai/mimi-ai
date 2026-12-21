@@ -48,6 +48,16 @@ class OfficeStrings {
   String get nothingYet => l.officeNothingYet;
   String get commandTeam => l.officeCommandTeam;
 
+  /// Light-hearted lines for the decorative chat bubbles (not real chat).
+  List<String> get flairChatLines => [
+        l.officeFlairChat1,
+        l.officeFlairChat2,
+        l.officeFlairChat3,
+        l.officeFlairChat4,
+        l.officeFlairChat5,
+        l.officeFlairChat6,
+      ];
+
   String agentStatus(AgentStatus s) => switch (s) {
         AgentStatus.idle => l.officeAgentIdle,
         AgentStatus.thinking => l.officeAgentThinking,

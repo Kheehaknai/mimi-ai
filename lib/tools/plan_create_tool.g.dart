@@ -3,6 +3,6 @@
 
 /// Tool description for `plan_create_tool`.
 const String planCreateToolDescription = r'''
-你面对一个三步以上的复杂任务时，先别急着动手。用它把任务拆成一个清晰的步骤清单——先做什么、再做哪步、哪步依赖哪步。可以画一棵任务树（parent 表示子任务），也可以指定先后顺序（dependsOn）。创建后第一个能做的任务会自动标为进行中。计划是一种思路整理，不是死板的规矩——如果在执行中发现问题，你可以随时调整。
+When you face a complex task of three or more steps, do not rush in. Use this to break it into a clear checklist: what to do first, what next, and which step depends on which. You can build a task tree (parent marks subtasks) and set ordering (dependsOn). After creation the first available task is marked in progress automatically. A plan helps organise your thinking and is not a rigid rule: adjust it at any time if problems appear.
 '''
 ;

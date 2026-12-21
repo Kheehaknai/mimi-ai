@@ -160,6 +160,81 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settingsLanguage => 'ภาษา';
 
   @override
+  String get officeFlairChat1 => 'กาแฟหมดอีกแล้ว';
+
+  @override
+  String get officeFlairChat2 => 'ประชุมนี้ส่งข้อความก็ได้นะ';
+
+  @override
+  String get officeFlairChat3 => 'วันนี้บั๊กน่ารักผิดปกติ';
+
+  @override
+  String get officeFlairChat4 => 'เมื่อไหร่จะถึงวันศุกร์';
+
+  @override
+  String get officeFlairChat5 => 'ใครกดรีเฟรชอีกแล้ว';
+
+  @override
+  String get officeFlairChat6 => 'งานเสร็จแล้ว… มั้ง';
+
+  @override
+  String officeTipWorking(String name, String task) {
+    return '$name: กำลังทำ $task';
+  }
+
+  @override
+  String officeTipStatus(String name, String status) {
+    return '$name: $status';
+  }
+
+  @override
+  String officeTipIdle(String name, String doing) {
+    return '$name: ว่าง · $doing';
+  }
+
+  @override
+  String officeTipSample(String text) {
+    return 'จำลอง · $text';
+  }
+
+  @override
+  String get officeDoSitting => 'นั่งพักที่โต๊ะ';
+
+  @override
+  String get officeDoWalking => 'กำลังเดินเล่น';
+
+  @override
+  String get officeDoSofa => 'กำลังนอนโซฟา';
+
+  @override
+  String get officeDoStool => 'กำลังนั่งเก้าอี้กลม';
+
+  @override
+  String get officeDoCafeOrder => 'กำลังสั่งกาแฟ';
+
+  @override
+  String get officeDoCafeTable => 'กำลังนั่งจิบกาแฟ';
+
+  @override
+  String get officeDoChat => 'กำลังคุยกัน';
+
+  @override
+  String get officeDoCarrying => 'กำลังเดินส่งงาน';
+
+  @override
+  String get officeWaitingTeam => 'รอทีม';
+
+  @override
+  String officeTipWaiting(String name) {
+    return '$name: รอทีม';
+  }
+
+  @override
+  String officeTipWaitingRework(String name, int round) {
+    return '$name: รอทีม · ตีกลับครั้งที่ $round';
+  }
+
+  @override
   String get settingsLanguageSubtitle => 'เลือกภาษาที่ใช้แสดงในแอป';
 
   @override
@@ -227,6 +302,11 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String rateLimitWaiting(int seconds, int attempt, int max) {
     return 'กำลังรอโควตา ลองใหม่ใน $seconds วินาที (ครั้งที่ $attempt/$max)';
+  }
+
+  @override
+  String rateLimitQueued(int seconds) {
+    return 'เว้นจังหวะไม่ให้เกินโควตาต่อนาที ส่งต่อใน $seconds วินาที';
   }
 
   @override
@@ -1465,7 +1545,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get ackMediaCredit =>
-      'การสร้างภาพและวิดีโอในโปรเจกต์นี้ใช้โมเดลขนาดใหญ่ที่ Agnes AI เปิดให้ใช้ฟรี';
+      'เครื่องมือสร้างภาพและวิดีโอแบบเลือกใช้ของโปรเจกต์ต้นฉบับใช้โมเดลที่ Agnes AI เปิดให้ใช้ฟรี (MIMI AI รุ่นนี้ไม่ได้เปิดใช้งานส่วนนี้)';
 
   @override
   String get ackThanks =>
@@ -1861,6 +1941,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get onboardingBackendHint => 'เลือกผู้ให้บริการแล้วใส่ API Key';
 
   @override
+  String get onboardingKeyNotNeeded => '(ไม่ต้องใช้)';
+
+  @override
   String get onboardingFinish => 'เสร็จสิ้น';
 
   @override
@@ -2222,4 +2305,20 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get navChats => 'แชท';
+
+  @override
+  String toolDeepSearchStart(String query) {
+    return 'เริ่มค้นหาเชิงลึก: $query';
+  }
+
+  @override
+  String toolDeepSearchRound(int round, String query) {
+    return 'รอบที่ $round · กำลังค้นหา \"$query\"';
+  }
+
+  @override
+  String get toolDeepSearchSynthesizing => 'กำลังเรียบเรียงคำตอบ…';
+
+  @override
+  String get toolDeepSearchDone => 'ค้นหาเชิงลึกเสร็จแล้ว';
 }

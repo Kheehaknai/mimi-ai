@@ -24,19 +24,19 @@ class CreateRichNoteTool extends AgentTool {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'title': {'type': 'string', 'description': '笔记标题，简洁概括主题'},
+      'title': {'type': 'string', 'description': 'Note title, a short summary of the topic'},
       'content': {
         'type': 'string',
         'description':
-            '笔记正文，支持 Markdown 格式。'
-            '如需指定配图位置，可插入占位符 {{IMAGE_0}}、{{IMAGE_1}} 等，'
-            '工具会按 image_descriptions 顺序将图片替换到对应位置。',
+            'Note body, Markdown supported. '
+            'To place images, insert placeholders such as {{IMAGE_0}}, {{IMAGE_1}}, '
+            'and the tool replaces them in the order of image_descriptions.',
       },
       'image_descriptions': {
         'type': 'array',
         'items': {'type': 'string'},
         'description':
-            '需要生成的图片描述列表，每项为一个精炼的英文图 prompt（如 "A serene mountain landscape at sunset, digital art"）',
+            'List of image descriptions to generate; each item is a concise English image prompt (e.g. "A serene mountain landscape at sunset, digital art")',
       },
     },
     'required': ['title', 'content'],
@@ -53,7 +53,7 @@ class CreateRichNoteTool extends AgentTool {
 
   @override
   Future<String> execute(Map<String, dynamic> args) async {
-    final title = args['title'] as String? ?? '无标题笔记';
+    final title = args['title'] as String? ?? 'Untitled note';
     var content = args['content'] as String? ?? '';
     final descriptions =
         (args['image_descriptions'] as List?)?.cast<String>() ?? [];
@@ -85,7 +85,7 @@ class CreateRichNoteTool extends AgentTool {
       if (finalContent.contains(placeholder)) {
         finalContent = finalContent.replaceFirst(
           placeholder,
-          '\n\n![配图](${imageUrls[i]})\n\n',
+          '\n\n![image](${imageUrls[i]})\n\n',
         );
       } else {
         unusedUrls.add(imageUrls[i]);
@@ -95,7 +95,7 @@ class CreateRichNoteTool extends AgentTool {
     final buf = StringBuffer(finalContent);
     if (unusedUrls.isNotEmpty) {
       for (final url in unusedUrls) {
-        buf.writeln('\n\n![配图]($url)');
+        buf.writeln('\n\n![image]($url)');
       }
     }
 
@@ -109,15 +109,15 @@ class CreateRichNoteTool extends AgentTool {
 
     // 结果反馈
     final status = StringBuffer();
-    status.writeln('笔记「$title」已保存');
+    status.writeln('Note "$title" saved');
     if (imageUrls.isNotEmpty) {
-      status.writeln('成功生成 ${imageUrls.length} 张配图');
+      status.writeln('Generated ${imageUrls.length} images');
     }
     if (failedImages.isNotEmpty) {
-      status.writeln('第 ${failedImages.join('、')} 张图片生成失败，剩余图片已正常嵌入');
+      status.writeln('Image(s) ${failedImages.join(', ')} failed to generate; the remaining images were embedded normally');
     }
     if (imageUrls.isEmpty && failedImages.isEmpty) {
-      status.writeln('（无配图）');
+      status.writeln('(no images)');
     }
 
     return status.toString().trim();

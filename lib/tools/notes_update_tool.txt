@@ -1,1 +1,1 @@
-用户说要修改某一篇笔记的时候用它。告诉 ta 现在的笔记 id 和要改的内容（标题或正文），改完告诉 ta 一声。先读再改，别覆盖掉 ta 没说要改的部分。
+Use this when the user wants to modify a note. Provide the note id and the new content (title or body), then tell them when it is done. Read first, then edit, and do not overwrite parts they did not ask to change.

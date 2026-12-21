@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 import '../core/studio_roster.dart';
 import '../models/agent.dart';
 import '../widgets/agent_group/agent_group_theme.dart' show filterAgentTools;
+import 'agent_prompt_history.dart';
 import 'storage/app_database.dart';
 import 'storage/cached_repository.dart';
 import 'storage/sqlite_data_source.dart';
@@ -33,7 +34,8 @@ class AgentStorage {
     return _repo.current;
   }
 
-  /// Migration: drop write-state tools from stored agents.
+  /// Migration: drop write-state tools from stored agents, and bring studio
+  /// agents whose prompt the user never edited up to the current persona file.
   Future<void> _migrate(List<Agent> all) async {
     var changed = false;
     for (var i = 0; i < all.length; i++) {
@@ -42,8 +44,24 @@ class AgentStorage {
         all[i] = all[i].copyWith(allowedToolNames: filtered);
         changed = true;
       }
+      final prompt = await _updatedPrompt(all[i]);
+      if (prompt != null) {
+        all[i] = all[i].copyWith(systemPrompt: prompt);
+        changed = true;
+      }
     }
     if (changed) await _repo.saveAll(all);
+  }
+
+  /// The current persona when [a] still holds an older shipped one, else null.
+  static Future<String?> _updatedPrompt(Agent a) async {
+    final spec = StudioRoster.all.where((s) => s.name == a.name).firstOrNull;
+    if (spec == null) return null;
+    final stored = promptFingerprint(a.systemPrompt);
+    if (!shippedPromptFingerprints[spec.key]!.contains(stored)) return null;
+    final current = await _loadPrompt('${spec.key}.md');
+    if (current.isEmpty || promptFingerprint(current) == stored) return null;
+    return current;
   }
 
   /// Seeds the 10 MIMI Studio agents on first launch (prompts come from

@@ -97,14 +97,40 @@ void main() {
     expect(names, isNot(contains(writeTool.name)));
   });
 
-  test('coordinator can still run a non-read-only discoverable tool', () async {
+  test('dispatching coordinator gets discoverable tools without searching', () async {
     final scoped = runner.scopedRegistryForTest(
       agent(coordinator: true),
       dispatchTools: const [],
     );
-    final out = await deferCall(scoped, writeTool.name);
+    expect(scoped.has('tool_search'), isFalse);
+    expect(scoped.has('defer_execute_tool'), isFalse);
+    final r = await scoped.execute(
+      ToolCall(id: '1', name: writeTool.name, arguments: const {}),
+    );
     expect(writeTool.runs, 1);
-    expect(out, 'ran ${writeTool.name}');
+    expect(r.content, 'ran ${writeTool.name}');
+  });
+
+  test('a large discoverable set still goes through tool_search', () async {
+    for (var i = 0; i < 8; i++) {
+      base.registerDiscoverable(_FakeTool('extra_$i', readOnly: true));
+    }
+    final scoped = runner.scopedRegistryForTest(
+      agent(coordinator: true),
+      dispatchTools: const [],
+    );
+    expect(scoped.has('tool_search'), isTrue);
+    expect(await deferCall(scoped, writeTool.name), 'ran ${writeTool.name}');
+  });
+
+  test('tools without their API key are not offered', () {
+    base.register(TavilySearchTool());
+    base.register(_FakeTool('web_fetch', readOnly: true));
+    final scoped = runner.scopedRegistryForTest(
+      agent(coordinator: false, tools: const ['web_fetch', 'tavily_search']),
+    );
+    expect(scoped.has('tavily_search'), isFalse);
+    expect(scoped.has('web_fetch'), isTrue);
   });
 
   test('sub-agent without them in allowed gets neither tool', () {

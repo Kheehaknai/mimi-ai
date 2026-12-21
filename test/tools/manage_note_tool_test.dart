@@ -66,14 +66,14 @@ void main() {
     test('read 找不到 id 时自动回退到 list 并给出提示', () async {
       final tool = NotesReadTool();
       final out = await tool.execute({'note_id': '999'});
-      expect(out, contains('找不到 id 为 "999" 的笔记'));
+      expect(out, contains('no note found with id "999"'));
       expect(out, contains('购物清单')); // 列表里能看到可用 id
     });
 
     test('read 未提供 note_id 时给出提示', () async {
       final tool = NotesReadTool();
       final out = await tool.execute({});
-      expect(out, contains('未提供 note_id'));
+      expect(out, contains('note_id was not provided'));
     });
   });
 }

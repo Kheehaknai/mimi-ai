@@ -21,7 +21,7 @@ class AskUserTool extends AgentTool {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'prompt': {'type': 'string', 'description': '需要询问用户的具体问题'},
+      'prompt': {'type': 'string', 'description': 'The specific question to ask the user'},
     },
     'required': ['prompt'],
   };
@@ -30,10 +30,10 @@ class AskUserTool extends AgentTool {
   Future<String> execute(Map<String, dynamic> args) async {
     final prompt = args['prompt']?.toString() ?? '';
     if (prompt.isEmpty) {
-      return '询问失败：prompt 不能为空';
+      return 'Ask failed: prompt must not be empty';
     }
     if (onAsk == null) {
-      return '询问失败：用户交互通道未配置';
+      return 'Ask failed: the user interaction channel is not configured';
     }
     return await onAsk!(prompt);
   }

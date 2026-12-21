@@ -3,6 +3,6 @@
 
 /// Tool description for `deep_search_tool`.
 const String deepSearchToolDescription = r'''
-当一个简单的搜索结果不够深入时用它。它会自动拆解你的问题，分多个子问题分别搜索，然后汇总出一份比较全面的答案——适合那种需要了解来龙去脉的问题。比单次搜索慢一些，但查得更透彻。
+Use this when a simple search result is not deep enough. It automatically splits your question into several sub-questions, searches each of them, and then combines everything into a fairly complete answer; suited to questions where you need the whole background. Slower than a single search, but more thorough.
 '''
 ;

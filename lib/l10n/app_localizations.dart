@@ -386,6 +386,132 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get settingsLanguage;
 
+  /// No description provided for @officeFlairChat1.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of coffee again'**
+  String get officeFlairChat1;
+
+  /// No description provided for @officeFlairChat2.
+  ///
+  /// In en, this message translates to:
+  /// **'This meeting could be a message'**
+  String get officeFlairChat2;
+
+  /// No description provided for @officeFlairChat3.
+  ///
+  /// In en, this message translates to:
+  /// **'The bug looks cute today'**
+  String get officeFlairChat3;
+
+  /// No description provided for @officeFlairChat4.
+  ///
+  /// In en, this message translates to:
+  /// **'Is it Friday yet?'**
+  String get officeFlairChat4;
+
+  /// No description provided for @officeFlairChat5.
+  ///
+  /// In en, this message translates to:
+  /// **'Who hit refresh again?'**
+  String get officeFlairChat5;
+
+  /// No description provided for @officeFlairChat6.
+  ///
+  /// In en, this message translates to:
+  /// **'Done… I think'**
+  String get officeFlairChat6;
+
+  /// No description provided for @officeTipWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: working on {task}'**
+  String officeTipWorking(String name, String task);
+
+  /// No description provided for @officeTipStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {status}'**
+  String officeTipStatus(String name, String status);
+
+  /// No description provided for @officeTipIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: idle · {doing}'**
+  String officeTipIdle(String name, String doing);
+
+  /// No description provided for @officeTipSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample · {text}'**
+  String officeTipSample(String text);
+
+  /// No description provided for @officeDoSitting.
+  ///
+  /// In en, this message translates to:
+  /// **'resting at the desk'**
+  String get officeDoSitting;
+
+  /// No description provided for @officeDoWalking.
+  ///
+  /// In en, this message translates to:
+  /// **'walking around'**
+  String get officeDoWalking;
+
+  /// No description provided for @officeDoSofa.
+  ///
+  /// In en, this message translates to:
+  /// **'lying on the sofa'**
+  String get officeDoSofa;
+
+  /// No description provided for @officeDoStool.
+  ///
+  /// In en, this message translates to:
+  /// **'sitting on a pouf'**
+  String get officeDoStool;
+
+  /// No description provided for @officeDoCafeOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'ordering coffee'**
+  String get officeDoCafeOrder;
+
+  /// No description provided for @officeDoCafeTable.
+  ///
+  /// In en, this message translates to:
+  /// **'sipping coffee'**
+  String get officeDoCafeTable;
+
+  /// No description provided for @officeDoChat.
+  ///
+  /// In en, this message translates to:
+  /// **'chatting'**
+  String get officeDoChat;
+
+  /// No description provided for @officeDoCarrying.
+  ///
+  /// In en, this message translates to:
+  /// **'carrying a task over'**
+  String get officeDoCarrying;
+
+  /// No description provided for @officeWaitingTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the team'**
+  String get officeWaitingTeam;
+
+  /// No description provided for @officeTipWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: waiting for the team'**
+  String officeTipWaiting(String name);
+
+  /// No description provided for @officeTipWaitingRework.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: waiting for the team · sent back #{round}'**
+  String officeTipWaitingRework(String name, int round);
+
   /// No description provided for @settingsLanguageSubtitle.
   ///
   /// In en, this message translates to:
@@ -499,6 +625,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Waiting for quota, retrying in {seconds}s (attempt {attempt}/{max})'**
   String rateLimitWaiting(int seconds, int attempt, int max);
+
+  /// No description provided for @rateLimitQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Pacing requests to stay within the per-minute limit, sending in {seconds}s'**
+  String rateLimitQueued(int seconds);
 
   /// No description provided for @rateLimitFailed.
   ///
@@ -2777,7 +2909,7 @@ abstract class AppLocalizations {
   /// No description provided for @ackMediaCredit.
   ///
   /// In en, this message translates to:
-  /// **'Image and video generation in this project is powered by large models made freely available by Agnes AI.'**
+  /// **'The optional image and video generation tools of the original project use models made freely available by Agnes AI (this MIMI AI build does not enable them).'**
   String get ackMediaCredit;
 
   /// No description provided for @ackThanks.
@@ -3482,6 +3614,12 @@ abstract class AppLocalizations {
   /// **'Choose a provider and enter an API key'**
   String get onboardingBackendHint;
 
+  /// No description provided for @onboardingKeyNotNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'(not needed)'**
+  String get onboardingKeyNotNeeded;
+
   /// No description provided for @onboardingFinish.
   ///
   /// In en, this message translates to:
@@ -4069,6 +4207,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chats'**
   String get navChats;
+
+  /// No description provided for @toolDeepSearchStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep search started: {query}'**
+  String toolDeepSearchStart(String query);
+
+  /// No description provided for @toolDeepSearchRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round} · searching \"{query}\"'**
+  String toolDeepSearchRound(int round, String query);
+
+  /// No description provided for @toolDeepSearchSynthesizing.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing the answer…'**
+  String get toolDeepSearchSynthesizing;
+
+  /// No description provided for @toolDeepSearchDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep search complete'**
+  String get toolDeepSearchDone;
 }
 
 class _AppLocalizationsDelegate

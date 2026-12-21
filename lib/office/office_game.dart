@@ -17,6 +17,8 @@ import 'office_palette.dart';
 import 'office_paths.dart';
 import 'office_snapshot.dart';
 import 'office_strings.dart';
+import 'office_flair.dart';
+import 'office_tip.dart';
 import 'pixel_sprites.dart' show drawBubble;
 
 /// Flame game that draws the office picture and the team on top of it.
@@ -40,6 +42,14 @@ class OfficeGame extends FlameGame {
   /// Animation clock; tests may fix it.
   double clock = 0;
   final bool animate;
+
+  /// Decorative effects (sleeping Z, chat lines, coffee, steam); see
+  /// [kOfficeFlair]. Tests may switch it.
+  bool flair = kOfficeFlair;
+
+  /// Roster key whose status tip is shown (press-and-hold / hover); one at a
+  /// time. Set by the widget that owns the gestures.
+  String? tipKey;
 
   /// Decoded `office_bg.webp`; null draws a plain background only.
   Image? background;
@@ -106,7 +116,7 @@ class OfficeGame extends FlameGame {
   ///  * error – shakes sideways
   ///  * timeout – slumped over the desk, not moving
   ///  * cancelled – droops slightly and stays still (also drawn desaturated)
-  ///  * unknown – only slow breathing
+  ///  * unknown (null) – same as idle: no "?" bubble, normal resting life
   static ({double dx, double dy, double rot, double sy}) seatedMotion(
     AgentStatus? status, {
     required double t,
@@ -138,9 +148,7 @@ class OfficeGame extends FlameGame {
           dy = -math.sin(p * math.pi) * w * 0.03;
           rot = math.sin(p * math.pi) * 0.05;
         }
-      case null:
-        sy = 1 + 0.008 * math.sin(t * 1.2);
-      default: // idle
+      default: // idle, and unknown (no task yet) which rests the same way
         sy = 1 + 0.012 * math.sin(t * 1.8);
         final period = 7 + (seed % 3);
         final phase = t % period;
@@ -154,6 +162,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
   /// Laid-out tag texts, reused every frame (text layout is the costliest part
   /// of drawing a tag). Cleared when it grows, e.g. during a long pinch zoom.
   final Map<String, TextPainter> _tagText = {};
+  final FlairBudget _flairBudget = FlairBudget();
 
   TextPainter _tagPainter(String text, double size, Color c, bool bold) {
     final key = '$text|${size.toStringAsFixed(2)}|${c.toARGB32()}|$bold|${game.fontFamily}';
@@ -181,10 +190,11 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
   void render(Canvas canvas) {
     final g = game;
     final vp = g.viewport;
+    _flairBudget.used = 0;
     final origin = vp.toScreen(Offset.zero);
     final running = <String, String>{
       for (final t in g.snapshot.tasks)
-        if (t.state == TaskState.running) t.agentName: t.brief,
+        if (t.state == TaskState.running) t.agentName: t.displayBrief,
     };
     final seated = [
       for (final s in OfficeLayout.seats)
@@ -231,6 +241,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     for (final seat in OfficeLayout.seats) {
       _paintSeatOverlay(canvas, vp, seat, running);
     }
+    _paintTip(canvas, vp);
   }
 
   StudioAgentSpec _spec(SeatSpec seat) =>
@@ -438,7 +449,9 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     final g = game;
     final spec = _spec(seat);
     final status = g.snapshot.statusByKey[spec.key];
-    if (status == AgentStatus.idle && !g.crowd.isChatting(spec.key)) return null;
+    if ((status == null || status == AgentStatus.idle) && !g.crowd.isChatting(spec.key)) {
+      return null;
+    }
     final top = vp.toScreen(_headTopImg(seat));
     final cell = 3.0 + 0.6 * math.min(vp.zoom, 3);
     return Rect.fromLTWH(top.dx - cell * 3.5, top.dy - cell * 7 - 2, cell * 7, cell * 7);
@@ -466,7 +479,10 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
     // Bubble above the head (not for idle).
     // A chat shows only grey "..." (a picture of talking, never text).
     final chatting = g.crowd.isChatting(spec.key);
-    if (chatting) {
+    final line = chatting && g.flair ? _chatLine(spec.key) : null;
+    if (line != null && _flairBudget.take()) {
+      _paintChatLine(canvas, top, line);
+    } else if (chatting) {
       final cell = 3.0 + 0.6 * math.min(vp.zoom, 3);
       drawBubble(
         canvas,
@@ -476,7 +492,7 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
         color: OfficePalette.chatBubble,
         phase: g.animate ? (g.clock * 1.5).floor() % 4 : 3,
       );
-    } else if (status != AgentStatus.idle) {
+    } else if (status != null && status != AgentStatus.idle) {
       // Bubbles keep a readable size but grow a little with the zoom.
       final cell = 3.0 + 0.6 * math.min(vp.zoom, 3);
       final phase = g.animate ? (g.clock * 2).floor() % 4 : 3;
@@ -489,6 +505,8 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
         phase: phase,
       );
     }
+
+    if (g.flair) _paintFlair(canvas, vp, seat, actor, top);
 
     final carrying = actor.mode == ActorMode.delivering ||
         actor.mode == ActorMode.handingOver ||
@@ -513,6 +531,129 @@ class _OfficeScene extends Component with HasGameReference<OfficeGame> {
             textColor: OfficePalette.briefTagText,
             size: 9);
       }
+    }
+  }
+
+  TextPainter? _tipPainter;
+  String? _tipPainterKey;
+
+  /// Floating status tip that follows the pressed agent. Kept clear of the
+  /// zoom buttons and the "command the team" button (bottom-right corner).
+  void _paintTip(Canvas canvas, OfficeViewport vp) {
+    final g = game;
+    final key = g.tipKey;
+    if (key == null) return;
+    final seat = OfficeLayout.seats.where((s) => s.agent == key).firstOrNull;
+    if (seat == null) return;
+    final spec = _spec(seat);
+    final text = officeTipText(
+      s: g.strings,
+      snapshot: g.snapshot,
+      spec: spec,
+      actor: g.crowd.actor(seat.agent),
+    );
+    final width = g.size.x, height = g.size.y;
+    final maxW = math.max(80.0, width - 24 - 14);
+    final cacheKey = '$text|$maxW|${g.fontFamily}';
+    var tp = _tipPainter;
+    if (_tipPainterKey != cacheKey || tp == null) {
+      tp = TextPainter(
+        text: TextSpan(text: text, style: _style(11, OfficePalette.briefTagText, bold: true)),
+        textDirection: TextDirection.ltr,
+        maxLines: 2,
+        ellipsis: '…',
+      )..layout(maxWidth: maxW);
+      _tipPainter = tp;
+      _tipPainterKey = cacheKey;
+    }
+    final w = tp.width + 14, h = tp.height + 10;
+    final head = vp.toScreen(_headTopImg(seat));
+    var rect = Rect.fromLTWH(head.dx - w / 2, head.dy - h - 34, w, h);
+    rect = rect.shift(Offset(
+      math.max(8 - rect.left, 0) + math.min(width - 8 - rect.right, 0),
+      math.max(8 - rect.top, 0),
+    ));
+    // keep clear of the bottom-right buttons (zoom column + command button)
+    final avoid = Rect.fromLTRB(width - 190, height - 280, width, height);
+    if (rect.overlaps(avoid)) {
+      final left = avoid.left - 6 - w;
+      rect = left >= 8
+          ? Rect.fromLTWH(left, rect.top, w, h)
+          : Rect.fromLTWH(rect.left, avoid.top - 6 - h, w, h);
+    }
+    final r = RRect.fromRectAndRadius(rect, const Radius.circular(10));
+    canvas.drawRRect(r.shift(const Offset(0, 1.5)), Paint()..color = const Color(0x33000000));
+    canvas.drawRRect(r, Paint()..color = OfficePalette.bubbleFill);
+    canvas.drawRRect(
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..color = OfficePalette.agent(g.snapshot.statusByKey[key]),
+    );
+    tp.paint(canvas, Offset(rect.left + 7, rect.top + 5));
+  }
+
+  /// The decorative line [key] "says" right now, or null while the partner
+  /// is the one speaking (then [key] shows the grey "..." bubble). Simulation
+  /// only: the line comes from the ARB list and is picked by the clock.
+  String? _chatLine(String key) {
+    final g = game;
+    final partner = g.crowd.chatPartner(key);
+    if (partner == null) return null;
+    final slot = (g.clock / kFlairChatSlot).floor();
+    if (!flairIsSpeaker(key, partner, slot)) return null;
+    final lines = g.strings.flairChatLines;
+    final pair = key.compareTo(partner) < 0 ? '$key$partner' : '$partner$key';
+    return lines[flairChatLine(pair, slot) % lines.length];
+  }
+
+  void _paintChatLine(Canvas canvas, Offset top, String text) {
+    final tp = _tagPainter(text, 10, OfficePalette.briefTagText, false);
+    final w = tp.width + 12, h = 18.0;
+    final rect = Rect.fromLTWH(top.dx - w / 2, top.dy - h - 10, w, h);
+    final r = RRect.fromRectAndRadius(rect, const Radius.circular(9));
+    final tail = Path()
+      ..moveTo(top.dx - 3, rect.bottom - 0.5)
+      ..lineTo(top.dx, rect.bottom + 5)
+      ..lineTo(top.dx + 3, rect.bottom - 0.5)
+      ..close();
+    canvas.drawRRect(r, Paint()..color = OfficePalette.bubbleFill);
+    canvas.drawPath(tail, Paint()..color = OfficePalette.bubbleFill);
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..color = OfficePalette.chatBubble;
+    canvas.drawRRect(r, ring);
+    canvas.drawPath(tail, ring);
+    tp.paint(canvas, Offset(rect.left + 6, rect.top + 3));
+  }
+
+  /// Sleeping Z over the sofa, coffee cup while ordering, steam while sipping.
+  void _paintFlair(
+    Canvas canvas,
+    OfficeViewport vp,
+    SeatSpec seat,
+    OfficeActor actor,
+    Offset top,
+  ) {
+    if (actor.mode != ActorMode.atSpot) return;
+    final g = game;
+    final px = 2.2 + 0.5 * math.min(vp.zoom, 3);
+    switch (actor.activity) {
+      case ActivityKind.sofa:
+        if (_flairBudget.take()) paintSleepZ(canvas, top, g.clock + _offset(seat), px * 1.5);
+      case ActivityKind.cafeOrder:
+        if (_flairBudget.take()) paintCoffeeBubble(canvas, top, px * 1.4);
+      case ActivityKind.cafeTable:
+        if (_flairBudget.take()) {
+          final w = seat.sizePx * vp.scale;
+          final side = actor.facingLeft ? -1.0 : 1.0;
+          final cup = vp.toScreen(actor.pos).translate(side * w * 0.3, -w * 0.45);
+          paintSteam(canvas, cup, g.clock + _offset(seat), px);
+        }
+      default:
+        break;
     }
   }
 

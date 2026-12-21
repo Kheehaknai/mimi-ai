@@ -34,6 +34,21 @@ class TaskRecord {
   /// Only on QA tasks: what QA decided. Null = no clear verdict.
   final QaVerdict? verdict;
 
+  /// The user's own request that started this delegation (as typed). Used to
+  /// show a short readable title when [brief] (written by the coordinator for
+  /// the agent) is in a language the user did not use.
+  final String? userRequest;
+
+  /// Short title for lists: [brief], unless the brief has no Thai letters and
+  /// the user's request is known — then the shortened user request, so a Thai
+  /// user does not see an English instruction to the agent.
+  String get displayBrief {
+    final req = userRequest?.replaceAll(RegExp(r'\s+'), ' ').trim() ?? '';
+    final hasThai = RegExp('[\u0E00-\u0E7F]').hasMatch(brief);
+    if (hasThai || req.isEmpty) return brief;
+    return req.length > 60 ? '${req.substring(0, 60)}…' : req;
+  }
+
   const TaskRecord({
     required this.id,
     required this.groupId,
@@ -48,6 +63,7 @@ class TaskRecord {
     this.attempt = 1,
     this.requests,
     this.verdict,
+    this.userRequest,
   });
 
   TaskRecord copyWith({
@@ -71,6 +87,7 @@ class TaskRecord {
     attempt: attempt,
     requests: requests ?? this.requests,
     verdict: verdict ?? this.verdict,
+    userRequest: userRequest,
   );
 }
 
@@ -167,6 +184,7 @@ class AgentActivityHub extends ChangeNotifier {
     required String agentName,
     required String brief,
     int attempt = 1,
+    String? userRequest,
   }) {
     final now = DateTime.now();
     _requestsAtStart[id] = AiHttpClient.requestCount.value;
@@ -181,6 +199,7 @@ class AgentActivityHub extends ChangeNotifier {
         createdAt: now,
         startedAt: now,
         attempt: attempt,
+        userRequest: userRequest,
       ),
     );
     if (_tasks.length > maxTasks) _tasks.removeAt(0);

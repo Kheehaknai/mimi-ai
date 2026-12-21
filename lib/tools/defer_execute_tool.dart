@@ -23,9 +23,9 @@ class DeferExecuteTool extends AgentTool {
     'properties': {
       'tool_name': {
         'type': 'string',
-        'description': '目标工具名称（tool_search 返回的 name）',
+        'description': 'Target tool name (the name returned by tool_search)',
       },
-      'arguments': {'type': 'object', 'description': '目标工具所需的参数对象'},
+      'arguments': {'type': 'object', 'description': 'Arguments object required by the target tool'},
     },
     'required': ['tool_name', 'arguments'],
   };
@@ -34,10 +34,10 @@ class DeferExecuteTool extends AgentTool {
   Future<String> execute(Map<String, dynamic> args) async {
     final name = args['tool_name'] as String?;
     if (name == null || name.isEmpty) {
-      return '错误: 请提供 tool_name';
+      return 'Error: please provide tool_name';
     }
     if (!registry.isDiscoverable(name)) {
-      return '错误: "$name" 不是可延迟调用的工具（请检查是否已通过 tool_search 发现，或该工具是否需要预加载直接调用）';
+      return 'Error: "$name" is not a deferrable tool (check that it was discovered via tool_search, or whether it must be preloaded and called directly)';
     }
 
     final arguments =

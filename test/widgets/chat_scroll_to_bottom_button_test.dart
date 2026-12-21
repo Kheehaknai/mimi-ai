@@ -39,5 +39,16 @@ void main() {
       await tester.tap(find.byType(ChatScrollToBottomButton));
       expect(tapped, isTrue);
     });
+
+    testWidgets('switching between the circle and the pill does not throw',
+        (tester) async {
+      for (final unread in [0, 2, 0]) {
+        await tester.pumpWidget(
+            _wrap(ChatScrollToBottomButton(unread: unread, onTap: () {})));
+        await tester.pump(const Duration(milliseconds: 60));
+        expect(tester.takeException(), isNull);
+      }
+      await tester.pumpAndSettle();
+    });
   });
 }

@@ -23,6 +23,9 @@ cd video
 |---|---|
 | `render.ps1 -Template <ชื่อ> -Data <ไฟล์.json> [-Output <mp4>] [-ValidateOnly]` | เรนเดอร์ 1 คลิป; `-ValidateOnly` ตรวจข้อมูลอย่างเดียว |
 | `make-demo-clips.ps1 [-OutDir <โฟลเดอร์>]` | เรนเดอร์ทั้ง 3 template จากไฟล์ตัวอย่างในคำสั่งเดียว ทีละคลิป รอ RAM ว่าง >= 2.5 GB ก่อนเริ่ม หยุดถ้า < 0.8 GB แสดงตารางเวลา (ผลลัพธ์ใน `video\out\demo\`) |
+| `render-from-json.ps1 <ไฟล์.json>` | รับ JSON จาก agent เดาชนิด template เอง ตรวจข้อมูล แล้วเรนเดอร์เป็น MP4 พร้อมสรุปผลภาษาไทย |
+| `compose-presentation.ps1 -Screen <คลิปอัดหน้าจอ> [-Srt ..] [-Narration ..]` | ต่อไตเติ้ลเปิด + คลิปอัดหน้าจอ + ไตเติ้ลปิด เบิร์นซับ .srt ใส่เสียงบรรยาย ออก 1080p (ดู `PRESENTATION-HOWTO.md`) |
+| `report-to-pdf.ps1 [-Md <report.md>] [-Output <pdf>]` | แปลงรายงาน Markdown (`Change Planning\report\MIMI_AI_report.md`) เป็น PDF ด้วย Chrome headless + ฟอนต์ Sarabun ใช้ `tools\md-to-pdf.mjs` ไม่ต้องติดตั้งเพิ่ม |
 
 สำหรับ agent/เลน A/ผู้ใช้: ดู [AGENT-HANDOFF.md](AGENT-HANDOFF.md)
 
