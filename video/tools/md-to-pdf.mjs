@@ -259,9 +259,9 @@ const cssBase = `
 html { font-family: Sarabun, sans-serif; font-size: 14pt; line-height: 1.55; color: #111; }
 body { margin: 0; }
 h1 { font-size: 22pt; text-align: center; page-break-before: always; margin: 0 0 14pt; break-after: avoid-page; }
-h2 { font-size: 17pt; margin: 18pt 0 6pt; break-after: avoid-page; break-inside: avoid; }
-h3 { font-size: 15pt; margin: 14pt 0 4pt; break-after: avoid-page; break-inside: avoid; }
-h4, h5, h6 { font-size: 14pt; margin: 10pt 0 3pt; break-after: avoid-page; break-inside: avoid; }
+h2 { font-size: 17pt; margin: 18pt 0 6pt; page-break-after: avoid; }
+h3 { font-size: 15pt; margin: 14pt 0 4pt; page-break-after: avoid; }
+h4, h5, h6 { font-size: 14pt; margin: 10pt 0 3pt; page-break-after: avoid; }
 p { margin: 0 0 8pt; orphans: 2; widows: 2; }
 p.fig { border: 1px dashed #8B5E34; background: #F6F6F1; padding: 6pt 8pt; font-size: 12pt; color: #582F0E; }
 ul, ol { margin: 0 0 8pt; padding-left: 22pt; }
@@ -315,13 +315,13 @@ body > div:first-child { padding-top: 45mm; }
 `;
 // Chrome พิมพ์ปลายวรรณยุกต์ของบรรทัดแรกหน้าถัดไปทะลักลงขอบล่างของหน้าก่อน -> ปิดแถบขอบล่างด้วยแถบขาวที่วนซ้ำทุกหน้า (position: fixed)
 const bottomMm = compact ? 22 : 25;
-const cssMask = `.pagemask { position: fixed; left: -40mm; right: -40mm; bottom: -${bottomMm}mm; height: ${bottomMm + 1.1}mm; background: #fff; z-index: 99999; }`;
+const cssMask = `p, li, h2, h3, h4 { overflow: clip; overflow-clip-margin: 0px; }`;
 const css = cssBase + (compact ? cssCompact : "") + cssMask;
 const md = fs.readFileSync(inFile, "utf8");
 
 const htmlPath = path.resolve(outFile).replace(/\.pdf$/i, "") + ".html";
 fs.mkdirSync(path.dirname(path.resolve(outFile)), { recursive: true });
-const wrap = (body) => `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>รายงาน MIMI AI</title><style>${css}</style></head><body><div class="pagemask"></div>${body}</body></html>`;
+const wrap = (body) => `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>รายงาน MIMI AI</title><style>${css}</style></head><body>${body}</body></html>`;
 
 // ---------- Chrome ----------
 function findChrome() {

@@ -606,6 +606,7 @@
   "vendorAddButton": "เพิ่มผู้ให้บริการ",
   "commonAdd": "เพิ่ม",
   "systemGroupLeft": "{name} ออกจากกลุ่ม",
+  "chatLinkImageFailed": "โหลดรูปจากลิงก์ไม่สำเร็จ ส่งเป็นข้อความอย่างเดียวแทน",
   "systemNoNetwork": "ไม่มีอินเทอร์เน็ต ตรวจสอบแล้วลองใหม่",
   "systemConfigureBackendFirst": "ตั้งค่า AI ในเมนูตั้งค่าก่อน",
   "systemAgentNoBackend": "{name} ยังไม่มี AI ที่ใช้ได้",

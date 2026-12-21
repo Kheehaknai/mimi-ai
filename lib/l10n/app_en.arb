@@ -1074,6 +1074,7 @@
       }
     }
   },
+  "chatLinkImageFailed": "Couldn't load the image from the link. Sending your message as text only.",
   "systemNoNetwork": "No internet connection. Check it and try again",
   "systemConfigureBackendFirst": "Set up AI in Settings first",
   "systemAgentNoBackend": "{name} has no AI backend available",

@@ -18,6 +18,7 @@ import '../services/chat_stream_event.dart';
 import '../services/connectivity_service.dart';
 import '../services/context_doc_service.dart';
 import '../services/history_manager.dart';
+import '../services/image_url_fetcher.dart';
 import '../services/log_service.dart';
 import '../services/notification_service.dart';
 import '../services/typewriter_buffer.dart';
@@ -405,6 +406,23 @@ class ChatController extends ChangeNotifier {
     String? attachmentBase64 = encoded.base64;
     String? attachmentName = encoded.name;
 
+    // Link to an image in the text (no picked attachment): download and attach it.
+    var linkedImage = false;
+    String? linkNotice;
+    if (attachmentBase64 == null && _pendingAttachmentType.isEmpty) {
+      final url = extractImageUrl(trimmed);
+      if (url != null) {
+        final img = await fetchLinkedImage(url);
+        if (img != null) {
+          attachmentBase64 = img.base64;
+          attachmentName = img.name;
+          linkedImage = true;
+        } else {
+          linkNotice = currentL10n().chatLinkImageFailed;
+        }
+      }
+    }
+
     final contextDocs = getIt<ContextDocService>();
     await contextDocs.loadAll();
 
@@ -418,6 +436,9 @@ class ChatController extends ChangeNotifier {
     }
     final isFirstMeeting = contextDocs.isFirstMeeting;
 
+    if (linkNotice != null) {
+      _appendMessage(ChatMessage(text: linkNotice, isUser: false));
+    }
     _appendMessage(
       ChatMessage(
         text: displayText,
@@ -431,7 +452,7 @@ class ChatController extends ChangeNotifier {
     _appendMessage(ChatMessage(text: '', isUser: false, isStreaming: true));
 
     final pendingFile = _pendingAttachment;
-    final pendingType = _pendingAttachmentType;
+    final pendingType = linkedImage ? 'image' : _pendingAttachmentType;
     _pendingAttachment = null;
     _pendingAttachmentType = '';
 

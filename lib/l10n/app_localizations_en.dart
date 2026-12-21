@@ -2014,6 +2014,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get chatLinkImageFailed =>
+      'Couldn\'t load the image from the link. Sending your message as text only.';
+
+  @override
   String get systemNoNetwork =>
       'No internet connection. Check it and try again';
 
