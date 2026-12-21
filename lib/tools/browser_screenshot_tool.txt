@@ -1,1 +1,1 @@
-对当前浏览器页面截图，并把图片直接发到对话里（大模型可见）。无参数。截图后会自动在对话气泡中显示该图片，可用于"看看这个页面长什么样""截图给我看"等场景。若只想读取页面文字，用 browser_get_text 更省 token。
+Take a screenshot of the current browser page and send the image straight into the conversation (visible to the model). No parameters. The image is shown automatically in the chat bubble, useful for "show me what this page looks like" or "send me a screenshot". If you only need the page text, browser_get_text saves more tokens.

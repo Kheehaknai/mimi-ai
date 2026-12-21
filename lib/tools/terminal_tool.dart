@@ -21,21 +21,21 @@ class TerminalRunTool extends TerminalBaseTool {
   String get name => 'terminal_run';
   @override
   String get description =>
-      '在终端沙箱（Android 用户态 PRoot + 内置 Ubuntu）中执行一条 shell 命令，'
-      '返回标准输出、退出码与状态（state 为 OK/TIMEOUT/EXECUTION_ERROR 等）。'
-      '适用于在隔离环境跑脚本、调用 linux 命令、编译/运行程序、读写沙箱内文件等。'
-      '命令为一次性无头执行，不保留上一条命令的 cd 目录或环境变量。';
+      'Run one shell command in the terminal sandbox (Android user-space PRoot + bundled Ubuntu), '
+      'returning stdout, exit code and state (state is OK/TIMEOUT/EXECUTION_ERROR etc.). '
+      'Useful for running scripts, calling Linux commands, compiling/running programs and reading/writing files inside the sandbox. '
+      'Each command runs once and headless; the cd directory and environment variables of the previous command are not kept.';
   @override
   Map<String, dynamic> get parameters => {
         'type': 'object',
         'properties': {
           'command': {
             'type': 'string',
-            'description': '要执行的 shell 命令，例如 "ls -la /workspace" 或 "python3 --version"',
+            'description': 'Shell command to run, e.g. "ls -la /workspace" or "python3 --version"',
           },
           'timeoutMs': {
             'type': 'integer',
-            'description': '超时毫秒数，默认 30000（30 秒），长任务可调大',
+            'description': 'Timeout in milliseconds, default 30000 (30 s); raise it for long tasks',
           },
         },
         'required': ['command'],
@@ -43,20 +43,20 @@ class TerminalRunTool extends TerminalBaseTool {
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     final command = (args['command'] as String?)?.trim() ?? '';
-    if (command.isEmpty) return '错误：command 为空';
+    if (command.isEmpty) return 'Error: command is empty';
     final timeoutMs = (args['timeoutMs'] as int?) ?? 30000;
     try {
       final r = await channel.exec(command, timeoutMs: timeoutMs);
       final buf = StringBuffer();
-      buf.writeln('状态: ${r.state}  退出码: ${r.exitCode}');
-      if (r.error.isNotEmpty) buf.writeln('错误: ${r.error}');
-      buf.writeln('---- 输出 ----');
+      buf.writeln('State: ${r.state}  Exit code: ${r.exitCode}');
+      if (r.error.isNotEmpty) buf.writeln('Error: ${r.error}');
+      buf.writeln('---- Output ----');
       final out = r.output.trim();
-      buf.write(out.isEmpty ? '(无输出)' : out);
+      buf.write(out.isEmpty ? '(no output)' : out);
       return buf.toString();
     } on TerminalException catch (e) {
       log.e('Terminal', e.message, e.cause);
-      return '终端执行失败：${e.message}';
+      return 'Terminal execution failed: ${e.message}';
     }
   }
 }
@@ -69,7 +69,7 @@ class TerminalStatusTool extends TerminalBaseTool {
   @override
   bool get readOnly => true;
   @override
-  String get description => '检查终端沙箱环境是否已就绪（PRoot + Ubuntu 初始化是否完成）。只读，可随时调用。';
+  String get description => 'Check whether the terminal sandbox is ready (whether PRoot + Ubuntu initialisation has finished). Read-only; can be called at any time.';
   @override
   Map<String, dynamic> get parameters => const {
         'type': 'object',
@@ -80,12 +80,12 @@ class TerminalStatusTool extends TerminalBaseTool {
   Future<String> execute(Map<String, dynamic> args) async {
     try {
       final res = await channel.ensureReady();
-      if (res.ready) return '终端沙箱已就绪';
-      final diag = res.diag.isNotEmpty ? '\n诊断: ${res.diag}' : '';
-      return '终端沙箱未就绪$diag';
+      if (res.ready) return 'Terminal sandbox is ready';
+      final diag = res.diag.isNotEmpty ? '\nDiagnostics: ${res.diag}' : '';
+      return 'Terminal sandbox is not ready$diag';
     } on TerminalException catch (e) {
       log.e('Terminal', e.message, e.cause);
-      return '终端沙箱不可用：${e.message}';
+      return 'Terminal sandbox unavailable: ${e.message}';
     }
   }
 }

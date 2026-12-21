@@ -1,1 +1,1 @@
-用户跟你说了一段需求，你需要找到最匹配的 Skill 时用它。它会根据关键词和语义匹配出最合适的 Skill。拿到结果后再用 skill_read 细看。
+Use this when the user states a need and you must find the best-matching Skill. It matches the most suitable Skill by keywords and meaning. Then use skill_read to look at it in detail.

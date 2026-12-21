@@ -1,1 +1,1 @@
-用户让你生成一段短视频的时候用它。需要给出视频内容的描述。生成需要一点点时间，完成后会给用户播放预览。
+Use this when the user asks you to generate a short video. Provide a description of the video content. Generation takes a little while; once done, the user gets a playable preview.

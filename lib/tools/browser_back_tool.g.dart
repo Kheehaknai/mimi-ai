@@ -3,6 +3,6 @@
 
 /// Tool description for `browser_back_tool`.
 const String browserBackToolDescription = r'''
-浏览器后退到上一页。
+Go back to the previous page in the browser.
 '''
 ;

@@ -68,14 +68,14 @@ void main() {
       final fake = _FakeBrowserChannel();
       final tool = BrowserGotoTool(fake);
       final r = await tool.execute({'url': 'https://example.com'});
-      expect(r, contains('已导航到'));
+      expect(r, contains('Navigated to'));
       expect(fake.lastLoadedUrl, 'https://example.com');
     });
 
     test('空 url 返回错误', () async {
       final tool = BrowserGotoTool(_FakeBrowserChannel());
       final r = await tool.execute({'url': '   '});
-      expect(r, contains('url 为空'));
+      expect(r, contains('url is empty'));
     });
 
     test('导航失败记录 E 级日志并返回错误', () async {
@@ -87,7 +87,7 @@ void main() {
       final fake = _FakeBrowserChannel()..failLoad = true;
       final tool = BrowserGotoTool(fake);
       final r = await tool.execute({'url': 'https://bad.com'});
-      expect(r, contains('浏览器导航失败'));
+      expect(r, contains('Browser navigation failed'));
       expect(
         lines.any((l) => l.contains('[E]') && l.contains('[Browser]')),
         isTrue,
@@ -100,7 +100,7 @@ void main() {
     test('正常快照格式化元素', () async {
       final tool = BrowserSnapshotTool(_FakeBrowserChannel());
       final r = await tool.execute({});
-      expect(r, contains('页面元素（1，优先操作 visible 且非 disabled 的）'));
+      expect(r, contains('Page elements (1, prefer visible and non-disabled ones)'));
       expect(r, contains('[1] A'));
     });
 
@@ -113,7 +113,7 @@ void main() {
       final fake = _FakeBrowserChannel()..failSnapshot = true;
       final tool = BrowserSnapshotTool(fake);
       final r = await tool.execute({});
-      expect(r, contains('浏览器快照失败'));
+      expect(r, contains('Browser snapshot failed'));
       expect(
         lines.any((l) => l.contains('[E]') && l.contains('[Browser]')),
         isTrue,
@@ -174,8 +174,8 @@ void main() {
       final fake = _FakeBrowserChannel();
       final tool = BrowserScreenshotTool(fake);
       final r = await tool.execute({});
-      expect(r, contains('浏览器截图已生成'));
-      expect(r, contains('![浏览器截图](file://'));
+      expect(r, contains('Browser screenshot created'));
+      expect(r, contains('![Browser screenshot](file://'));
 
       final m = RegExp(r'file://([^)\s]+)').firstMatch(r);
       expect(m, isNotNull);
@@ -190,7 +190,7 @@ void main() {
       final fake = _FakeBrowserChannel()..screenshotValue = '';
       final tool = BrowserScreenshotTool(fake);
       final r = await tool.execute({});
-      expect(r, contains('截图失败'));
+      expect(r, contains('creenshot failed'));
     });
 
     test('截图失败记录 E 级日志并返回错误', () async {
@@ -203,7 +203,7 @@ void main() {
       final fake = _FakeBrowserChannel()..failScreenshot = true;
       final tool = BrowserScreenshotTool(fake);
       final r = await tool.execute({});
-      expect(r, contains('截图失败'));
+      expect(r, contains('creenshot failed'));
       expect(
         lines.any((l) => l.contains('[E]') && l.contains('[Browser]')),
         isTrue,

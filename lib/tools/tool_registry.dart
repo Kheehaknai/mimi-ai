@@ -112,7 +112,7 @@ class ToolRegistry {
     final count = (_callCounts[toolName] ?? 0) + 1;
     _callCounts[toolName] = count;
     if (count > maxConsecutiveCalls) {
-      return '你已经连续调用 $toolName 工具 $count 次。请基于已有信息回答，不要继续调用同一工具。';
+      return 'You have called the $toolName tool $count times in a row. Answer from the information you already have and do not call the same tool again.';
     }
     return null;
   }
@@ -121,8 +121,8 @@ class ToolRegistry {
   String? checkFrequencyWarning(String toolName) {
     final count = _callCounts[toolName] ?? 0;
     if (count > 0 && count >= maxConsecutiveCalls - 2 && count <= maxConsecutiveCalls) {
-      return '⚠️ 你已经连续调用 $toolName 工具 $count 次（上限 $maxConsecutiveCalls 次）。'
-          '请在 $maxConsecutiveCalls 次内完成当前子任务，不要继续调用同一工具。';
+      return '⚠️ You have called the $toolName tool $count times in a row (limit $maxConsecutiveCalls). '
+          'Finish the current subtask within $maxConsecutiveCalls calls and do not call the same tool again.';
     }
     return null;
   }
@@ -133,7 +133,7 @@ class ToolRegistry {
     if (tool == null) {
       return ToolResult.failure(
         toolName: toolCall.name,
-        content: '工具 "${toolCall.name}" 不存在',
+        content: 'Tool "${toolCall.name}" not found',
         toolCallId: toolCall.id,
       );
     }
@@ -164,7 +164,7 @@ class ToolRegistry {
     for (final h in _hooks) {
       h.onToolExecutionStarted(tool);
     }
-    ToolProgressBus.instance.update(toolCall.name, 0.0, message: '执行中');
+    ToolProgressBus.instance.update(toolCall.name, 0.0, message: 'Running');
     try {
       final result = await tool.execute(toolCall.arguments);
       final warning = checkFrequencyWarning(toolCall.name);
@@ -178,7 +178,7 @@ class ToolRegistry {
       for (final h in _hooks) {
         h.onToolExecutionResult(tool, tr);
       }
-      ToolProgressBus.instance.update(toolCall.name, 1.0, message: '完成');
+      ToolProgressBus.instance.update(toolCall.name, 1.0, message: 'Done');
       return tr;
     } catch (e) {
       for (final h in _hooks) {
@@ -186,7 +186,7 @@ class ToolRegistry {
       }
       return ToolResult.failure(
         toolName: toolCall.name,
-        content: '执行失败: $e',
+        content: 'Execution failed: $e',
         toolCallId: toolCall.id,
       );
     } finally {

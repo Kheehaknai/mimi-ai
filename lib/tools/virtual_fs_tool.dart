@@ -26,7 +26,7 @@ abstract class _VirtualFSBase extends AgentTool {
 
   Future<String> ls(String path) async {
     final nodes = await _fs.ls(path);
-    if (nodes.isEmpty) return '目录为空。';
+    if (nodes.isEmpty) return 'The directory is empty.';
     final buffer = StringBuffer('【$path】\n');
     for (final node in nodes) {
       buffer.writeln(
@@ -38,29 +38,29 @@ abstract class _VirtualFSBase extends AgentTool {
 
   Future<String> read(String path) async {
     final content = await _fs.read(path);
-    if (content.trim().isEmpty) return '【$path】文件为空。';
+    if (content.trim().isEmpty) return '[$path] The file is empty.';
     return '【$path】\n$content';
   }
 
   Future<String> write(String path, String content) async {
     await _fs.write(path, content);
-    return '已写入 $path（${content.length} 字符）';
+    return 'Wrote $path (${content.length} characters)';
   }
 
   Future<String> mkdir(String path) async {
     await _fs.mkdir(path);
-    return '已创建目录 $path';
+    return 'Created directory $path';
   }
 
   Future<String> rm(String path) async {
     await _fs.rm(path);
-    return '已删除 $path';
+    return 'Deleted $path';
   }
 
   Future<String> walk(String path) async {
     final files = await _fs.walk(path);
-    if (files.isEmpty) return '没有找到文件。';
-    final buffer = StringBuffer('【$path 下所有文件】\n');
+    if (files.isEmpty) return 'No files found.';
+    final buffer = StringBuffer('[All files under $path]\n');
     for (final file in files) {
       buffer.writeln('  📄 $file');
     }
@@ -78,7 +78,7 @@ class FsLsTool extends _VirtualFSBase {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'path': {'type': 'string', 'description': '目录路径，如 /memory'},
+      'path': {'type': 'string', 'description': 'Directory path, e.g. /memory'},
     },
     'required': ['path'],
   };
@@ -86,13 +86,13 @@ class FsLsTool extends _VirtualFSBase {
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     final path = args['path'] as String?;
-    if (path == null) return '错误：必须提供 path 参数。';
+    if (path == null) return 'Error: the path parameter is required.';
     try {
       return await ls(path);
     } on FileSystemException catch (e) {
-      return '文件系统错误：${e.message}';
+      return 'File system error: ${e.message}';
     } catch (e) {
-      return '错误：$e';
+      return 'Error: $e';
     }
   }
 }
@@ -107,7 +107,7 @@ class FsReadTool extends _VirtualFSBase {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'path': {'type': 'string', 'description': '文件路径，如 /memory/notes.md'},
+      'path': {'type': 'string', 'description': 'File path, e.g. /memory/notes.md'},
     },
     'required': ['path'],
   };
@@ -115,13 +115,13 @@ class FsReadTool extends _VirtualFSBase {
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     final path = args['path'] as String?;
-    if (path == null) return '错误：必须提供 path 参数。';
+    if (path == null) return 'Error: the path parameter is required.';
     try {
       return await read(path);
     } on FileSystemException catch (e) {
-      return '文件系统错误：${e.message}';
+      return 'File system error: ${e.message}';
     } catch (e) {
-      return '错误：$e';
+      return 'Error: $e';
     }
   }
 }
@@ -136,8 +136,8 @@ class FsWriteTool extends _VirtualFSBase {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'path': {'type': 'string', 'description': '文件路径，如 /memory/notes.md'},
-      'content': {'type': 'string', 'description': '文件内容'},
+      'path': {'type': 'string', 'description': 'File path, e.g. /memory/notes.md'},
+      'content': {'type': 'string', 'description': 'File content'},
     },
     'required': ['path', 'content'],
   };
@@ -146,14 +146,14 @@ class FsWriteTool extends _VirtualFSBase {
   Future<String> execute(Map<String, dynamic> args) async {
     final path = args['path'] as String?;
     final content = args['content'] as String?;
-    if (path == null) return '错误：必须提供 path 参数。';
-    if (content == null) return '错误：write 操作需要提供 content 参数。';
+    if (path == null) return 'Error: the path parameter is required.';
+    if (content == null) return 'Error: the write action requires the content parameter.';
     try {
       return await write(path, content);
     } on FileSystemException catch (e) {
-      return '文件系统错误：${e.message}';
+      return 'File system error: ${e.message}';
     } catch (e) {
-      return '错误：$e';
+      return 'Error: $e';
     }
   }
 }
@@ -168,7 +168,7 @@ class FsMkdirTool extends _VirtualFSBase {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'path': {'type': 'string', 'description': '目录路径，如 /memory/project'},
+      'path': {'type': 'string', 'description': 'Directory path, e.g. /memory/project'},
     },
     'required': ['path'],
   };
@@ -176,13 +176,13 @@ class FsMkdirTool extends _VirtualFSBase {
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     final path = args['path'] as String?;
-    if (path == null) return '错误：必须提供 path 参数。';
+    if (path == null) return 'Error: the path parameter is required.';
     try {
       return await mkdir(path);
     } on FileSystemException catch (e) {
-      return '文件系统错误：${e.message}';
+      return 'File system error: ${e.message}';
     } catch (e) {
-      return '错误：$e';
+      return 'Error: $e';
     }
   }
 }
@@ -197,7 +197,7 @@ class FsRmTool extends _VirtualFSBase {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'path': {'type': 'string', 'description': '文件路径，如 /memory/notes.md'},
+      'path': {'type': 'string', 'description': 'File path, e.g. /memory/notes.md'},
     },
     'required': ['path'],
   };
@@ -205,13 +205,13 @@ class FsRmTool extends _VirtualFSBase {
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     final path = args['path'] as String?;
-    if (path == null) return '错误：必须提供 path 参数。';
+    if (path == null) return 'Error: the path parameter is required.';
     try {
       return await rm(path);
     } on FileSystemException catch (e) {
-      return '文件系统错误：${e.message}';
+      return 'File system error: ${e.message}';
     } catch (e) {
-      return '错误：$e';
+      return 'Error: $e';
     }
   }
 }
@@ -226,7 +226,7 @@ class FsWalkTool extends _VirtualFSBase {
   Map<String, dynamic> get parameters => {
     'type': 'object',
     'properties': {
-      'path': {'type': 'string', 'description': '目录路径，如 /memory'},
+      'path': {'type': 'string', 'description': 'Directory path, e.g. /memory'},
     },
     'required': ['path'],
   };
@@ -234,13 +234,13 @@ class FsWalkTool extends _VirtualFSBase {
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     final path = args['path'] as String?;
-    if (path == null) return '错误：必须提供 path 参数。';
+    if (path == null) return 'Error: the path parameter is required.';
     try {
       return await walk(path);
     } on FileSystemException catch (e) {
-      return '文件系统错误：${e.message}';
+      return 'File system error: ${e.message}';
     } catch (e) {
-      return '错误：$e';
+      return 'Error: $e';
     }
   }
 }

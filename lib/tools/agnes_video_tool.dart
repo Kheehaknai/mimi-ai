@@ -32,16 +32,16 @@ class AgnesVideoTool extends AgentTool {
     'properties': {
       'prompt': {
         'type': 'string',
-        'description': '视频内容描述。包括主体、动作、场景、镜头运动、光照和视觉风格',
+        'description': 'Video content description, including subject, action, scene, camera movement, lighting and visual style',
       },
       'image_url': {
         'type': 'string',
         'description':
-            '输入图片的 URL 或 base64 编码（data:image/png;base64,...格式），用于图生视频。留空则为文生视频',
+            'URL or base64 encoding (data:image/png;base64,... format) of an input image, for image-to-video. Leave empty for text-to-video',
       },
       'duration': {
         'type': 'string',
-        'description': '视频时长: short(约3秒), medium(约5秒), long(约10秒)。默认 medium',
+        'description': 'Video length: short (about 3 s), medium (about 5 s), long (about 10 s). Default medium',
       },
     },
     'required': ['prompt'],
@@ -50,12 +50,12 @@ class AgnesVideoTool extends AgentTool {
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     if (apiKey == null || apiKey!.isEmpty) {
-      return '视频生成需要配置 API Key';
+      return 'Video generation needs an API key';
     }
 
     final prompt = args['prompt'] as String?;
     if (prompt == null || prompt.isEmpty) {
-      return '错误: 请提供视频描述（prompt）';
+      return 'Error: please provide a video description (prompt)';
     }
 
     final imageUrl = args['image_url'] as String?;
@@ -94,7 +94,7 @@ class AgnesVideoTool extends AgentTool {
 
       final videoId = createResp.data['video_id'] as String?;
       if (videoId == null || videoId.isEmpty) {
-        return '视频任务创建失败：未收到 video_id';
+        return 'Video task creation failed: no video_id received';
       }
 
       // Step 2: Poll for completion
@@ -119,7 +119,7 @@ class AgnesVideoTool extends AgentTool {
               (queryResp.data['download_url'] as String?) ??
               (queryResp.data['remixed_from_video_id'] as String?);
           if (videoUrl == null || videoUrl.isEmpty) {
-            return '视频生成完成但未返回下载地址: ${queryResp.data.keys.join(', ')}';
+            return 'Video generation finished but no download URL was returned: ${queryResp.data.keys.join(', ')}';
           }
 
           // Download video to temp (for playback) and docs (for storage)
@@ -141,13 +141,13 @@ class AgnesVideoTool extends AgentTool {
             ),
           );
 
-          final type = imageUrl != null ? '图生视频' : '文生视频';
-          return '[$type] 视频已生成\n\n![生成的视频](file://${docsFile.path})';
+          final type = imageUrl != null ? 'image-to-video' : 'text-to-video';
+          return '[$type] Video generated\n\n![Generated video](file://${docsFile.path})';
         }
 
         if (status == 'failed') {
           final error = queryResp.data['error'];
-          return '视频生成失败: $error';
+          return 'Video generation failed: $error';
         }
 
         // Still processing — continue polling
@@ -156,14 +156,14 @@ class AgnesVideoTool extends AgentTool {
         }
       }
 
-      return '视频生成超时（等待超过10分钟）';
+      return 'Video generation timed out (waited more than 10 minutes)';
     } on DioException catch (e) {
       final code = e.response?.statusCode;
-      if (code == 401) return 'API Key 无效，请检查配置';
-      if (code == 400) return '请求参数错误: ${e.response?.data}';
-      return '视频生成请求失败 (${code ?? e.type.name})';
+      if (code == 401) return 'Invalid API key, please check the configuration';
+      if (code == 400) return 'Bad request parameters: ${e.response?.data}';
+      return 'Video generation request failed (${code ?? e.type.name})';
     } catch (e) {
-      return '视频生成错误: $e';
+      return 'Video generation error: $e';
     }
   }
 }

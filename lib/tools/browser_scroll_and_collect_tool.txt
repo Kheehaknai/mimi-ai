@@ -1,1 +1,1 @@
-多次滚动页面并收集可见文本/元素文本，适合无限滚动或长列表页面（如社交动态、商品列表）。delta_y 每次滚动像素（默认 800），steps 滚动次数（默认 5），selector 可选只收集匹配元素的文本。结果同样支持 offset/max_length 分页。
+Scroll the page several times and collect the visible text or element text. Good for infinite scrolling or long list pages (social feeds, product lists). delta_y is the pixels per scroll (default 800), steps is the number of scrolls (default 5), and selector optionally collects only the text of matching elements. Results also support offset/max_length paging.

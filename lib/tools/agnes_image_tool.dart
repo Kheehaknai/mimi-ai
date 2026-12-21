@@ -35,17 +35,17 @@ class AgnesImageTool extends AgentTool {
       'prompt': {
         'type': 'string',
         'description':
-            '图片生成提示词。描述主体、场景、风格、光照、构图和质量要求。例如: "A futuristic city at sunset, neon lights, cinematic realism, wide-angle"',
+            'Image generation prompt. Describe the subject, scene, style, lighting, composition and quality requirements. E.g. "A futuristic city at sunset, neon lights, cinematic realism, wide-angle"',
       },
       'size': {
         'type': 'string',
         'description':
-            '输出图片尺寸，格式为 宽x高。常用值: 1024x768, 768x1024, 1024x1024。默认 1024x768',
+            'Output image size as width x height. Common values: 1024x768, 768x1024, 1024x1024. Default 1024x768',
       },
       'image_url': {
         'type': 'string',
         'description':
-            '输入图片的公网 URL 或 base64 编码的图片数据（data:image/png;base64,...格式），用于图生图。留空则为文生图',
+            'Public URL or base64-encoded data (data:image/png;base64,... format) of an input image, for image-to-image. Leave empty for text-to-image',
       },
     },
     'required': ['prompt'],
@@ -54,12 +54,12 @@ class AgnesImageTool extends AgentTool {
   @override
   Future<String> execute(Map<String, dynamic> args) async {
     if (apiKey == null || apiKey!.isEmpty) {
-      return '图片生成需要配置 API Key。请在设置中提供 Agnes AI 的 API Key。';
+      return 'Image generation needs an API key. Provide the Agnes AI API key in Settings.';
     }
 
     final prompt = args['prompt'] as String?;
     if (prompt == null || prompt.isEmpty) {
-      return '错误: 请提供图片描述（prompt）';
+      return 'Error: please provide an image description (prompt)';
     }
 
     final size = args['size'] as String? ?? '1024x768';
@@ -104,7 +104,7 @@ class AgnesImageTool extends AgentTool {
       final data = response.data;
       final imageData = (data['data'] as List?)?.firstOrNull;
       if (imageData == null) {
-        return '图片生成失败：未收到图片数据';
+        return 'Image generation failed: no image data received';
       }
 
       // Try URL first, fallback to base64
@@ -119,7 +119,7 @@ class AgnesImageTool extends AgentTool {
           '${dir.path}/agnes_img_${DateTime.now().millisecondsSinceEpoch}.png',
         );
         await file.writeAsBytes(bytes);
-        final type = imageUrl != null ? '图生图' : '文生图';
+        final type = imageUrl != null ? 'image-to-image' : 'text-to-image';
         await getIt<MediaStorage>().add(
           MediaItem(
             id: const Uuid().v4(),
@@ -128,7 +128,7 @@ class AgnesImageTool extends AgentTool {
             prompt: prompt,
           ),
         );
-        return '[$type] 图片已生成\n\n![生成的图片](file://${file.path})';
+        return '[$type] Image generated\n\n![Generated image](file://${file.path})';
       }
 
       // Fallback to URL
@@ -149,19 +149,19 @@ class AgnesImageTool extends AgentTool {
             prompt: prompt,
           ),
         );
-        final type = imageUrl != null ? '图生图' : '文生图';
-        return '[$type] 图片已生成\n\n![生成的图片](file://${docsFile.path})';
+        final type = imageUrl != null ? 'image-to-image' : 'text-to-image';
+        return '[$type] Image generated\n\n![Generated image](file://${docsFile.path})';
       }
 
-      return '图片生成失败：API 未返回图片数据';
+      return 'Image generation failed: the API returned no image data';
     } on DioException catch (e) {
       final code = e.response?.statusCode;
-      if (code == 401) return 'API Key 无效，请检查配置';
-      if (code == 400) return '请求参数错误: ${e.response?.data}';
-      if (code == 429) return '请求过于频繁，请稍后再试';
-      return '图片生成请求失败 (${code ?? e.type.name})';
+      if (code == 401) return 'Invalid API key, please check the configuration';
+      if (code == 400) return 'Bad request parameters: ${e.response?.data}';
+      if (code == 429) return 'Too many requests, please try again later';
+      return 'Image generation request failed (${code ?? e.type.name})';
     } catch (e) {
-      return '图片生成错误: $e';
+      return 'Image generation error: $e';
     }
   }
 }

@@ -65,25 +65,25 @@ abstract class BrowserBaseTool extends AgentTool {
   static String friendlyError(String result, String action, [String? detail]) {
     final r = result.toLowerCase();
     if (r.contains('ref_not_found')) {
-      return '$action失败：找不到目标元素。页面可能已变化，请**重新执行 browser_snapshot** 获取最新元素列表，再用新的 ref 操作。';
+      return '$action failed: target element not found. The page may have changed; **run browser_snapshot again** to get the latest element list, then use the new ref.';
     }
     if (r.contains('ref_not_select')) {
-      return '$action失败：该元素不是 <select> 下拉框。请确认 browser_snapshot 中该元素的 tag 为 SELECT，或用其他 ref 重试。';
+      return '$action failed: the element is not a <select> dropdown. Check that its tag in browser_snapshot is SELECT, or retry with another ref.';
     }
     if (r.contains('option_not_found')) {
       final val = detail ?? '';
-      return '$action失败：未找到匹配的选项 "$val"。请检查 browser_snapshot 中该 select 的可用选项（可通过 browser_get_text 查看）。';
+      return '$action failed: no matching option "$val". Check the available options of this select in browser_snapshot (browser_get_text can show them).';
     }
     if (r.contains('not_loaded') || r.contains('尚未加载')) {
-      return '$action失败：页面尚未加载完成。请先执行 browser_goto 打开目标页面，或等待页面加载后重试。';
+      return '$action failed: the page has not finished loading. Run browser_goto to open the target page first, or wait for it to load and retry.';
     }
     if (r.contains('screenshot_failed') || r.contains('宽高') || r.contains('布局')) {
-      return '$action失败：WebView 尚未就绪。请先**打开浏览器**（让 WebView 浮层展示出来），然后重试截图。';
+      return '$action failed: the WebView is not ready. **Open the browser** first (so the WebView overlay is shown), then retry the screenshot.';
     }
     if (r.contains('timeout') || r.contains('超时')) {
-      return '$action失败：操作超时。请增大等待时长（ms 参数），或用 browser_wait 的 ref 参数等待关键元素出现后再操作。';
+      return '$action failed: the operation timed out. Increase the wait time (ms parameter), or use the ref parameter of browser_wait to wait for the key element before acting.';
     }
-    return '$action失败：$result';
+    return '$action failed: $result';
   }
 }
 String _decodeJsString(String raw) {
@@ -107,7 +107,7 @@ String topPaginate(String content, int offset, int maxLen) {
   final remaining = content.length - end;
   if (remaining <= 0) return slice;
   return '$slice\n\n'
-      '[内容较长：本段显示第 $offset–$end 字符，还剩 $remaining 字符未展示。'
-      '请用 offset=$end 再次调用本工具继续读取剩余内容。]';
+      '[Long content: this part shows characters $offset–$end; $remaining characters remain. '
+      'Call this tool again with offset=$end to read the rest.]';
 }
 

@@ -3,6 +3,6 @@
 
 /// Tool description for `browser_close_tool`.
 const String browserCloseToolDescription = r'''
-关闭浏览器当前页面（清空 WebView）。
+Close the current browser page (clears the WebView).
 '''
 ;

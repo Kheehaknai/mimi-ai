@@ -32,8 +32,8 @@ class McpToolAdapter extends AgentTool {
 
   @override
   String get description {
-    final desc = _description.isEmpty ? 'MCP 工具' : _description;
-    return '$desc（来自 MCP 服务器 $serverId）';
+    final desc = _description.isEmpty ? 'MCP tool' : _description;
+    return '$desc (from MCP server $serverId)';
   }
 
   @override
@@ -52,7 +52,7 @@ class McpToolAdapter extends AgentTool {
       final result = await getIt<McpManager>().callTool(serverId, _name, args);
       return _extractContent(result);
     } catch (e) {
-      return '错误: MCP 工具 $_name 调用失败: $e';
+      return 'Error: MCP tool $_name call failed: $e';
     }
   }
 
@@ -74,10 +74,10 @@ class McpToolAdapter extends AgentTool {
           if (type == 'text') {
             parts.add(item['text']?.toString() ?? '');
           } else if (item['type'] == 'image' && item['data'] != null) {
-            parts.add('[图片数据: ${item['mimeType'] ?? 'unknown'}]');
+            parts.add('[image data: ${item['mimeType'] ?? 'unknown'}]');
           } else if (item['type'] == 'resource' && item['resource'] != null) {
             final r = item['resource'] as Map;
-            parts.add('[资源: ${r['uri'] ?? r['name'] ?? ''}]');
+            parts.add('[resource: ${r['uri'] ?? r['name'] ?? ''}]');
           } else {
             parts.add(item.toString());
           }
@@ -86,11 +86,11 @@ class McpToolAdapter extends AgentTool {
         }
       }
       final text = parts.where((s) => s.isNotEmpty).join('\n');
-      return isError && text.isNotEmpty ? '错误: $text' : text;
+      return isError && text.isNotEmpty ? 'Error: $text' : text;
     }
 
     // 兜底：直接序列化整个 result
     final fallback = jsonEncode(result);
-    return isError ? '错误: $fallback' : fallback;
+    return isError ? 'Error: $fallback' : fallback;
   }
 }

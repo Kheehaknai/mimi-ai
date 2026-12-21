@@ -3,6 +3,6 @@
 
 /// Tool description for `browser_get_text_tool`.
 const String browserGetTextToolDescription = r'''
-读取当前页面可见纯文本（document.body.innerText），适合"读懂页面内容""提取文章正文"。单次默认最多返回 6000 字符；若页面更长，工具会自动提示剩余字符数，请用 offset 参数分多次读取以获取完整内容（例如 offset=6000）。无需自己写 JS。
+Read the visible plain text of the current page (document.body.innerText). Good for "understand the page" and "extract the article". At most 6000 characters are returned by default; if the page is longer, the tool tells you how many characters remain, so read in several steps with the offset parameter (for example offset=6000). No need to write your own JS.
 '''
 ;

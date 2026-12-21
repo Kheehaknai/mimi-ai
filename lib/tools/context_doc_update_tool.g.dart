@@ -3,6 +3,6 @@
 
 /// Tool description for `context_doc_update_tool`.
 const String contextDocUpdateToolDescription = r'''
-你需要往上下文文档里写东西的时候用它——比如记住了新信息、更新了偏好。写之前一定要先 context_doc_read 读一遍全文，把新内容整合进去再写回，别直接覆盖。写 agent 文档时记得设 reviewed=true，确保不会误伤 SOUL.md 里的人格设定。
+Use this when you need to write into a context document, for example to remember new information or update a preference. Always read the whole document with context_doc_read first, merge the new content into it and write it back; never overwrite directly. When writing the agent document, set reviewed=true so the persona in SOUL.md is not damaged by mistake.
 '''
 ;

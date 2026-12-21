@@ -3,6 +3,6 @@
 
 /// Tool description for `browser_get_cookies_tool`.
 const String browserGetCookiesToolDescription = r'''
-读取当前页面（或指定 url）的 Cookie 字符串。可用于查看/保存登录态。
+Read the cookie string of the current page (or of the given url). Useful to inspect or save a login state.
 '''
 ;
