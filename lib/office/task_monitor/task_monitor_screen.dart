@@ -5,6 +5,7 @@ import '../../core/studio_roster.dart';
 import '../../services/agent_activity_hub.dart';
 import '../../widgets/agent_group/group_chat_coordinator.dart' show AgentStatus;
 import '../../widgets/agent_group/qa_flow.dart' show QaVerdict;
+import '../../core/agent_colors.dart';
 import '../office_palette.dart';
 import '../office_snapshot.dart';
 import '../office_strings.dart';
@@ -30,7 +31,7 @@ class TaskMonitorScreen extends StatelessWidget {
     final h = hub ?? getIt<AgentActivityHub>();
     final s = OfficeStrings.of(context);
     return Scaffold(
-      backgroundColor: OfficePalette.pageBackground,
+      backgroundColor: _TmColors.of(context).page,
       // AppBar colors come from the app theme (lane C) so all tabs match.
       appBar: AppBar(title: Text(s.taskMonitorTitle)),
       body: ListenableBuilder(
@@ -68,9 +69,9 @@ class TaskMonitorView extends StatelessWidget {
     final s = OfficeStrings.of(context);
     final tasks = snapshot.tasks.reversed.toList();
     return ColoredBox(
-      color: OfficePalette.pageBackground,
+      color: _TmColors.of(context).page,
       child: DefaultTextStyle.merge(
-        style: const TextStyle(color: OfficePalette.textPrimary),
+        style: TextStyle(color: _TmColors.of(context).text),
         child: ListView(
       padding: const EdgeInsets.all(12),
       children: [
@@ -142,7 +143,7 @@ class _Header extends StatelessWidget {
           style: Theme.of(context)
               .textTheme
               .titleMedium
-              ?.copyWith(color: OfficePalette.sectionHeader, fontWeight: FontWeight.w700),
+              ?.copyWith(color: _TmColors.of(context).header, fontWeight: FontWeight.w700),
         ),
       );
 }
@@ -210,12 +211,12 @@ class _TaskCard extends StatelessWidget {
     final took = (start != null && end != null) ? end.difference(start) : null;
     final theme = Theme.of(context);
     return Card(
-      color: OfficePalette.cardBackground,
+      color: _TmColors.of(context).card,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
-        side: const BorderSide(color: OfficePalette.cardBorder),
+        side: BorderSide(color: _TmColors.of(context).border),
       ),
       margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
@@ -251,16 +252,16 @@ class _TaskCard extends StatelessWidget {
             Wrap(
               spacing: 12,
               children: [
-                if (start != null) Text('${s.started} ${_clock(start)}', style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
-                if (end != null) Text('${s.finished} ${_clock(end)}', style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
+                if (start != null) Text('${s.started} ${_clock(start)}', style: theme.textTheme.bodySmall?.copyWith(color: _TmColors.of(context).textSecondary)),
+                if (end != null) Text('${s.finished} ${_clock(end)}', style: theme.textTheme.bodySmall?.copyWith(color: _TmColors.of(context).textSecondary)),
                 if (took != null)
-                  Text('${s.duration} ${s.formatDuration(took)}', style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
+                  Text('${s.duration} ${s.formatDuration(took)}', style: theme.textTheme.bodySmall?.copyWith(color: _TmColors.of(context).textSecondary)),
                 if (end == null && task.state == TaskState.running)
-                  Text(s.running, style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
+                  Text(s.running, style: theme.textTheme.bodySmall?.copyWith(color: _TmColors.of(context).textSecondary)),
                 if (task.requests != null)
-                  Text('${s.requestsLabel} ${task.requests}', style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
+                  Text('${s.requestsLabel} ${task.requests}', style: theme.textTheme.bodySmall?.copyWith(color: _TmColors.of(context).textSecondary)),
                 if (task.attempt > 1)
-                  Text(s.reworkLabel(task.attempt), style: theme.textTheme.bodySmall?.copyWith(color: OfficePalette.textSecondary)),
+                  Text(s.reworkLabel(task.attempt), style: theme.textTheme.bodySmall?.copyWith(color: _TmColors.of(context).textSecondary)),
               ],
             ),
             if (task.resultPreview != null) ...[
@@ -269,7 +270,7 @@ class _TaskCard extends StatelessWidget {
                 '${failed ? s.errorLabel : s.result}: ${plainText(task.resultPreview!)}',
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: failed ? OfficePalette.failedText : OfficePalette.textPrimary),
+                style: TextStyle(color: failed ? OfficePalette.failedText : _TmColors.of(context).text),
               ),
             ],
           ],
@@ -294,4 +295,27 @@ class _Pill extends StatelessWidget {
         ),
         child: Text(text, style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600)),
       );
+}
+
+/// Colours of this screen: the office cream palette in light mode (unchanged)
+/// and the app's dark theme in dark mode, so the body no longer stays light.
+class _TmColors {
+  final Color page, card, border, text, textSecondary, header;
+  const _TmColors(this.page, this.card, this.border, this.text, this.textSecondary, this.header);
+
+  static const _light = _TmColors(
+    OfficePalette.pageBackground,
+    OfficePalette.cardBackground,
+    OfficePalette.cardBorder,
+    OfficePalette.textPrimary,
+    OfficePalette.textSecondary,
+    OfficePalette.sectionHeader,
+  );
+
+  static _TmColors of(BuildContext context) {
+    if (Theme.of(context).brightness != Brightness.dark) return _light;
+    final nc = AgentColors.of(context);
+    return _TmColors(nc.background, nc.cardBackground, nc.divider, nc.textPrimary,
+        nc.textSecondary, nc.primary);
+  }
 }
