@@ -204,7 +204,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get officeDoWalking => 'กำลังเดินเล่น';
 
   @override
-  String get officeDoSofa => 'กำลังนอนโซฟา';
+  String get officeDoSofa => 'กำลังนอนพัก';
 
   @override
   String get officeDoStool => 'กำลังนั่งเก้าอี้กลม';

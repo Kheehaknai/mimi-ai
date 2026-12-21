@@ -178,6 +178,7 @@ class _OfficeViewState extends State<OfficeView> {
   OfficeViewport? _gestureStart;
   Offset _gestureFocal = Offset.zero;
   Timer? _tipTimer;
+  final Set<int> _pointers = {};
 
   /// Nearest agent (by where its body is right now) to a screen point, or
   /// null. Walking agents are found where they are, not at their desk.
@@ -376,6 +377,27 @@ class _OfficeViewState extends State<OfficeView> {
                 children: [
                   Positioned.fill(
                     child: Listener(
+                      // The tip appears the moment a finger / mouse button goes
+                      // down (emulators send no hover); a second finger (pinch)
+                      // hides it. Does not take part in the gesture arena, so
+                      // zoom, pan and tap behave as before.
+                      onPointerDown: (e) {
+                        _pointers.add(e.pointer);
+                        if (_pointers.length == 1) {
+                          _tipAt(e.localPosition);
+                        } else {
+                          _tipTimer?.cancel();
+                          _game?.tipKey = null;
+                        }
+                      },
+                      onPointerUp: (e) {
+                        _pointers.remove(e.pointer);
+                        if (_pointers.isEmpty) _holdTip();
+                      },
+                      onPointerCancel: (e) {
+                        _pointers.remove(e.pointer);
+                        if (_pointers.isEmpty) _holdTip();
+                      },
                       onPointerSignal: (e) {
                         if (e is PointerScrollEvent) {
                           final f = e.scrollDelta.dy > 0 ? 0.88 : 1 / 0.88;

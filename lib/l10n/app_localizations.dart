@@ -461,7 +461,7 @@ abstract class AppLocalizations {
   /// No description provided for @officeDoSofa.
   ///
   /// In en, this message translates to:
-  /// **'lying on the sofa'**
+  /// **'resting on the sofa'**
   String get officeDoSofa;
 
   /// No description provided for @officeDoStool.

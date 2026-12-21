@@ -204,7 +204,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get officeDoWalking => 'walking around';
 
   @override
-  String get officeDoSofa => 'lying on the sofa';
+  String get officeDoSofa => 'resting on the sofa';
 
   @override
   String get officeDoStool => 'sitting on a pouf';
